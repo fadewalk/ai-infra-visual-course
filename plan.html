@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>实操计划 · 四周从 SRE 到 AI Infra（带勾选进度）</title>
+<style>
+  :root{
+    --bg:#f6f7f9; --fg:#1a1d23; --muted:#5c6470; --card:#ffffff; --border:#e2e5ea;
+    --blue:#2563eb; --green:#059669; --orange:#d97706; --red:#dc2626; --purple:#7c3aed; --chip:#eef1f5;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{ --bg:#1b212b; --fg:#dce2ea; --muted:#9aa5b1; --card:#242c38; --border:#3b4654; --chip:#2b3440; }
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--fg);font-family:system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;line-height:1.7}
+  .wrap{max-width:1020px;margin:0 auto;padding:20px 16px 72px}
+  a{color:var(--blue)}
+  .crumbs{font-size:13px;color:var(--muted);margin-bottom:14px}
+  .crumbs a{color:var(--muted)}
+  h1{font-size:26px;margin:6px 0 4px}
+  .subtitle{color:var(--muted);margin:0 0 24px}
+  h2{font-size:19px;margin:36px 0 12px;border-left:4px solid var(--purple);padding-left:10px}
+  .stage{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:18px;margin:12px 0}
+  table{width:100%;border-collapse:collapse;font-size:13px}
+  th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--border);vertical-align:top}
+  th{color:var(--muted);font-weight:500;font-size:12px}
+  .foot{margin-top:36px;padding-top:14px;border-top:1px solid var(--border);font-size:13px;color:var(--muted)}
+  .nav{display:flex;justify-content:space-between;margin-top:24px}
+  .note{font-size:12px;color:var(--muted)}
+
+  /* ---- 实操配套样式 ---- */
+  .loop4{display:grid;gap:10px;grid-template-columns:1fr}
+  .lp{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:14px}
+  .lp b{display:block;font-size:14.5px;margin-bottom:4px}
+  .lp span{font-size:12.5px;color:var(--muted)}
+  .lp .tag{display:inline-block;font-size:11px;border-radius:999px;padding:1px 9px;border:1px solid var(--border);color:var(--muted);margin-bottom:8px}
+  .lp.hot{border-color:var(--green);border-width:2px}
+  .lp.hot .tag{color:var(--green);border-color:var(--green)}
+  .kmap{display:grid;gap:10px;grid-template-columns:1fr}
+  .km{background:var(--bg);border:1px solid var(--border);border-radius:10px;padding:10px 12px;font-size:13px}
+  .km .old{color:var(--muted)}
+  .km .arr{color:var(--blue);font-weight:700;padding:0 6px}
+  .km .new{font-weight:600}
+  .km .why{display:block;font-size:12px;color:var(--muted);margin-top:3px}
+  .task{display:block;padding:9px 12px;border:1px solid var(--border);border-radius:10px;background:var(--bg);margin:8px 0}
+  .task:has(input:checked){opacity:.55;border-color:var(--green)}
+  .task:has(input:checked) b{text-decoration:line-through}
+  .cmd{display:inline-block;background:var(--card);border:1px solid var(--border);border-radius:7px;padding:5px 9px;margin:6px 0;font:12px ui-monospace,Menlo,monospace;user-select:all}
+  .outcard{border:1px dashed var(--border);border-radius:10px;padding:10px 12px;margin:10px 0;font-size:13px}
+  .outcard b{color:var(--green)}
+  .pbar2{height:8px;border-radius:99px;background:var(--chip);overflow:hidden;max-width:360px}
+  .pbar2 i{display:block;height:100%;width:0;background:var(--green);border-radius:99px;transition:width .2s}
+  @media(min-width:700px){.loop4{grid-template-columns:repeat(4,1fr)}.kmap{grid-template-columns:1fr 1fr}}
+  /* ---- 移动端适配 ---- */
+  @media(max-width:720px){
+    .wrap{padding:14px 12px 56px}
+    h1{font-size:22px}
+    h2{font-size:17px}
+    .stage{overflow-x:auto}
+    .ctl{gap:6px}
+    button{padding:7px 12px}
+    table{font-size:12px}
+    th,td{padding:6px 8px}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="crumbs"><a href="index.html">← 返回课程目录</a> · 实操计划</div>
+  <h1>实操计划：四周从 SRE 到 AI Infra</h1>
+  <p class="subtitle">你不需要"先学完再动手"。这份计划把课程站的课拆进四周、可勾选的日常任务：每完成一项自动打勾并计入总进度（保存在本机浏览器）。配套方法论——SRE 锚点 + 看做讲留循环 + 每周产出句。</p>
+
+  <h2>〇、为什么枯燥（病根）</h2>
+  <div class="stage">
+    <p>你现在的模式是<b>纯读</b>：文档站 + 课程站全是输入、零输出。纯读的留存率只有 5–10%，亲手做一遍是 75%，能讲给别人是 90%。枯燥感不是内容的问题，是学习模式的问题——你在日常运维里摸不到 GPU/推理，学了没有用武之地，大脑就判定它"不重要"。</p>
+    <p>另外纠正一个预期：<b>文档站不是用来"学"的，是字典</b>。主干学课程站 14 课就够，其余按需查。拿字典当主线，谁都会枯燥。</p>
+  </div>
+
+  <h2>一、方法：把"读文档"换成"跑循环"</h2>
+  <section class="stage">
+    <div class="loop4">
+      <div class="lp"><span class="tag">看 · 15 分钟</span><b>课程页建立直觉</b><span>先看动画/交互，不逐字读正文；看懂"它解决什么问题"就翻页。</span></div>
+      <div class="lp hot">
+        <span class="tag">做 · 关键一步</span><b>亲手做一次实验</b><span>下方四周任务就是"做"——只读不做的块直接跳过。</span></div>
+      <div class="lp"><span class="tag">讲 · 费曼</span><b>合上资料讲给我听</b><span>回到 ZCode 对话里讲，我当面试官追问"为什么 / 并发翻倍会怎样"。讲不顺 = 没懂，打回重看。</span></div>
+      <div class="lp"><span class="tag">留 · 一句话成果</span><b>写下产出句</b><span>格式固定：「我在 X 上做了 Y，测得 Z」。四周攒 4 句，直接进简历项目栏。</span></div>
+    </div>
+    <p class="note">留存率：纯读 5–10% → 动手 75% → 讲给别人 90%。课程页底部的 SRE 类比框，就是为"看"和锚点对应准备的。</p>
+  </section>
+
+  <h2>二、你的隐藏优势：SRE 锚点</h2>
+  <div class="stage">
+    <p>AI Infra 60% 的概念和你运维过的东西是同构的。学每个概念先问一句"这对应我运维里的什么"——有锚点的知识不枯燥，枯燥的都是悬空的。</p>
+    <div class="kmap">
+      <div class="km"><span class="old">GPU Pod</span><span class="arr">≈</span><span class="new">Pod + 一块贵 100 倍的资源</span><span class="why">调度逻辑同构，差别在设备插件与配额维度（第 4 课有完整映射表）</span></div>
+      <div class="km"><span class="old">KV Cache 撑爆显存</span><span class="arr">≈</span><span class="new">内存 OOM</span><span class="why">差别：KV 按会话长度 × 并发线性增长，量级差几个数量级</span></div>
+      <div class="km"><span class="old">NCCL 集体通信超时</span><span class="arr">≈</span><span class="new">分布式系统的集体通信故障</span><span class="why">环形 AllReduce 卡住一个节点全停——比普通服务更"全有全无"</span></div>
+      <div class="km"><span class="old">DCGM 指标</span><span class="arr">≈</span><span class="new">node_exporter</span><span class="why">采集器换了，PromQL 和 Grafana 面板思路完全平移</span></div>
+    </div>
+  </div>
+
+  <h2>三、四周清单（按你的现状排的）</h2>
+  <p class="note">每周 3–4 个核心任务 + 1 个产出句。勾选进度保存在本机浏览器（localStorage），换浏览器不迁移。</p>
+  <div class="pbar2"><i id="pfill"></i></div>
+  <p class="note" id="pcnt">已完成 0 / 15</p>
+  <h3 style="margin:22px 0 4px">第 1 周 · Mac 本地，零成本，建立"推理"体感</h3>
+  <div class="stage">
+  <div class="task"><label><input type="checkbox" data-k=""> <b>① 装 Ollama 并跑通 qwen2.5:7b</b><span class="note">Mac 本地零成本，五分钟</span><br><code class="cmd">brew install ollama && ollama run qwen2.5:7b --verbose</code></label></div>
+  <div class="task"><label><input type="checkbox" data-k=""> <b>② 测三个数：TTFT / TPOT / 内存占用</b><span class="note">一次问答读出三个数并记下来，这就是你的第一手数据</span></label></div>
+  <div class="task"><label><input type="checkbox" data-k=""> <b>③ 换量化版本对比：q4 vs q8</b><span class="note">速度差多少？质量差得可接受吗？</span><br><code class="cmd">ollama run qwen2.5:7b-instruct-q4_K_M</code></label></div>
+  <div class="task"><label><input type="checkbox" data-k=""> <b>④ 对照课程第 3 课复盘</b><span class="note">你已经亲手摸过 TTFT/TPOT 和量化，回第 3 课对号入座</span></label></div>
+  <div class="outcard">🎯 产出句：「我在 Mac 上实测过 7B 模型的 TTFT/TPOT 和量化前后差异」</div>
+  </div>
+  <h3 style="margin:22px 0 4px">第 2 周 · 租一台 4090（AutoDL 约 2 元/小时，两周共 30–50 元）</h3>
+  <div class="stage">
+  <div class="task"><label><input type="checkbox" data-k=""> <b>① 上机三件事：nvidia-smi 看卡 · 跑训练循环看利用率 · 空闲/满载对照</b></label></div>
+  <div class="task"><label><input type="checkbox" data-k=""> <b>② vLLM 起一个 OpenAI 兼容服务</b><br><code class="cmd">pip install vllm && vllm serve Qwen/Qwen2.5-7B-Instruct</code></label></div>
+  <div class="task"><label><input type="checkbox" data-k=""> <b>③ 压测吞吐：TTFT/吞吐随并发的变化</b><span class="note">vLLM 仓库自带 benchmark_serving.py，或简单并发 curl 循环</span></label></div>
+  <div class="task"><label><input type="checkbox" data-k=""> <b>④ 制造并复盘一次 CUDA OOM</b><span class="note">拉大并发与序列长度，对报错复盘显存账：权重 + KV + 激活</span></label></div>
+  <div class="outcard">🎯 产出句：「我在租用 4090 上用 vLLM 起过服务、压测过吞吐，并复盘过一次 CUDA OOM 的显存账」</div>
+  </div>
+  <h3 style="margin:22px 0 4px">第 3 周 · K8s GPU 全链路（你的差异化就在这）</h3>
+  <div class="stage">
+  <div class="task"><label><input type="checkbox" data-k=""> <b>① 装 k3s + NVIDIA device plugin</b><span class="note">把你的 K8s 主场搬到 GPU 机器上</span><br><code class="cmd">curl -sfL https://get.k3s.io | sh - && kubectl apply -f nvidia-device-plugin.yml</code></label></div>
+  <div class="task"><label><input type="checkbox" data-k=""> <b>② 调度一个 GPU Pod</b><span class="note">kubectl describe 看 event 里 device plugin 的分配过程</span><br><code class="cmd">kubectl run gpu-test --image=nvidia/cuda:12.4-base --restart=Never -- nvidia-smi</code></label></div>
+  <div class="task"><label><input type="checkbox" data-k=""> <b>③ DCGM exporter + Prometheus/Grafana</b><span class="note">node_exporter 思路平移：DCGM 抓卡级指标进 Grafana</span></label></div>
+  <div class="task"><label><input type="checkbox" data-k=""> <b>④ 用你熟的 PromQL 查 GPU 指标</b><span class="note">SM 占用 / 显存 / 温度，画在面板上</span></label></div>
+  <div class="outcard">🎯 产出句：「我在单卡 GPU 机器上搭过 K8s GPU 调度与监控全链路」——直接命中招聘 JD 最常见的一条</div>
+  </div>
+  <h3 style="margin:22px 0 4px">第 4 周 · 输出检验</h3>
+  <div class="stage">
+  <div class="task"><label><input type="checkbox" data-k=""> <b>① 面试题库 28 问自测</b><span class="note">每题用你做过的实验数据来答——答案里全是自己的数字，不是背书</span></label></div>
+  <div class="task"><label><input type="checkbox" data-k=""> <b>② 费曼检验：挑 3 个概念讲给我听</b><span class="note">回到 ZCode 对话，合上资料用自己的话讲（推理 / K8s GPU / KV Cache）</span></label></div>
+  <div class="task"><label><input type="checkbox" data-k=""> <b>③ 整理产出句进简历</b><span class="note">四周攒的 4 句产出句整理进简历项目栏</span></label></div>
+  <div class="outcard">🎯 产出句：「能对同事讲清：训练 7B 单卡放不下 · decode 慢在带宽 · nvidia.com/gpu 从 Pod 到卡经过谁 · GPU-Util 90% 不代表忙」</div>
+  </div>
+  <div class="foot">
+    <div class="nav"><a href="index.html">← 返回课程目录</a><a href="glossary.html">术语图鉴 →</a></div>
+  </div>
+</div>
+<script src="assets/nav.js"></script>
+<script>
+(function () {
+  var KEY = 'aivc_plan_done';
+  var boxes = [].slice.call(document.querySelectorAll('.task input[type=checkbox]'));
+  // 补 data-k：按出现顺序生成稳定键 w{i}
+  boxes.forEach(function (b, i) { if (!b.dataset.k) b.dataset.k = 'w' + (i + 1); });
+  var saved = {};
+  try { saved = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) { saved = {}; }
+  boxes.forEach(function (b) {
+    if (saved[b.dataset.k]) b.checked = true;
+    b.addEventListener('change', function () {
+      if (b.checked) saved[b.dataset.k] = Date.now(); else delete saved[b.dataset.k];
+      try { localStorage.setItem(KEY, JSON.stringify(saved)); } catch (e) {}
+      refresh();
+    });
+  });
+  function refresh() {
+    var n = 0; boxes.forEach(function (b) { if (b.checked) n++; });
+    var pct = boxes.length ? Math.round(n / boxes.length * 100) : 0;
+    var fill = document.getElementById('pfill');
+    if (fill) fill.style.width = pct + '%';
+    var cnt = document.getElementById('pcnt');
+    if (cnt) cnt.textContent = '已完成 ' + n + ' / ' + boxes.length + '（' + pct + '%）';
+  }
+  refresh();
+})();
+</script>
+</body>
+</html>

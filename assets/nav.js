@@ -28,7 +28,8 @@
       P('02_gpu_programming/01_cuda_primer.html', '加餐 · CUDA 算子开发入门', '加餐', '第一个 Kernel · 线程编号交互 · PyTorch 扩展三行骨架 · 五周路线', 'GPU 编程入门 / CUDA 核心'),
       P('02_npu_programming/01_overview.html', '导读 · NPU 与 CUDA 生态对照', '导读', '昇腾世界一页通', 'NPU 14 个子模块'),
       R('CUDA 流 / SIMT vs Tile-Based / nvbandwidth 调优', UP + '02_gpu_programming/README.md', '进阶编程向，读原文即可（第 1 课已建 SIMT 直觉；上游自带 GPU 显存可视化）'),
-      R('DOCA / DPU 编程入门', UP + '02_dpu_programming/README.md', '专项方向，读原文即可')
+      R('DOCA / DPU 编程入门', UP + '02_dpu_programming/README.md', '专项方向，读原文即可'),
+      R('CUDA 学习课程体系（99_courses）', UP + '02_gpu_programming/99_courses/README.md', '体系化 CUDA 课程 + 课程档案（上游新课，读原文即可）')
     ]},
     { no: '03', name: 'AI 集群运维与通信', up: UP + '03_ai_cluster_ops/README.md', pages: [
       P('03_ai_cluster_ops/01_gpu_ops.html', '加餐 · 单机 GPU 运维速查', '加餐', '从 Linux 主机运维平移：nvidia-smi / nvtop / DCGM / 健康检查 / 驱动', 'GPU 运维系列'),
@@ -80,10 +81,12 @@
       P('09_inference_system/07_sglang_overview.html', '导读 · SGLang 一张图看懂', '导读', '源码系列入口', 'SGLang 源码系列'),
       P('09_inference_system/08_kv_systems.html', '导读 · KV Cache 分布式系统', '导读', 'LMCache / Mooncake / Tair 一页通（三方案对照）', 'LMCache / Mooncake / Tair / DeepInfer'),
       P('09_inference_system/11_engine_choice.html', '加餐 · 推理引擎三选一', '加餐', 'vLLM / SGLang / TensorRT-LLM：点场景看推荐 + 共同地基', '部署实践'),
-      R('参考设计 15 篇 / 部署实践 / DeepSeek 专题', UP + '09_inference_system/reference_design/README.md', '工程参考文档集，概念基础各课已覆盖，读原文即可')
+      R('参考设计 15 篇 / 部署实践 / DeepSeek 专题', UP + '09_inference_system/reference_design/README.md', '工程参考文档集，概念基础各课已覆盖，读原文即可'),
+      R('手搓系列（BPE / RoPE / Attention / KV Cache / MLA）', UP + 'hand_roll_series.md', '百行级 numpy 从零搓机制，数字全部实测可复现——第 3 课与 KV 容量页的硬核底座'),
+      R('SOSP 2026 论文精读（九篇 + CXL 四篇）', UP + '09_inference_system/sosp2026/README.md', '学术前沿向，读原文即可')
     ]},
     { no: '10', name: '课程与讲座', up: UP + '10_ai_related_course/README.md', pages: [
-      P('10_ai_related_course/01_overview.html', '导读 · 上游课程章怎么用', '导读', '90 分钟讲座与配套课', 'AI Infra 90 分钟讲座 / Token Factory'),
+      P('10_ai_related_course/01_overview.html', '导读 · 上游课程章怎么用', '导读', '90 分钟讲座 · vLLM 十讲 · KV Cache 八讲 · 公开课档案 · Vibe Coding', 'AI Infra 90 分钟讲座 / Token Factory / vLLM 十讲 / KV Cache 八讲'),
       P('10_ai_related_course/02_external_courses.html', '导读 · 外部优质教程地图', '导读', 'Datawhale / ZOMI / 微软 AI-System：价值判断与接入时机', '外部教程整合'),
       P('10_ai_related_course/03_ai_compiler.html', '新课 · AI 编译器是怎么回事', '课', '从一行 PyTorch 到 GPU Kernel', 'ZOMI AI 编译器（吸收）')
     ]},
@@ -148,7 +151,8 @@
   STAGES.forEach(function (s, i) { s.idx = i; s.items = s.pages.map(function (p) { var x = BY[p]; if (x) { x.stage = s; ORDER.push(x); } return x; }).filter(Boolean); });
   var TOTAL = ORDER.length;
   var EXTRA = [ { p: 'glossary.html', t: '术语图鉴', k: '参考', d: '90 个 AI Infra 黑话的一句话解释 + SRE 类比 · 可搜索 · 思维导图' },
-                { p: 'changelog.html', t: '更新日志', k: '参考', d: '基于 git log 的课程更新时间线' } ];
+                { p: 'changelog.html', t: '更新日志', k: '参考', d: '基于 git log 的课程更新时间线' },
+                { p: 'plan.html', t: '实操计划', k: '工具', d: '四周实操清单 + SRE 锚点 + 看做讲留循环 · 勾选进度本机保存' } ];
 
   /* ---------- 主题（auto / dark / light；暗色为柔和的深灰蓝，不是纯黑） ---------- */
   var THEME_KEY = 'aivc_theme';
@@ -288,7 +292,7 @@ html[data-aivc-theme="light"]{--bg:#f6f7f9;--fg:#1a1d23;--muted:#5c6470;--card:#
   function renderTop() {
     var n = doneCount(), pct = TOTAL ? Math.round(n / TOTAL * 100) : 0;
     var hash = location.hash;
-    var links = [['#roadmap', '学习路线'], ['#catalog', '课程目录'], ['#interview', '面试冲刺'], ['glossary.html', '术语图鉴'], ['changelog.html', '更新日志']]
+    var links = [['#roadmap', '学习路线'], ['#catalog', '课程目录'], ['#interview', '面试冲刺'], ['plan.html', '实操计划'], ['glossary.html', '术语图鉴'], ['changelog.html', '更新日志']]
       .map(function (l) { var on = (CUR && CUR.p === l[0]) || (IS_INDEX && hash && hash === l[0]); return '<a href="' + ROOT + l[0] + '"' + (on ? ' class="on"' : '') + '>' + l[1] + '</a>'; }).join('');
     var top = h('header', { id: 'aivc-top' },
       '<button id="aivc-burger" aria-label="打开课程菜单">☰</button>' +

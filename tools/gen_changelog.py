@@ -4,12 +4,15 @@
 用法：python3 tools/gen_changelog.py
 从 git 提交历史生成 changelog.html（与站点同风格）。课程更新后运行一次即可。
 """
-import subprocess, html, re, glob, os
+import subprocess, html, re, glob, os, sys
 
-def git_log():
+UPSTREAM_URL = 'https://github.com/ForceInjection/AI-fundamentals'
+UPSTREAM_SITE = 'https://fadewalk.github.io/AI-fundamentals/'
+
+def git_log(cwd='.'):
     out = subprocess.run(
         ['git','log','--date=short','--pretty=format:%ad%x09%h%x09%s'],
-        capture_output=True, text=True).stdout
+        capture_output=True, text=True, cwd=cwd).stdout
     entries=[]
     for line in out.splitlines():
         parts=line.split('\t',2)
@@ -18,7 +21,7 @@ def git_log():
         m=re.match(r'^(\w+)(?:\(([^)]*)\))?:\s*(.*)',subj)
         typ=m.group(1) if m else 'other'
         desc=m.group(3) if m else subj
-        entries.append({'date':date,'sha':sha,'typ':typ,'desc':html.escape(desc)})
+        entries.append({'date':date,'sha':sha,'typ':typ,'scope':(m.group(2) if m else ''),'desc':html.escape(desc)})
     return entries
 
 def page_count():
@@ -32,7 +35,7 @@ TYPE_META={
     'other':('其他','#d97706'),
 }
 
-def render(entries, n_pages):
+def render(entries, n_pages, up_section='', up_count=0):
     by_date={}
     for e in entries: by_date.setdefault(e['date'],[]).append(e)
     sections=''
@@ -80,17 +83,42 @@ def render(entries, n_pages):
 <div class="wrap">
   <div class="hero">
     <h1>课程更新日志</h1>
-    <p>共 {len(entries)} 个提交 · 最近更新 {latest} · 当前 {n_pages} 个页面 · <a href="index.html">← 返回课程目录</a></p>
+    <p>本站 {len(entries)} 个提交 · 最近更新 {latest} · 当前 {n_pages} 个页面 · 上游动态 {up_count} 条 · <a href="index.html">← 返回课程目录</a></p>
   </div>
+  {up_section}
   {sections}
   <p style="margin-top:40px;font-size:12px;color:var(--muted);border-top:1px solid var(--border);padding-top:12px">本页由 <code>tools/gen_changelog.py</code> 从 git 提交历史自动生成；课程更新后运行 <code>python3 tools/gen_changelog.py</code> 重新生成并提交。</p>
 </div>
 </body>
 </html>'''
 
+def render_up(entries):
+    if not entries: return ''
+    PALETTE=['#2563eb','#059669','#d97706','#7c3aed','#0891b2','#dc2626']
+    by_date={}
+    for e in entries: by_date.setdefault(e['date'],[]).append(e)
+    out=['<h2 id="upstream" style="font-size:17px;margin:28px 0 4px">📡 上游知识库动态</h2>',
+         '<p style="font-size:12px;color:var(--muted);margin:0 0 12px">上游 ForceInjection/AI-fundamentals 最近 80 条提交——「哪些是新增」以这里为准；深入阅读走 <a href="' + UPSTREAM_SITE + '">镜像站</a>（源文件零改动、导航增强）。</p>']
+    for date in sorted(by_date,reverse=True):
+        items=''
+        for e in by_date[date]:
+            sc=e['scope'] or e['typ']
+            color=PALETTE[sum(ord(c) for c in sc)%len(PALETTE)]
+            items+=(f'<div style="display:flex;gap:10px;align-items:baseline;padding:7px 0;border-bottom:1px dashed var(--border)">'
+                    f'<a href="' + UPSTREAM_URL + '/commit/' + e['sha'] + f'" style="font-size:11px;color:var(--muted);white-space:nowrap">{e["sha"]}</a>'
+                    f'<span style="font-size:11px;border-radius:999px;padding:0 9px;border:1px solid ' + color + ';color:' + color + f';white-space:nowrap">{sc}</span>'
+                    f'<span style="font-size:13.5px">{e["desc"]}</span></div>')
+        out.append(f'<h3 style="font-size:13.5px;margin:16px 0 4px;color:var(--fg)">{date}</h3>')
+        out.append('<div style="background:var(--card);border:1px solid var(--border);border-radius:12px;padding:6px 16px">' + items + '</div>')
+    return '\n'.join(out)
+
 if __name__=='__main__':
+    up_path=None
+    if '--upstream' in sys.argv:
+        up_path=sys.argv[sys.argv.index('--upstream')+1]
     entries=git_log()
-    html=render(entries,page_count())
+    up_entries=git_log(cwd=up_path)[:80] if up_path else []
+    html=render(entries,page_count(),render_up(up_entries),len(up_entries))
     with open('changelog.html','w') as f:
         f.write(html)
-    print(f'changelog.html generated: {len(entries)} commits, {page_count()} pages')
+    print(f'changelog.html generated: site {len(entries)} commits, upstream {len(up_entries)} entries, {page_count()} pages')

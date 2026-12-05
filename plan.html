@@ -105,7 +105,8 @@
   <p class="note">每周 3–4 个核心任务 + 1 个产出句。勾选进度保存在本机浏览器（localStorage），换浏览器不迁移。</p>
   <div class="pbar2"><i id="pfill"></i></div>
   <p class="note" id="pcnt">已完成 0 / 15</p>
-  <h3 style="margin:22px 0 4px">第 1 周 · Mac 本地，零成本，建立"推理"体感</h3>
+  <h3 style="margin:22px 0 4px">第 1 周 · Mac 本地，零成本，建立"推理"体感 <span style="font-size:12px;font-weight:400;color:var(--green)">（可整周跳过）</span></h3>
+  <div class="stage" style="margin-top:0;padding:10px 14px;font-size:13px;border-color:var(--green)">⚡ 已经玩过 Ollama / 想直奔工程向？这周整周跳过，<b>直接从第 2 周租 4090 开始</b>——Ollama 本身是消费级玩具，唯一值得保留的动作是"亲手测数、自己复盘"，第 2 周起用 vLLM 接着做。</div>
   <div class="stage">
   <div class="task"><label><input type="checkbox" data-k=""> <b>① 装 Ollama 并跑通 qwen2.5:7b</b><span class="note">Mac 本地零成本，五分钟</span><br><code class="cmd">brew install ollama && ollama run qwen2.5:7b --verbose</code></label></div>
   <div class="task"><label><input type="checkbox" data-k=""> <b>② 测三个数：TTFT / TPOT / 内存占用</b><span class="note">一次问答读出三个数并记下来，这就是你的第一手数据</span></label></div>

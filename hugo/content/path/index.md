@@ -5,6 +5,7 @@ description: "九段路：从十四课建立直觉，到面试冲刺与岗位投
 weight: 195
 type: "docs"
 pager: false
+toc_hide: true
 ---
 
 ## 九段路，按你的处境挑一段

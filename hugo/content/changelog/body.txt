@@ -10,8 +10,10 @@
 .lesson .clog-desc{font-size:13.5px}
 .lesson .clog-foot{margin-top:40px;padding-top:12px;border-top:1px solid var(--border);font-size:12px;color:var(--muted)}
 </style>
-<p style="font-size:13px;color:var(--muted)">本站 32 个提交 · 最近更新 2026-12-05 · 当前 59 个页面 · 上游动态 0 条</p>
+<p style="font-size:13px;color:var(--muted)">本站 33 个提交 · 最近更新 2026-12-09 · 当前 59 个页面 · 上游动态 0 条</p>
 <h2>本站更新</h2>
+<p class="clog-day">2026-12-09</p>
+<div class="clog-card"><div class="clog-row"><span class="clog-sha">76a4860</span><span class="clog-tag" style="color:#059669">功能</span><span class="clog-desc">迁移到 Hugo + Oink，课程页改 leaf bundle 发布</span></div></div>
 <p class="clog-day">2026-12-05</p>
 <div class="clog-card"><div class="clog-row"><span class="clog-sha">cb49c76</span><span class="clog-tag" style="color:#2563eb">文档</span><span class="clog-desc">第 1 周标注可整周跳过——已玩过 Ollama 的学习者直接从租卡周开始</span></div>
 <div class="clog-row"><span class="clog-sha">5d671b9</span><span class="clog-tag" style="color:#059669">功能</span><span class="clog-desc">更新日志加「上游知识库动态」段——新章节一眼可见</span></div>

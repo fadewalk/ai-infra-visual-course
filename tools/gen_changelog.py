@@ -155,6 +155,7 @@ def main():
         'type': 'docs',
         'page_width': 'normal',
         'pager': False,
+        'toc_hide': True,
         'aliases': ['/changelog.html'],
     }
     lines = ['---']

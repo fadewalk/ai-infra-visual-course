@@ -229,6 +229,7 @@ def write_standalone(key, dry_run):
         'type': 'docs',
         'page_width': info['width'],
         'pager': False,
+        'toc_hide': True,
         'aliases': ['/%s.html' % key],
     }
     md = FRONT + yaml_lines(front) + '---\n\n{{< raw-lesson >}}\n'
@@ -271,6 +272,7 @@ def write_catalog(nav, pages, dry_run):
         'weight': 190,
         'type': 'docs',
         'pager': False,
+        'toc_hide': True,
     }
     md = FRONT + yaml_lines(front) + '---\n\n' + '\n'.join(lines)
     target = CONTENT / 'catalog'
@@ -308,6 +310,7 @@ def write_path(nav, dry_run):
         'weight': 195,
         'type': 'docs',
         'pager': False,
+        'toc_hide': True,
     }
     md = FRONT + yaml_lines(front) + '---\n\n' + '\n'.join(lines)
     target = CONTENT / 'path'

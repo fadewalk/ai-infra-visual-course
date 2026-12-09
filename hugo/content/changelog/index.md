@@ -6,6 +6,7 @@ weight: 220
 type: "docs"
 page_width: "normal"
 pager: false
+toc_hide: true
 aliases:
   - "/changelog.html"
 ---

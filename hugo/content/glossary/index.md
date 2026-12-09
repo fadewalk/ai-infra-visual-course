@@ -6,6 +6,7 @@ weight: 200
 type: "docs"
 page_width: "wide"
 pager: false
+toc_hide: true
 aliases:
   - "/glossary.html"
 ---

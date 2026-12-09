@@ -1,0 +1,8 @@
+{{- /* 交互页正文：直接注入 body.txt，绕过 Markdown 解析，保留原有 JS 交互。
+       外面套 .lesson 让页面自带的组件样式只在本页生效（CSS 已统一加上 .lesson 前缀），
+       再挂 .td-content 让正文沿用主题的排版尺度。 */ -}}
+{{- $r := .Page.Resources.GetMatch "body.txt" -}}
+{{- if not $r -}}
+  {{- errorf "raw-lesson: %s 缺少 body.txt" .Page.Path -}}
+{{- end -}}
+<div class="lesson td-content">{{ $r.Content | safeHTML }}</div>

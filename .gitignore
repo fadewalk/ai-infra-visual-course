@@ -1,0 +1,11 @@
+# Hugo 构建产物
+hugo/public/
+hugo/resources/
+hugo/.hugo_build.lock
+
+# Python
+__pycache__/
+*.pyc
+
+# 系统
+.DS_Store

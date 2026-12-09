@@ -1,0 +1,60 @@
+<style>
+.lesson{--bg: var(--bs-body-bg); --fg: var(--bs-body-color); --muted: var(--bs-secondary-color); --card: color-mix(in srgb, var(--bs-body-color) 4%, var(--bs-body-bg)); --border: var(--bs-border-color);
+    --blue: var(--td-accent); --green: var(--bs-success); --orange:#d97706; --red:#dc2626; --purple:#7c3aed; --chip: color-mix(in srgb, var(--bs-body-color) 9%, var(--bs-body-bg));}
+.lesson .stage{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:18px;margin:12px 0}
+.lesson .tl{display:grid;gap:12px;grid-template-columns:1fr}
+@media(min-width:760px){
+.lesson .tl.c3{grid-template-columns:repeat(3,1fr)}
+}
+.lesson .taskcard{background:var(--chip);border:1px solid var(--border);border-radius:10px;padding:12px 14px;font-size:13px}
+.lesson .taskcard b{display:block;margin-bottom:6px;color:var(--green)}
+.lesson .taskcard .do{color:var(--muted);font-size:12px;margin-bottom:6px}
+.lesson .taskcode{font-family:ui-monospace,Menlo,monospace;font-size:11.5px;background:var(--card);border:1px solid var(--border);border-radius:6px;padding:6px 8px;overflow:auto;white-space:pre}
+.lesson .foot{margin-top:36px;padding-top:14px;border-top:1px solid var(--border);font-size:13px;color:var(--muted)}
+.lesson .foot ul{margin:6px 0;padding-left:18px}
+.lesson .note{font-size:12px;color:var(--muted)}
+@media(max-width:720px){
+.lesson .stage{overflow-x:auto}
+.lesson .ctl{gap:6px}
+.lesson button{padding:7px 12px}
+}
+</style>
+<div class="wrap">
+
+  <h2>一、三张上手任务卡（无 GPU 也能做）</h2>
+  <div class="tl c3">
+    <div class="taskcard">
+      <b>卡 1 · 在 Mac 上跑一个 7B 模型</b>
+      <div class="do">目标：亲眼看 TTFT 和 TPOT（第 3 课的两个指标）。装 Ollama，跑 qwen2.5:7b，用 --verbose 观察每次生成的耗时构成。</div>
+      <div class="taskcode">brew install ollama
+ollama run qwen2.5:7b --verbose
+# 关注: total duration / prompt eval / eval rate</div>
+    </div>
+    <div class="taskcard">
+      <b>卡 2 · 用 Tiktokenizer 建立数字感</b>
+      <div class="do">目标：token 数量直觉（第 7 课）。打开 tiktokenizer.vercel.app，粘一段中文/英文/代码，记下"1 段落 ≈ 多少 token"，再对照 API 定价心算一遍成本。</div>
+      <div class="taskcode">tiktokenizer.vercel.app/?model=gpt-4o
+# 练习：估算"一份 10 页文档进上下文
+# 每天问 100 次"的月成本</div>
+    </div>
+    <div class="taskcard">
+      <b>卡 3 · 读一遍 nvidia-smi 全量输出</b>
+      <div class="do">目标：把加餐速查变成肌肉记忆。有 GPU 机器最好；没有就用上游文档里的输出示例逐字段读懂，再对照排障模拟器复盘。</div>
+      <div class="taskcode">nvidia-smi -q | head -80
+# 逐字段：Persistence / ECC / Remapped
+# Rows / Temp / Pwr / Clocks</div>
+    </div>
+  </div>
+
+  <h2>二、99 章其他内容</h2>
+  <div class="stage">
+    <ul style="font-size:13px;margin:0;padding-left:20px">
+      <li><a href="https://github.com/ForceInjection/AI-fundamentals/blob/main/99_misc/mac-deepseek-r1.md">动手跑大模型（Mac 版）</a> —— 卡 1 的图文版</li>
+      <li><a href="https://github.com/ForceInjection/AI-fundamentals/blob/main/99_misc/ollama/README.md">Ollama 架构详解</a> —— 跑通后读，理解它和 vLLM 的定位差异</li>
+      <li><a href="https://github.com/ForceInjection/AI-fundamentals/blob/main/99_misc/book-recommendations.md">从芯片到 Agent 的阅读地图</a> —— 按本仓库章节组织的书单，阶段化阅读</li>
+    </ul>
+  </div>
+
+  <div class="foot">
+  </div>
+</div>

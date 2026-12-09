@@ -1,0 +1,82 @@
+<style>
+.lesson{--bg: var(--bs-body-bg); --fg: var(--bs-body-color); --muted: var(--bs-secondary-color); --card: color-mix(in srgb, var(--bs-body-color) 4%, var(--bs-body-bg)); --border: var(--bs-border-color);
+    --blue: var(--td-accent); --green: var(--bs-success); --orange:#d97706; --red:#dc2626; --purple:#7c3aed; --chip: color-mix(in srgb, var(--bs-body-color) 9%, var(--bs-body-bg));}
+.lesson .stage{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:18px;margin:12px 0}
+.lesson td:first-child{font-weight:500}
+.lesson .grid{display:grid;gap:12px;grid-template-columns:1fr}
+@media(min-width:700px){
+.lesson .grid.c3{grid-template-columns:repeat(3,1fr)}
+}
+.lesson .kcard{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:12px 14px}
+.lesson .kcard h4{margin:0 0 6px;font-size:14px;color:var(--purple)}
+.lesson .kcard .def{font-size:13px;margin:0 0 8px}
+.lesson .kcard .ana{font-size:12px;color:var(--muted);border-top:1px dashed var(--border);padding-top:6px}
+.lesson .quiz{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:14px 16px;margin:10px 0}
+.lesson .quiz p{margin:0 0 10px;font-size:14px}
+.lesson .opt{display:block;width:100%;text-align:left;margin:6px 0;padding:8px 12px}
+.lesson .opt.right{border-color:var(--green);color:var(--green)}
+.lesson .opt.wrong{border-color:var(--red);color:var(--red)}
+.lesson .verdict{font-size:13px;margin-left:8px}
+.lesson .verdict.ok{color:var(--green)}
+.lesson .verdict.bad{color:var(--red)}
+.lesson .foot{margin-top:36px;padding-top:14px;border-top:1px solid var(--border);font-size:13px;color:var(--muted)}
+.lesson .foot ul{margin:6px 0;padding-left:18px}
+.lesson .note{font-size:12px;color:var(--muted)}
+@media(max-width:720px){
+.lesson .stage{overflow-x:auto}
+.lesson .ctl{gap:6px}
+.lesson button{padding:7px 12px}
+}
+</style>
+<div class="wrap">
+
+  <h2>一、一张表看三条路线</h2>
+  <div class="stage" style="padding:0;overflow:auto">
+    <table>
+      <thead><tr><th>维度</th><th>GPGPU（NVIDIA）</th><th>TPU（Google）</th><th>NPU（昇腾等）</th></tr></thead>
+      <tbody>
+        <tr><td>设计哲学</td><td>通用并行 + Tensor Core 特化，兼顾图形/HPC/AI</td><td>脉动阵列（Systolic Array）极致专用于矩阵乘</td><td>Cube+Vector 分工，面向 AI 场景的专用加速</td></tr>
+        <tr><td>灵活性</td><td>最高（CUDA 生态什么都能写）</td><td>低（围绕 XLA 编译器路线）</td><td>中（Ascend C 可编程，但生态独立）</td></tr>
+        <tr><td>软件生态</td><td>CUDA——事实标准，护城河核心</td><td>XLA/JAX，云内闭环</td><td>CANN——对标 CUDA 的追赶者</td></tr>
+        <tr><td>能效方向</td><td>均衡</td><td>矩阵能效极致</td><td>AI 场景能效优先</td></tr>
+        <tr><td>典型场景</td><td>训练+推理通吃、生态迁移成本低</td><td>Google 内部大规模训练/推理</td><td>国产化合规场景、推理成本敏感负载</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h2>二、关键词卡</h2>
+  <div class="grid c3">
+    <div class="kcard"><h4>脉动阵列</h4><p class="def">数据像流水线一样在阵列中"流动"，每一步完成一次乘加——TPU 的核心设计，矩阵吞吐极高但只擅长这一件事。</p><p class="ana">🧠 流水线专机 vs 通用机床。</p></div>
+    <div class="kcard"><h4>生态护城河</h4><p class="def">芯片性能可以追赶，十几年的 CUDA 软件生态最难追——这正是 NPU 路线的主战场（见 NPU 对照页）。</p><p class="ana">🧠 硬件是冰山，生态在水下。</p></div>
+    <div class="kcard"><h4>DSA 趋势</h4><p class="def">Domain-Specific Architecture：通用芯片向专用让步是大方向（Ascend950 的 DSA 稀疏注意力即一例）。</p><p class="ana">🧠 "专用硬件吃掉确定性负载"的产业规律。</p></div>
+  </div>
+
+  <h2>三、小测验</h2>
+  <div class="quiz"><p>Q1 · TPU 的核心架构是什么？</p>
+    <button class="opt" type="button">SIMT 多线程</button>
+    <button class="opt" data-ok="1" type="button">脉动阵列——数据流动中完成乘加</button>
+    <button class="opt" type="button">冯诺依曼通用核</button>
+    <span class="verdict"></span>
+  </div>
+  <div class="quiz"><p>Q2 · 三条路线里生态迁移成本最低的是？</p>
+    <button class="opt" data-ok="1" type="button">GPGPU——CUDA 生态什么都能跑</button>
+    <button class="opt" type="button">TPU</button>
+    <button class="opt" type="button">NPU</button>
+    <span class="verdict"></span>
+  </div>
+  <div class="quiz"><p>Q3 · "DSA"指的是？</p>
+    <button class="opt" type="button">一种存储协议</button>
+    <button class="opt" data-ok="1" type="button">面向特定领域的专用架构——用灵活性换能效</button>
+    <button class="opt" type="button">分布式调度算法</button>
+    <span class="verdict"></span>
+  </div>
+
+  <div class="foot">
+    <b>延伸阅读（上游硬核版）</b>
+    <ul>
+      <li><a href="https://github.com/ForceInjection/AI-fundamentals/blob/main/01_hardware_architecture/tpu/tpu%20101.md">TPU 101：脉动阵列架构解析</a></li>
+      <li><a href="https://github.com/ForceInjection/AI-fundamentals/blob/main/01_hardware_architecture/nvidia/GPGPU_vs_NPU_大模型推理训练对比.md">GPGPU vs NPU 大模型对比</a></li>
+      <li><a href="https://github.com/ForceInjection/AI-fundamentals/blob/main/01_hardware_architecture/ascend/Ascend950_微架构速查.md">Ascend950 微架构速查</a></li>
+    </ul>
+  </div>
+</div>

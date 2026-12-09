@@ -1,0 +1,73 @@
+/* 课程站自己的少量排版补丁：只补主题没有的部分，不重写 OINK 的设计系统。 */
+
+/* 交互页正文宽度交给主题；旧页自带的 1020px 版心在这里失效，
+   否则实验区会被挤在一条窄带里。 */
+.lesson .wrap {
+  max-width: none;
+  margin: 0;
+  padding: 0;
+}
+
+/* 旧页的交互组件用 --card/--chip 做出层次，主题的 raised 面在纸色主题下偏白，
+   这里给交互块补一道极浅的投影，避免「白卡片浮在米白页面上」看不出边界。 */
+.lesson .stage,
+.lesson .panel,
+.lesson .kcard,
+.lesson .quiz {
+  box-shadow: 0 1px 2px rgb(0 0 0 / 4%);
+}
+
+/* 交互控件在深色主题下要能看清焦点环。 */
+.lesson button:focus-visible,
+.lesson select:focus-visible,
+.lesson input:focus-visible {
+  outline: 2px solid var(--td-accent);
+  outline-offset: 2px;
+}
+
+/* 章节内的二级标题保留课程原有的左侧色条，颜色改用主题强调色，深浅主题自动跟随；
+   字号与间距仍由 .td-content 管。 */
+.lesson h2 {
+  padding-left: 0.65rem;
+  border-left: 3px solid color-mix(in oklab, var(--td-accent) 45%, transparent);
+}
+
+/* 旧页里 --fg2 / --bg2 / --accent 这类变量映射到主题令牌。 */
+.lesson {
+  --fg2: var(--bs-secondary-color);
+  --bg2: var(--bs-secondary-bg);
+  --accent: var(--td-accent);
+}
+
+/* 品牌名不折行：中文站名一旦折成两行会顶高整个导航栏和侧栏标题。 */
+.td-nav-title,
+.td-shell-wordmark {
+  white-space: nowrap;
+}
+
+/* 404 */
+.td-404__body {
+  max-width: 44rem;
+  margin: 0 auto;
+  padding: clamp(2rem, 8vh, 5rem) 0;
+}
+.td-404__code {
+  font-family: var(--td-heading-font-family);
+  font-size: 3rem;
+  font-weight: 700;
+  line-height: 1;
+  color: var(--bs-tertiary-color);
+  margin: 0 0 0.5rem;
+}
+.td-404__lead {
+  color: var(--bs-secondary-color);
+  max-width: 46ch;
+}
+.td-404__links {
+  list-style: none;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem 1.5rem;
+  margin-top: 1.5rem;
+}

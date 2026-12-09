@@ -1,0 +1,54 @@
+<style>
+.lesson{--bg: var(--bs-body-bg); --fg: var(--bs-body-color); --muted: var(--bs-secondary-color); --card: color-mix(in srgb, var(--bs-body-color) 4%, var(--bs-body-bg)); --border: var(--bs-border-color);
+  --blue: var(--td-accent); --green: var(--bs-success); --orange:#d97706; --red:#dc2626; --chip: color-mix(in srgb, var(--bs-body-color) 9%, var(--bs-body-bg));}
+.lesson .clog-day{font-size:13.5px;margin:22px 0 6px;color:var(--fg);font-weight:600}
+.lesson .clog-card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:4px 16px}
+.lesson .clog-row{display:flex;gap:10px;align-items:baseline;padding:7px 0;border-bottom:1px dashed var(--border)}
+.lesson .clog-row:last-child{border-bottom:none}
+.lesson .clog-sha{font-size:11px;color:var(--muted);white-space:nowrap;text-decoration:none}
+.lesson .clog-tag{font-size:11px;border-radius:999px;padding:0 9px;white-space:nowrap;border:1px solid currentColor}
+.lesson .clog-desc{font-size:13.5px}
+.lesson .clog-foot{margin-top:40px;padding-top:12px;border-top:1px solid var(--border);font-size:12px;color:var(--muted)}
+</style>
+<p style="font-size:13px;color:var(--muted)">本站 32 个提交 · 最近更新 2026-12-05 · 当前 59 个页面 · 上游动态 0 条</p>
+<h2>本站更新</h2>
+<p class="clog-day">2026-12-05</p>
+<div class="clog-card"><div class="clog-row"><span class="clog-sha">cb49c76</span><span class="clog-tag" style="color:#2563eb">文档</span><span class="clog-desc">第 1 周标注可整周跳过——已玩过 Ollama 的学习者直接从租卡周开始</span></div>
+<div class="clog-row"><span class="clog-sha">5d671b9</span><span class="clog-tag" style="color:#059669">功能</span><span class="clog-desc">更新日志加「上游知识库动态」段——新章节一眼可见</span></div>
+<div class="clog-row"><span class="clog-sha">cffcd0b</span><span class="clog-tag" style="color:#059669">功能</span><span class="clog-desc">新增四周实操计划页；同步上游新课程入口</span></div></div>
+<p class="clog-day">2026-10-28</p>
+<div class="clog-card"><div class="clog-row"><span class="clog-sha">8383aa8</span><span class="clog-tag" style="color:#059669">功能</span><span class="clog-desc">首页外部仓库区新增上游知识库导航版入口（文档镜像站互链）</span></div>
+<div class="clog-row"><span class="clog-sha">fb8b181</span><span class="clog-tag" style="color:#059669">功能</span><span class="clog-desc">吸收 HFT MLE 岗位 JD + 全站柔和暗色主题</span></div>
+<div class="clog-row"><span class="clog-sha">5837106</span><span class="clog-tag" style="color:#dc2626">修复</span><span class="clog-desc">子目录页 nav.js 改为 ../ 相对路径——此前 55 页脚本 404 导航未生效</span></div></div>
+<p class="clog-day">2026-10-27</p>
+<div class="clog-card"><div class="clog-row"><span class="clog-sha">ebe8c32</span><span class="clog-tag" style="color:#dc2626">修复</span><span class="clog-desc">checkout 加 fetch-depth:0——浅克隆只有 1 条历史，构建期生成器拿不到完整 git log</span></div>
+<div class="clog-row"><span class="clog-sha">185038d</span><span class="clog-tag" style="color:#dc2626">修复</span><span class="clog-desc">Pages 构建时重跑生成器——本地生成永远落后一次提交，改为构建期从 git 历史生成</span></div>
+<div class="clog-row"><span class="clog-sha">e716b81</span><span class="clog-tag" style="color:#059669">功能</span><span class="clog-desc">全站导航重构——顶栏/面包屑/侧边栏/⌘K 搜索/学习进度 + 首页路线图与章节手风琴</span></div>
+<div class="clog-row"><span class="clog-sha">c48e6ed</span><span class="clog-tag" style="color:#059669">功能</span><span class="clog-desc">路线页吸收量化机构雇主池（四类岗映射五线 + 可量化项目证明透镜 + Ray 定位）</span></div>
+<div class="clog-row"><span class="clog-sha">bc47e5d</span><span class="clog-tag" style="color:#6b7280">维护</span><span class="clog-desc">清理章节遗留 README.md（Pages 不渲染 md，站内导航已由 index.html 承担）</span></div></div>
+<p class="clog-day">2026-10-26</p>
+<div class="clog-card"><div class="clog-row"><span class="clog-sha">34779e9</span><span class="clog-tag" style="color:#059669">功能</span><span class="clog-desc">岗位全覆盖——五线学习路线 + CUDA 算子入门 + 训练框架地图（覆盖全部调查岗位）</span></div>
+<div class="clog-row"><span class="clog-sha">6c27fc0</span><span class="clog-tag" style="color:#059669">功能</span><span class="clog-desc">招聘 JD 对照表（真实岗位映射+Slurm 速补+投递策略）与推理引擎三选一页</span></div>
+<div class="clog-row"><span class="clog-sha">6947e1f</span><span class="clog-tag" style="color:#dc2626">修复</span><span class="clog-desc">指标页补移动端适配</span></div>
+<div class="clog-row"><span class="clog-sha">e43e5cb</span><span class="clog-tag" style="color:#059669">功能</span><span class="clog-desc">生产指标体系页 + 404 页 + 14 页移动端补丁 + 图鉴动态计数 + 题库进度持久化</span></div>
+<div class="clog-row"><span class="clog-sha">1bafb79</span><span class="clog-tag" style="color:#2563eb">文档</span><span class="clog-desc">术语图鉴 PD 分离/投机解码词条链接修正</span></div>
+<div class="clog-row"><span class="clog-sha">dc92f89</span><span class="clog-tag" style="color:#059669">功能</span><span class="clog-desc">面试准备模块（28 问题库+3 系统设计、2026 趋势速览）+ PD 分离与投机解码/量化小白版</span></div>
+<div class="clog-row"><span class="clog-sha">66c8d0c</span><span class="clog-tag" style="color:#059669">功能</span><span class="clog-desc">新增更新日志页（git log 生成脚本 + 首页页脚入口）</span></div>
+<div class="clog-row"><span class="clog-sha">d61411f</span><span class="clog-tag" style="color:#059669">功能</span><span class="clog-desc">新增 GraphRAG/Agent 深水区/LLM 工程概念/SFT 小白版四页；延伸阅读优先内链</span></div></div>
+<p class="clog-day">2026-10-23</p>
+<div class="clog-card"><div class="clog-row"><span class="clog-sha">d58d95c</span><span class="clog-tag" style="color:#059669">功能</span><span class="clog-desc">新增机器学习基础模块三课（ML/DL/RL 全景、神经网络与过拟合实验、Q-learning 实跑）</span></div>
+<div class="clog-row"><span class="clog-sha">6923c60</span><span class="clog-tag" style="color:#059669">功能</span><span class="clog-desc">第 11 课 对齐算法（RLHF/PPO·DPO·GRPO）+ 术语图鉴词条 + 全站课时编号更新</span></div></div>
+<p class="clog-day">2026-10-22</p>
+<div class="clog-card"><div class="clog-row"><span class="clog-sha">599ae0c</span><span class="clog-tag" style="color:#059669">功能</span><span class="clog-desc">新增外部教程地图与 AI 编译器新课（吸收 ZOMI/微软课程内容）</span></div>
+<div class="clog-row"><span class="clog-sha">a1bc834</span><span class="clog-tag" style="color:#059669">功能</span><span class="clog-desc">全站移动端适配（窄屏滚动/字号/触控目标/思维导图横滑）</span></div></div>
+<p class="clog-day">2026-10-21</p>
+<div class="clog-card"><div class="clog-row"><span class="clog-sha">b5179ad</span><span class="clog-tag" style="color:#2563eb">文档</span><span class="clog-desc">首页目录全量覆盖标记与 README 同步</span></div>
+<div class="clog-row"><span class="clog-sha">c029a22</span><span class="clog-tag" style="color:#059669">功能</span><span class="clog-desc">P3 收尾五页（芯片三路线、课程章/98/11/99 导读）+ 首页全目录覆盖标记</span></div>
+<div class="clog-row"><span class="clog-sha">7887415</span><span class="clog-tag" style="color:#059669">功能</span><span class="clog-desc">P2 导读三页（LWS/llm-d、存储三篇、70B 复盘）</span></div>
+<div class="clog-row"><span class="clog-sha">29719a1</span><span class="clog-tag" style="color:#059669">功能</span><span class="clog-desc">P2 导读四页（vLLM/SGLang 一张图看懂、KV 系统一页通、NPU 生态对照）</span></div>
+<div class="clog-row"><span class="clog-sha">4130321</span><span class="clog-tag" style="color:#059669">功能</span><span class="clog-desc">P1 深入四页（Batching/PagedAttention、成本速算、HAMi/Kueue、NCCL 导读）</span></div>
+<div class="clog-row"><span class="clog-sha">7335905</span><span class="clog-tag" style="color:#059669">功能</span><span class="clog-desc">硬件与网络加餐四页（PCIe/CXL、GPUDirect、NVLink、IB/RDMA）</span></div>
+<div class="clog-row"><span class="clog-sha">c16984c</span><span class="clog-tag" style="color:#059669">功能</span><span class="clog-desc">第 8-10 课（RAG/Agent/Transformer）+ 实验室三件（KV 计算器/训练显存对比/Gang 调度演示）+ 术语图鉴扩充</span></div>
+<div class="clog-row"><span class="clog-sha">1ff7d38</span><span class="clog-tag" style="color:#059669">功能</span><span class="clog-desc">第 7 课 LLM 原理 + GPU 排障模拟器 + 术语图鉴；课时导航与目录更新</span></div>
+<div class="clog-row"><span class="clog-sha">e31281c</span><span class="clog-tag" style="color:#059669">功能</span><span class="clog-desc">可视化课程站点首批内容——6 课 + 运维加餐 + 1:1 课程目录</span></div></div>
+<p class="clog-foot">本页由 <code>tools/gen_changelog.py</code> 从 git 提交历史自动生成；课程更新后运行该脚本重新生成。</p>

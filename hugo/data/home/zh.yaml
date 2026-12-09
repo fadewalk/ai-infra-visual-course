@@ -1,0 +1,67 @@
+sections: [hero, metrics, cards, steps, cta]
+
+hero:
+  eyebrow: 从 SRE 到 AI Infra
+  title: 先建立直觉，再回硬核文档
+  title_size: 3.25rem
+  lead: 写给有 Linux / Kubernetes / 云原生基础、但对 GPU 训练、推理、调度陌生的工程师。每页都能点、能拖、能亲手跑一次；目录与上游 AI-fundamentals 1:1 对齐。
+  note: 14 课主线 · 16 章 · 56 个可视化页 · 单文件交互，零外部依赖
+  actions:
+    - { label: 从第 1 课开始, url: /01_hardware_architecture/01_gpu_vs_cpu/, style: primary }
+    - { label: 看完整目录, url: /catalog/, style: ghost }
+
+metrics:
+  title: 这套课有多大
+  items:
+    - { value: 14, label: 主线课, desc: 每课 10–15 分钟 }
+    - { value: 16, label: 章节, desc: 与上游目录一一对齐 }
+    - { value: 56, label: 可视化页, desc: 动画 / 计算器 / 模拟器 }
+    - { value: 9, label: 段学习路径, desc: 按处境挑一条走 }
+
+cards:
+  eyebrow: 四条入口
+  title: 按你的处境挑一条
+  columns: 4
+  link_label: 进去看看
+  items:
+    - title: 完全新手
+      meta: 没碰过 GPU
+      icon: fa-solid fa-seedling
+      desc: 从机器学习全景、神经网络、Q-learning 起步，先把词汇表补齐。
+      url: /ml_basics/01_ml_map/
+      label: 从这里进
+    - title: SRE / 运维转岗
+      meta: K8s 是你的主场
+      icon: fa-solid fa-server
+      desc: 单机 GPU 运维、GPU Pod 六步旅程、NCCL 与 IB，把主机经验平移过来。
+      url: /03_ai_cluster_ops/01_gpu_ops/
+      label: 从这里进
+    - title: 面试冲刺
+      meta: 正在投 AI Infra 岗
+      icon: fa-solid fa-briefcase
+      desc: 28 问题库、2026 趋势、生产指标四层账本、真实 JD 逐条对照。
+      url: /interview/01_question_bank/
+      label: 从这里进
+    - title: 成本与容量
+      meta: 要给老板算钱
+      icon: fa-solid fa-calculator
+      desc: KV Cache 容量计算器、$/token 成本速算、显存账，用 CFO 的语言聊 GPU。
+      url: /09_inference_system/05_cost_calc/
+      label: 从这里进
+
+steps:
+  title: 怎么读
+  items:
+    - title: 先刷十四条主线
+      desc: 约 3.5 小时，一天读完。每课先玩交互，再读结论；读完能对外讲清 GPU 为什么贵、decode 慢在哪。
+    - title: 再玩实验室
+      desc: KV 容量计算器、全参与 LoRA 显存对比、Gang 调度演示、GPU 排障模拟器——伪终端里亲手修三起「生产事故」。
+    - title: 最后按路径加深
+      desc: 九段路径按岗位方向排好顺序；每一页底部都链回上游硬核原文，读到这里再去读公式就不吃力了。
+
+cta:
+  title: 现在开始
+  desc: 从第 1 课「GPU 是什么」进去，十分钟后你会知道这张卡贵在哪。
+  actions:
+    - { label: 进入第 1 课, url: /01_hardware_architecture/01_gpu_vs_cpu/, style: primary }
+    - { label: 先看目录, url: /catalog/, style: ghost }

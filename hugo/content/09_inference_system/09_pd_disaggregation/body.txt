@@ -1,0 +1,205 @@
+<style>
+.lesson{--bg: var(--bs-body-bg); --fg: var(--bs-body-color); --muted: var(--bs-secondary-color); --card: color-mix(in srgb, var(--bs-body-color) 4%, var(--bs-body-bg)); --border: var(--bs-border-color);
+    --blue: var(--td-accent); --green: var(--bs-success); --orange:#d97706; --red:#dc2626; --purple:#7c3aed; --chip: color-mix(in srgb, var(--bs-body-color) 9%, var(--bs-body-bg));}
+.lesson .stage{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:18px;margin:12px 0}
+.lesson .ctl{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+.lesson button{font:inherit;cursor:pointer;border:1px solid var(--border);background:var(--card);color:var(--fg);border-radius:8px;padding:6px 14px}
+.lesson button:hover{border-color:var(--purple)}
+.lesson button.seg-on{background:var(--purple);border-color:var(--purple);color:#fff}
+.lesson button.primary{background:var(--purple);border-color:var(--purple);color:#fff}
+.lesson .topo{display:grid;gap:14px;grid-template-columns:1fr}
+@media(min-width:780px){
+.lesson .topo{grid-template-columns:repeat(2,1fr)}
+}
+.lesson .nodebox{border:1px solid var(--border);border-radius:10px;padding:12px;background:var(--chip);min-height:120px}
+.lesson .nodebox h4{margin:0 0 6px;font-size:13px}
+.lesson .mixed{border:2px solid var(--blue)}
+.lesson .pnode{border:2px solid var(--green)}
+.lesson .dnode{border:2px solid var(--orange)}
+.lesson .loadbar{height:18px;border-radius:6px;background:var(--card);border:1px solid var(--border);overflow:hidden;margin:6px 0;display:flex}
+.lesson .loadbar i{display:block;height:100%;transition:width .4s}
+.lesson .lb-p{background:var(--green)}
+.lesson .lb-d{background:var(--orange)}
+.lesson .lb-idle{background:var(--chip)}
+.lesson .lrow{font-size:11px;color:var(--muted);display:flex;justify-content:space-between}
+.lesson .kvmove{margin:8px 0;font-size:12px;color:var(--purple);text-align:center}
+.lesson .say{margin-top:12px;padding:10px 14px;border-radius:8px;background:var(--chip);font-size:14px;min-height:24px}
+.lesson .grid{display:grid;gap:12px;grid-template-columns:1fr}
+@media(min-width:700px){
+.lesson .grid.c2{grid-template-columns:repeat(2,1fr)}
+.lesson .grid.c3{grid-template-columns:repeat(3,1fr)}
+}
+.lesson .kcard{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:12px 14px}
+.lesson .kcard h4{margin:0 0 6px;font-size:14px;color:var(--purple)}
+.lesson .kcard .def{font-size:13px;margin:0 0 8px}
+.lesson .kcard .ana{font-size:12px;color:var(--muted);border-top:1px dashed var(--border);padding-top:6px}
+.lesson .quiz{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:14px 16px;margin:10px 0}
+.lesson .quiz p{margin:0 0 10px;font-size:14px}
+.lesson .opt{display:block;width:100%;text-align:left;margin:6px 0;padding:8px 12px}
+.lesson .opt.right{border-color:var(--green);color:var(--green)}
+.lesson .opt.wrong{border-color:var(--red);color:var(--red)}
+.lesson .verdict{font-size:13px;margin-left:8px}
+.lesson .verdict.ok{color:var(--green)}
+.lesson .verdict.bad{color:var(--red)}
+.lesson .foot{margin-top:36px;padding-top:14px;border-top:1px solid var(--border);font-size:13px;color:var(--muted)}
+.lesson .foot ul{margin:6px 0;padding-left:18px}
+.lesson .note{font-size:12px;color:var(--muted)}
+@media(max-width:720px){
+.lesson .stage{overflow-x:auto}
+.lesson .ctl{gap:6px}
+.lesson button{padding:7px 12px}
+}
+</style>
+<div class="wrap">
+
+  <h2>一、动手：耦合 vs 分离，看负载波形</h2>
+  <div class="stage">
+    <div class="ctl">
+      <button id="m-mix" class="seg-on" type="button">耦合部署（P/D 同卡）</button>
+      <button id="m-pd" type="button">PD 分离（专机专用）</button>
+      <button id="play" class="primary" type="button">播放一段流量</button>
+    </div>
+    <div class="topo">
+      <div>
+        <div class="nodebox mixed"><h4>GPU0（耦合）—— 又做 P 又做 D</h4>
+          <div class="loadbar" id="mixbar"></div>
+          <div class="lrow"><span>🟩 Prefill</span><span>🟧 Decode</span><span>⬜ 空转</span></div>
+        </div>
+      </div>
+      <div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+          <div class="nodebox pnode"><h4>Pool P（专做 Prefill）</h4>
+            <div class="loadbar" id="pbar"></div>
+            <div class="lrow"><span>🟩 Prefill</span><span>⬜ 空转</span></div>
+          </div>
+          <div class="nodebox dnode"><h4>Pool D（专做 Decode）</h4>
+            <div class="loadbar" id="dbar"></div>
+            <div class="lrow"><span>🟧 Decode</span><span>⬜ 空转</span></div>
+          </div>
+        </div>
+        <div class="kvmove" id="kvm">KV Cache 需要从 P 池搬到 D 池（跨机 RDMA / 共享存储）</div>
+      </div>
+    </div>
+    <div class="say" id="say">点「播放一段流量」：观察耦合模式下长 prompt 的 Prefill 如何阻塞别人的 Decode（TTFT 和 TPOT 互相伤害）。</div>
+  </div>
+
+  <h2>二、为什么值得分：两种负载的物理矛盾</h2>
+  <div class="grid c2">
+    <div class="kcard"><h4>Prefill 池 —— 吃算力</h4><p class="def">大矩阵并行计算，GPU 利用率高、批次越大越赚。专机可以配<b>高算力卡、大批次策略</b>，专注压 TTFT。</p><p class="ana">🧠 类比：批发打包车间——来一批货一次处理完。</p></div>
+    <div class="kcard"><h4>Decode 池 —— 吃带宽</h4><p class="def">每步只算 1 个 token，瓶颈在读权重的显存带宽。专机可以配<b>高带宽卡、小批次多并发</b>，专注稳 TPOT。</p><p class="ana">🧠 类比：零售发货台——单件高频，讲究周转。</p></div>
+  </div>
+  <div class="stage" style="margin-top:12px">
+    <b style="font-size:14px">耦合的三个痛（面试展开点）：</b>
+    <ol style="font-size:13px;margin:8px 0 0;padding-left:20px">
+      <li><b>互相阻塞</b>：一个 32K 长 prompt 的 Prefill 能把同批 Decode 卡住几百毫秒——TPOT 尖刺；</li>
+      <li><b>资源错配</b>：P 和 D 最优的批次大小/并行度/卡型都不同，一套配置两头不讨好；</li>
+      <li><b>扩容耦合</b>：TTFT 高和 TPOT 高得分开治，耦合模式下扩容=两个都扩，浪费。</li>
+    </ol>
+  </div>
+
+  <h2>三、代价：KV Cache 怎么搬家（面试必问）</h2>
+  <div class="stage">
+    <table>
+      <thead><tr><th>方案</th><th>怎么搬</th><th>权衡</th></tr></thead>
+      <tbody>
+        <tr><td>重算</td><td>D 池拿到 prompt 重新 Prefill 一遍</td><td>不搬数据，但白烧一次算力——只对短 prompt 划算</td></tr>
+        <tr><td>跨机传输</td><td>P 池算完把 KV 通过 RDMA（第 5 课）/ NVLink 直传 D 池</td><td>主流方案；核心是<b>传输时间 &lt; 重算时间</b> 才值得分</td></tr>
+        <tr><td>共享 KV 存储</td><td>KV 写到分层存储（LMCache/Mooncake 一页通），D 池按需拉</td><td>配合前缀复用最划算；多一层运维对象</td></tr>
+      </tbody>
+    </table>
+    <p class="note">一句话答面试："PD 分离的本质是把<b>算力密集与带宽密集</b>两种负载拆到各自最优的池子，核心成本是 KV 的跨池搬运——传输与重算的临界点由 prompt 长度、网络带宽和模型规模共同决定（DeepSeek 生产系统、Mooncake、llm-d 都是这个路线）。"</p>
+  </div>
+
+  <h2>四、小测验</h2>
+  <div class="quiz"><p>Q1 · PD 分离解决的核心矛盾是？</p>
+    <button class="opt" data-ok="1" type="button">Prefill 算力密集与 Decode 带宽密集互相干扰，资源错配</button>
+    <button class="opt" type="button">模型权重太大放不下</button>
+    <button class="opt" type="button">KV Cache 会损坏</button>
+    <span class="verdict"></span>
+  </div>
+  <div class="quiz"><p>Q2 · PD 分离后，一个请求的 KV Cache 最典型去向？</p>
+    <button class="opt" type="button">留在 P 池直到会话结束</button>
+    <button class="opt" data-ok="1" type="button">Prefill 完成后经 RDMA/共享存储转交 D 池继续解码</button>
+    <button class="opt" type="button">全部丢弃重算</button>
+    <span class="verdict"></span>
+  </div>
+  <div class="quiz"><p>Q3 · 什么情况下 PD 分离可能不划算？</p>
+    <button class="opt" type="button">prompt 都很长时</button>
+    <button class="opt" data-ok="1" type="button">流量小且 prompt 短——KV 搬运开销与运维复杂度压过收益</button>
+    <button class="opt" type="button">任何时候都绝对划算</button>
+    <span class="verdict"></span>
+  </div>
+
+  <div class="foot">
+    <b>延伸阅读</b>
+    <ul>
+      <li>上游：<a href="https://github.com/ForceInjection/AI-fundamentals/blob/main/09_inference_system/kv_cache/02_systems/mooncake/mooncake_architecture.md">Mooncake 架构（以 KV 为中心的 PD 分离标杆）</a> · <a href="https://github.com/ForceInjection/AI-fundamentals/blob/main/09_inference_system/deployment/deepseek_v3_h20_vllm_deep_dive.md">DeepSeek-V3 生产部署（PD 分离+EPLB）</a></li>
+      <li>本站关联：<a href="/09_inference_system/01_inference_pipeline/">第 3 课</a>（两阶段本质）· <a href="/09_inference_system/08_kv_systems/">KV 系统一页通</a> · <a href="/09_inference_system/04_batching_attention/">Chunked Prefill 的另一条路</a></li>
+    </ul>
+  </div>
+</div>
+
+<script>
+(function(){
+  var mix=document.getElementById('mixbar'),pb=document.getElementById('pbar'),db=document.getElementById('dbar');
+  var say=document.getElementById('say'),mode='mix',timer=null;
+  function setBars(mp,md,pp,dd){
+    mix.innerHTML='<i class="lb-p" style="width:'+mp+'%"></i><i class="lb-d" style="width:'+md+'%"></i><i class="lb-idle" style="width:'+(100-mp-md)+'%"></i>';
+    pb.innerHTML='<i class="lb-p" style="width:'+pp+'%"></i><i class="lb-idle" style="width:'+(100-pp)+'%"></i>';
+    db.innerHTML='<i class="lb-d" style="width:'+dd+'%"></i><i class="lb-idle" style="width:'+(100-dd)+'%"></i>';
+  }
+  function reset(){
+    setBars(0,0,0,0);
+    document.getElementById('kvm').style.opacity = mode==='pd'?'1':'.25';
+  }
+  document.getElementById('m-mix').addEventListener('click',function(){
+    mode='mix';this.classList.add('seg-on');document.getElementById('m-pd').classList.remove('seg-on');reset();
+    say.textContent='耦合模式：P 和 D 抢同一张卡。点「播放一段流量」。';
+  });
+  document.getElementById('m-pd').addEventListener('click',function(){
+    mode='pd';this.classList.add('seg-on');document.getElementById('m-mix').classList.remove('seg-on');reset();
+    say.textContent='PD 分离：P 池/D 池专机专用，KV 需搬家（下方紫字）。点「播放一段流量」。';
+  });
+  document.getElementById('play').addEventListener('click',function(){
+    if(timer){clearInterval(timer);timer=null;this.textContent='播放一段流量';reset();return;}
+    this.textContent='停止';
+    var t=0;
+    timer=setInterval(function(){
+      t++;
+      var longPromptWave=(t%6<2); // 模拟长 prompt 到达
+      if(mode==='mix'){
+        if(longPromptWave){
+          setBars(78,4,0,0);
+          say.innerHTML='💥 耦合：一个长 prompt 的 Prefill 独占卡（🟩 78%），<b>所有会话的 Decode 被阻塞</b>——用户看到的是打字机突然卡住（TPOT 尖刺）。';
+        }else{
+          setBars(22,48,0,0);
+          say.textContent='耦合：正常时段 P/D 混跑（22%+48%），两种负载共享一套批次与并行配置，互相将就。';
+        }
+      }else{
+        if(longPromptWave){
+          setBars(0,0,88,62);
+          say.innerHTML='✅ 分离：长 prompt 全部丢给 P 池（88% 忙），<b>D 池 Decode 照常跑（62%）不受干扰</b>——代价是 P 算完的 KV 正在搬家去 D 池。';
+        }else{
+          setBars(0,0,30,70);
+          say.textContent='分离：平时 P 池 30%、D 池 70%，各自按最优批次/卡型配置，独立扩容（TTFT 高扩 P，TPOT 高扩 D）。';
+        }
+      }
+      if(t>=18){clearInterval(timer);timer=null;document.getElementById('play').textContent='播放一段流量';}
+    },900);
+  });
+  reset();
+  document.querySelectorAll('.quiz').forEach(function(q){
+    q.addEventListener('click',function(e){
+      var b=e.target.closest('button.opt');
+      if(!b||q.dataset.done==='1')return;
+      var ok=b.dataset.ok==='1';
+      q.querySelectorAll('.opt').forEach(function(x){x.disabled=true;if(x.dataset.ok==='1')x.classList.add('right');});
+      if(!ok)b.classList.add('wrong');
+      var v=q.querySelector('.verdict');
+      v.textContent=ok?'✓ 答对了':'✗ 正确答案已标绿';
+      v.className='verdict '+(ok?'ok':'bad');
+      q.dataset.done='1';
+    });
+  });
+})();
+</script>

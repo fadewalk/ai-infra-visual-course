@@ -1,0 +1,26 @@
+{{- .Page.Store.Set "tdOutputFormat" "html" -}}
+<!doctype html>
+<html{{ partial "shell/document-attrs.html" (dict "page" .) }}>
+  <head>{{ partial "head.html" . }}</head>
+  <body class="td-404">
+    {{ partial "skip-link.html" . }}
+    {{ if partial "shell/navbar-enabled.html" . }}{{ partial "navbar.html" . }}{{ end }}
+    <div class="container-fluid td-outer">
+      <main id="td-main-content" class="td-main" tabindex="-1">
+        <div class="td-site-container td-404__body">
+          <p class="td-404__code">404</p>
+          <h1>这一页没找到</h1>
+          <p class="td-404__lead">多半是旧链接：站点已从单文件 HTML 迁到目录式路由，地址末尾多了个斜杠。</p>
+          <ul class="td-404__links">
+            <li><a href="{{ "" | relURL }}">回到首页</a></li>
+            <li><a href="{{ "catalog/" | relURL }}">按章节翻课程目录</a></li>
+            <li><a href="{{ "path/" | relURL }}">按九段路径走一遍</a></li>
+            <li><a href="{{ "glossary/" | relURL }}">查术语图鉴</a></li>
+          </ul>
+        </div>
+      </main>
+      {{ partial "footer.html" . }}
+    </div>
+    {{ partial "scripts.html" . }}
+  </body>
+</html>

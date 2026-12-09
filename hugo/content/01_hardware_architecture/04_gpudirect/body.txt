@@ -1,0 +1,173 @@
+<style>
+.lesson{--bg: var(--bs-body-bg); --fg: var(--bs-body-color); --muted: var(--bs-secondary-color); --card: color-mix(in srgb, var(--bs-body-color) 4%, var(--bs-body-bg)); --border: var(--bs-border-color);
+    --blue: var(--td-accent); --green: var(--bs-success); --orange:#d97706; --red:#dc2626; --purple:#7c3aed; --chip: color-mix(in srgb, var(--bs-body-color) 9%, var(--bs-body-bg));}
+.lesson .stage{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:18px;margin:12px 0}
+.lesson .ctl{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px;align-items:center}
+.lesson button{font:inherit;cursor:pointer;border:1px solid var(--border);background:var(--card);color:var(--fg);border-radius:8px;padding:6px 14px}
+.lesson button:hover{border-color:var(--green)}
+.lesson button.primary{background:var(--green);border-color:var(--green);color:#fff}
+.lesson .duo{display:grid;gap:16px;grid-template-columns:1fr}
+@media(min-width:820px){
+.lesson .duo{grid-template-columns:1fr 1fr}
+}
+.lesson .racetrack{border:1px solid var(--border);border-radius:10px;padding:12px;background:var(--chip)}
+.lesson .racetrack h4{margin:0 0 10px;font-size:13px;display:flex;justify-content:space-between}
+.lesson .racetrack h4 .tm{font-weight:500;color:var(--muted)}
+.lesson .lane{display:flex;align-items:center;gap:6px;margin:8px 0;height:44px}
+.lesson .node{border:1px solid var(--border);border-radius:8px;background:var(--card);padding:6px 10px;font-size:12px;text-align:center;min-width:78px}
+.lesson .node.hot{border-color:var(--red)}
+.lesson .wire{flex:1;height:3px;background:var(--border);border-radius:2px;position:relative;overflow:hidden}
+.lesson .wire .pkt{position:absolute;top:-3.5px;width:10px;height:10px;border-radius:50%;background:var(--green);opacity:0}
+.lesson .wire.red .pkt{background:var(--red)}
+.lesson .res{margin-top:10px;font-size:13px}
+.lesson .res b{color:var(--green)}
+.lesson .res .bad{color:var(--red)}
+.lesson .grid{display:grid;gap:12px;grid-template-columns:1fr}
+@media(min-width:700px){
+.lesson .grid.c3{grid-template-columns:repeat(3,1fr)}
+.lesson .grid.c2{grid-template-columns:repeat(2,1fr)}
+}
+.lesson .kcard{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:12px 14px}
+.lesson .kcard h4{margin:0 0 6px;font-size:14px;color:var(--green)}
+.lesson .kcard .def{font-size:13px;margin:0 0 8px}
+.lesson .kcard .ana{font-size:12px;color:var(--muted);border-top:1px dashed var(--border);padding-top:6px}
+.lesson .quiz{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:14px 16px;margin:10px 0}
+.lesson .quiz p{margin:0 0 10px;font-size:14px}
+.lesson .opt{display:block;width:100%;text-align:left;margin:6px 0;padding:8px 12px}
+.lesson .opt.right{border-color:var(--green);color:var(--green)}
+.lesson .opt.wrong{border-color:var(--red);color:var(--red)}
+.lesson .verdict{font-size:13px;margin-left:8px}
+.lesson .verdict.ok{color:var(--green)}
+.lesson .verdict.bad{color:var(--red)}
+.lesson .foot{margin-top:36px;padding-top:14px;border-top:1px solid var(--border);font-size:13px;color:var(--muted)}
+.lesson .foot ul{margin:6px 0;padding-left:18px}
+.lesson .note{font-size:12px;color:var(--muted)}
+@media(max-width:720px){
+.lesson .stage{overflow-x:auto}
+.lesson .ctl{gap:6px}
+.lesson button{padding:7px 12px}
+}
+</style>
+<div class="wrap">
+
+  <h2>一、动手：数据包赛跑</h2>
+  <div class="stage">
+    <div class="ctl">
+      <button id="run" class="primary" type="button">同时发送 1 个数据包</button>
+      <button id="reset" type="button">重置</button>
+      <span class="note">红线 = 要过 CPU 的老路；绿线 = 直通路。看谁先到。</span>
+    </div>
+    <div class="duo">
+      <div class="racetrack">
+        <h4>老路：过 CPU（两次拷贝）<span class="tm" id="t-old">–</span></h4>
+        <div class="lane"><span class="node">网卡</span><span class="wire red"><span class="pkt" id="p1a"></span></span><span class="node hot" id="cpu1">CPU 内存</span></div>
+        <div class="lane"><span class="node hot">CPU</span><span class="wire red"><span class="pkt" id="p1b"></span></span><span class="node">GPU 显存</span></div>
+      </div>
+      <div class="racetrack">
+        <h4>直路：GPUDirect RDMA<span class="tm" id="t-new">–</span></h4>
+        <div class="lane"><span class="node">网卡</span><span class="wire"><span class="pkt" id="p2"></span></span><span class="node">GPU 显存</span></div>
+      </div>
+    </div>
+    <div class="res" id="res">两条路都还没发车。点「同时发送」。</div>
+  </div>
+
+  <h2>二、三个变体，一张表</h2>
+  <div class="grid c3">
+    <div class="kcard"><h4>P2P 卡对卡</h4><p class="def">同一台机上两块 GPU 直接互访显存（走 PCIe Switch 或 NVLink），不过 CPU 内存。</p><p class="ana">🧠 类比：同机房两台机器直连线，不过网关。</p></div>
+    <div class="kcard"><h4>RDMA 网卡对卡</h4><p class="def">远端机器的网卡直接写进本机 GPU 显存——多机训练 AllReduce 的底层高速路（配合 IB/RoCE，见集群章）。</p><p class="ana">🧠 类比：快递直送仓库月台，不经收发室登记。</p></div>
+    <div class="kcard"><h4>Storage 盘对卡</h4><p class="def">GPUDirect Storage（GDS）：存储数据经 DMA 直达显存。模型加载、训练读数据集的大文件场景收益明显。</p><p class="ana">🧠 类比：数据库直读磁盘页，不经过应用缓冲区。</p></div>
+  </div>
+
+  <h2>三、SRE 关心的三件事</h2>
+  <div class="grid c2">
+    <div class="kcard"><h4>怎么确认它在生效</h4><p class="def">P2P：nvidia-smi topo -m 看卡间拓扑（PIX/PHB/NODE 表示亲疏）；NCCL 日志会打印走了哪条路径。GDS：用 gsync/gdsio 基准工具对比开关前后的带宽。</p><p class="ana">🧠 类比：改了网络策略要 ping/traceroute 验证——这里用拓扑和基准验证。</p></div>
+    <div class="kcard"><h4>什么时候收益最大</h4><p class="def">大块、高频传输（训练数据流、多机通信、模型加载）。小而碎的 I/O 收益有限——直通也有建立成本。</p><p class="ana">🧠 类比：大文件走 P2P，碎文件批量打包更划算。</p></div>
+  </div>
+
+  <h2>四、小测验</h2>
+  <div class="quiz"><p>Q1 · GPUDirect RDMA 主要省掉了什么？</p>
+    <button class="opt" data-ok="1" type="button">CPU 内存中转（bounce buffer）与 CPU 拷贝开销</button>
+    <button class="opt" type="button">GPU 计算时间</button>
+    <button class="opt" type="button">网络带宽</button>
+    <span class="verdict"></span>
+  </div>
+  <div class="quiz"><p>Q2 · 多机训练里 AllReduce 的高速通信底层通常依赖？</p>
+    <button class="opt" type="button">GPUDirect Storage</button>
+    <button class="opt" data-ok="1" type="button">GPUDirect RDMA（配合 IB/RoCE 网络）</button>
+    <button class="opt" type="button">CXL.mem</button>
+    <span class="verdict"></span>
+  </div>
+  <div class="quiz"><p>Q3 · 排查"P2P 是否走了最优路径"的第一步？</p>
+    <button class="opt" type="button">重启节点</button>
+    <button class="opt" data-ok="1" type="button">nvidia-smi topo -m 看卡间拓扑亲疏</button>
+    <button class="opt" type="button">升级驱动</button>
+    <span class="verdict"></span>
+  </div>
+
+  <div class="foot">
+    <b>延伸阅读（上游硬核版）</b>
+    <ul>
+      <li><a href="https://github.com/ForceInjection/AI-fundamentals/blob/main/01_hardware_architecture/gpudirect/02_gpudirect_p2p.md">GPUDirect P2P 技术详解</a></li>
+      <li><a href="https://github.com/ForceInjection/AI-fundamentals/blob/main/01_hardware_architecture/gpudirect/01_gpudirect_technology.md">GPUDirect RDMA 与 Storage 详解</a></li>
+    </ul>
+  </div>
+</div>
+
+<script>
+(function(){
+  var running=false;
+  function animatePkt(id,dur,hotId,done){
+    var p=document.getElementById(id);
+    p.style.transition='none';p.style.left='-10px';p.style.opacity='1';
+    requestAnimationFrame(function(){
+      requestAnimationFrame(function(){
+        p.style.transition='left '+dur+'ms linear';
+        p.style.left='calc(100% - 2px)';
+      });
+    });
+    setTimeout(function(){
+      p.style.opacity='0';
+      if(hotId){var h=document.getElementById(hotId);h.style.borderColor='var(--green)';setTimeout(function(){h.style.borderColor='';},400);}
+      done&&done();
+    },dur);
+  }
+  document.getElementById('run').addEventListener('click',function(){
+    if(running)return;running=true;
+    var res=document.getElementById('res');
+    res.innerHTML='赛跑中…';
+    var oldDur=2600,newDur=900;
+    animatePkt('p1a',oldDur/2,'cpu1',function(){
+      animatePkt('p1b',oldDur/2,null);
+    });
+    animatePkt('p2',newDur,'',function(){
+      document.getElementById('t-new').textContent='到达 ✓';
+    });
+    setTimeout(function(){
+      document.getElementById('t-old').textContent='到达 ✓';
+      res.innerHTML='同一起点同时发车：直路 <b>'+(newDur/1000).toFixed(1)+'s"到"</b>，老路 '+(oldDur/1000).toFixed(1)+'s——差距就来自那次 CPU 中转（模拟比例，非实测）。';
+      running=false;
+    },oldDur+100);
+  });
+  document.getElementById('reset').addEventListener('click',function(){
+    ['p1a','p1b','p2'].forEach(function(id){
+      var p=document.getElementById(id);p.style.transition='none';p.style.opacity='0';p.style.left='-10px';
+    });
+    document.getElementById('t-old').textContent='–';
+    document.getElementById('t-new').textContent='–';
+    document.getElementById('res').textContent='两条路都还没发车。点「同时发送」。';
+  });
+  document.querySelectorAll('.quiz').forEach(function(q){
+    q.addEventListener('click',function(e){
+      var b=e.target.closest('button.opt');
+      if(!b||q.dataset.done==='1')return;
+      var ok=b.dataset.ok==='1';
+      q.querySelectorAll('.opt').forEach(function(x){x.disabled=true;if(x.dataset.ok==='1')x.classList.add('right');});
+      if(!ok)b.classList.add('wrong');
+      var v=q.querySelector('.verdict');
+      v.textContent=ok?'✓ 答对了':'✗ 正确答案已标绿';
+      v.className='verdict '+(ok?'ok':'bad');
+      q.dataset.done='1';
+    });
+  });
+})();
+</script>

@@ -1,0 +1,77 @@
+title: AI Infra 可视化课程
+baseURL: https://fadewalk.github.io/ai-infra-visual-course/
+canonifyURLs: true
+defaultContentLanguage: zh
+enableGitInfo: true
+enableRobotsTXT: true
+enableEmoji: true
+timeZone: Asia/Shanghai
+
+languages:
+  zh:
+    label: 简体中文
+    locale: zh-CN
+    weight: 1
+    title: AI Infra 可视化课程
+    hasCJKLanguage: true
+    params:
+      description: 写给有 Linux / K8s 基础的工程师：把 GPU、训练、推理、Agent 讲成能动手玩的可视化课程。
+
+markup:
+  goldmark:
+    renderer:
+      unsafe: true
+    parser:
+      attribute:
+        block: true
+      wrapStandAloneImageWithinParagraph: false
+
+outputs:
+  home: [HTML, RSS]
+  page: [HTML]
+  section: [HTML, RSS]
+
+params:
+  offline_search: true
+  copyright:
+    authors: 本站作者
+    from_year: 2026
+  page_width: normal
+  repo: https://github.com/fadewalk/ai-infra-visual-course
+  ui:
+    preset: paper
+    sidebar_root_menu: false
+    preset_menu: [paper, slate, github, ink]
+    dark_mode: true
+    section_index: cards
+    section_index_columns: 2
+    sidebar_menu_foldable: true
+    backlinks: false
+    reading_time: false
+
+module:
+  imports:
+    - path: github.com/pgsty/oink
+
+menus:
+  main:
+    - name: 课程目录
+      url: /catalog/
+      weight: 10
+      params: { icon: fa-solid fa-list-ul }
+    - name: 学习路径
+      url: /path/
+      weight: 20
+      params: { icon: fa-solid fa-route }
+    - name: 术语图鉴
+      url: /glossary/
+      weight: 30
+      params: { icon: fa-solid fa-book-open }
+    - name: 实操计划
+      url: /plan/
+      weight: 40
+      params: { icon: fa-solid fa-clipboard-check }
+    - name: 更新日志
+      url: /changelog/
+      weight: 50
+      params: { icon: fa-solid fa-clock-rotate-left }

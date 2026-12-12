@@ -35,3 +35,9 @@
     - 把 Pending / ContainerCreating / Running 三种状态各自对应到流程里的具体一步
     - 知道 GPU 是 device plugin 上报、kubelet 分配，不是调度器直接发卡
     - 遇到「Pod 起不来」先看事件，而不是先怀疑驱动
+
+12_video_generation/01_video_map:
+  goals:
+    - 会算一段视频的 token 数，并说清它为什么是注意力成本的分母
+    - 分清扩散（SDE，路径弯、步数多）与流匹配（ODE，可整流拉直、少步采样）
+    - 拿到「视频太慢」，能按缓存 / 量化 / 并行三条线给出对策而不是只砍步数

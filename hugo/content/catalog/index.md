@@ -109,6 +109,13 @@ toc_hide: true
 - [导读 · 杂项章（99）](/99_misc/01_overview/)　三张上手任务卡 + 书单
 - 20 Agent Skills / 21 OpenSpec —— 外部生态内容，读原文即可
 
+## 12 · 视频生成模型
+
+- [加餐 · 视频是怎么生成的](/12_video_generation/01_video_map/)　3D token 暴涨计算器 · 去噪/整流采样动画 · 缓存·量化·并行三块成本
+- NaviCache 精读（缓存跳步） —— 推理优化主攻方向：自校准卡尔曼滤波，Wan 2.1 上 2.23×
+- S²Q-VDiT 精读（视频 DiT 量化） —— W4A6 无损、3.9× 压缩；token 暴涨对 PTQ 的冲击
+- Flow Matching / 3D token 化 / 综述地图 —— 本章 5 篇原文的入口，建议按 README 顺序读
+
 ## 面试冲刺五件套
 
 - [面试自测题库](/interview/01_question_bank/)　28 问 + 3 道系统设计 · 答题要点 + 进度追踪 · 链回对应课程

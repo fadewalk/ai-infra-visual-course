@@ -96,6 +96,12 @@
       P('99_misc/01_overview.html', '导读 · 杂项章（99）', '导读', '三张上手任务卡 + 书单'),
       R('20 Agent Skills / 21 OpenSpec', 'https://github.com/ForceInjection/AI-fundamentals', '外部生态内容，读原文即可')
     ]},
+    { no: '12', name: '视频生成模型', up: UP + '12_video_generation/README.md', pages: [
+      P('12_video_generation/01_video_map.html', '加餐 · 视频是怎么生成的', '加餐', '3D token 暴涨计算器 · 去噪/整流采样动画 · 缓存·量化·并行三块成本', '视频生成综述地图 / 流匹配 / 3D token 化'),
+      R('NaviCache 精读（缓存跳步）', UP + '12_video_generation/04-navicache-inference.md', '推理优化主攻方向：自校准卡尔曼滤波，Wan 2.1 上 2.23×'),
+      R('S²Q-VDiT 精读（视频 DiT 量化）', UP + '12_video_generation/05-s2qvdit-quantization.md', 'W4A6 无损、3.9× 压缩；token 暴涨对 PTQ 的冲击'),
+      R('Flow Matching / 3D token 化 / 综述地图', UP + '12_video_generation/README.md', '本章 5 篇原文的入口，建议按 README 顺序读')
+    ]},
     { no: '面试', name: '面试冲刺五件套', up: '', pages: [
       P('interview/01_question_bank.html', '面试自测题库', '面试', '28 问 + 3 道系统设计 · 答题要点 + 进度追踪 · 链回对应课程'),
       P('interview/02_trends_2026.html', '2026 趋势速览', '面试', 'Agent 负载 · 线性注意力 · CSA/HCA · HBF · 昇腾 · 每条配"面试怎么聊"'),

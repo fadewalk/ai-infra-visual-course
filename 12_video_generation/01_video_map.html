@@ -1,0 +1,326 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>加餐 · 视频是怎么生成的？ —— 3D token、流匹配与三块推理成本</title>
+<style>
+  :root{
+    --bg:#f6f7f9; --fg:#1a1d23; --muted:#5c6470; --card:#ffffff; --border:#e2e5ea;
+    --blue:#2563eb; --green:#059669; --orange:#d97706; --red:#dc2626; --purple:#7c3aed; --chip:#eef1f5;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{ --bg:#1b212b; --fg:#dce2ea; --muted:#9aa5b1; --card:#242c38; --border:#3b4654; --chip:#2b3440; }
+  }
+  *{box-sizing:border-box}
+  .stage{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:16px;margin:14px 0}
+  .ctl{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+  .ctl label{font-size:13px;color:var(--muted);display:flex;align-items:center;gap:6px}
+  button{font:inherit;cursor:pointer;border:1px solid var(--border);background:var(--card);color:var(--fg);border-radius:8px;padding:6px 14px}
+  button:hover{border-color:var(--purple)}
+  button.primary{background:var(--purple);border-color:var(--purple);color:#fff}
+  button:disabled{opacity:.45;cursor:not-allowed}
+  select,input[type=range]{font:inherit;color:var(--fg);background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:4px 8px}
+  .metrics{display:flex;gap:22px;flex-wrap:wrap;margin:10px 0 4px}
+  .metrics div{font-size:12px;color:var(--muted)}
+  .metrics b{display:block;font-size:19px;color:var(--fg);font-variant-numeric:tabular-nums}
+  .metrics b.hot{color:var(--orange)}
+  .bar{height:14px;border-radius:7px;background:var(--chip);overflow:hidden;margin:6px 0 2px}
+  .bar>i{display:block;height:100%;width:0;transition:width .35s}
+  .bar.tok>i{background:var(--blue)}
+  .bar.attn>i{background:var(--orange)}
+  .barlab{display:flex;justify-content:space-between;font-size:12px;color:var(--muted)}
+  .note{font-size:12px;color:var(--muted);margin-top:8px}
+  .frames{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:6px 0}
+  @media(max-width:640px){.frames{grid-template-columns:repeat(2,1fr)}}
+  .tile{position:relative;aspect-ratio:16/10;border-radius:8px;overflow:hidden;background:#888;isolation:isolate}
+  .tile::after{content:"";position:absolute;inset:-20%;opacity:var(--nv,.8);background-image:radial-gradient(#fff 1px,transparent 1px),radial-gradient(#000 1px,transparent 1px);background-size:5px 5px,7px 7px;background-position:0 0,3px 3px;mix-blend-mode:overlay;pointer-events:none}
+  .tile:nth-child(1){background:radial-gradient(circle at 22% 52%, rgba(255,255,255,.9) 0 6%, rgba(255,255,255,0) 7%), linear-gradient(160deg,#123b6d,#2f7fb8 55%,#e8c07a)}
+  .tile:nth-child(2){background:radial-gradient(circle at 33% 52%, rgba(255,255,255,.9) 0 6%, rgba(255,255,255,0) 7%), linear-gradient(160deg,#123b6d,#3f8fbf 55%,#f0cb87)}
+  .tile:nth-child(3){background:radial-gradient(circle at 44% 52%, rgba(255,255,255,.9) 0 6%, rgba(255,255,255,0) 7%), linear-gradient(160deg,#0f3a66,#4a9ac6 55%,#f4d49a)}
+  .tile:nth-child(4){background:radial-gradient(circle at 55% 52%, rgba(255,255,255,.9) 0 6%, rgba(255,255,255,0) 7%), linear-gradient(160deg,#0d3157,#2b7fae 50%,#d9a969)}
+  .tile:nth-child(5){background:radial-gradient(circle at 66% 52%, rgba(255,255,255,.9) 0 6%, rgba(255,255,255,0) 7%), linear-gradient(160deg,#0b2c4e,#3f92bd 50%,#e7bd80)}
+  .tile:nth-child(6){background:radial-gradient(circle at 76% 52%, rgba(255,255,255,.9) 0 6%, rgba(255,255,255,0) 7%), linear-gradient(160deg,#0a2745,#357fae 50%,#f2cf95)}
+  .tile span{position:absolute;left:6px;bottom:4px;font-size:11px;color:#fff;opacity:.75;z-index:2}
+  .san{display:grid;grid-template-columns:1fr;gap:12px;align-items:center}
+  @media(min-width:700px){.san{grid-template-columns:1fr 300px}}
+  svg.path{width:100%;height:auto;display:block}
+  .stat{font-size:13px;color:var(--muted)}
+  .stat b{color:var(--fg);font-variant-numeric:tabular-nums}
+  .grid3{display:grid;gap:12px;grid-template-columns:1fr}
+  @media(min-width:760px){.grid3{grid-template-columns:repeat(3,1fr)}}
+  .kcard{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:12px 14px}
+  .kcard h3{margin:0 0 6px;font-size:14px;color:var(--purple)}
+  .kcard .big{font-size:20px;font-weight:600;margin:2px 0 6px}
+  .kcard p{font-size:13px;margin:0;color:var(--muted)}
+  .kcard p+p{margin-top:6px}
+  .quiz{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:14px 16px;margin:10px 0}
+  .quiz p.q{margin:0 0 8px;font-size:14px;font-weight:500}
+  .opt{display:block;width:100%;text-align:left;margin:6px 0;padding:8px 12px}
+  .opt.right{border-color:var(--green);color:var(--green)}
+  .opt.wrong{border-color:var(--red);color:var(--red)}
+  .verdict{font-size:13px;margin-left:8px}
+  .verdict.ok{color:var(--green)} .verdict.bad{color:var(--red)}
+  .foot{margin-top:32px;padding-top:14px;border-top:1px solid var(--border);font-size:13px;color:var(--muted)}
+  .foot ul{margin:6px 0;padding-left:18px}
+  .lede{font-size:14px;background:var(--chip);border-left:3px solid var(--purple);border-radius:0 8px 8px 0;padding:10px 14px;margin:14px 0}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="crumbs"><a href="../index.html">← 返回课程目录</a> · 加餐 / 第 12 章 · 建议用时 10 分钟</div>
+  <h1>视频是怎么生成的？</h1>
+  <p class="subtitle">先把画面压成 3D token，再用流匹配把噪声一步步「推」成视频。看懂这两件事，剩下的全是成本账。</p>
+
+  <p class="lede">这一页不铺论文。只回答三个问题：<b>一段视频有多少 token</b>、<b>去噪到底在做什么</b>、<b>钱花在哪三块</b>。</p>
+
+  <h2 class="h2">一、一段视频有多少 token</h2>
+  <p>视频 DiT 不直接处理像素。先用 3D VAE 把画面压进潜空间，再切成 patch，一个 patch 一个 token。<b>token 数是后面所有成本的分母</b>——注意力算力随它平方增长。</p>
+
+  <div class="stage">
+    <div class="ctl">
+      <label>分辨率
+        <select id="res">
+          <option value="480,832,81">480p · 81 帧（Wan 2.1 常用档）</option>
+          <option value="720,1280,49">720p · 49 帧</option>
+          <option value="1080,1920,121">1080p · 121 帧</option>
+        </select>
+      </label>
+      <label>3D VAE 压缩
+        <select id="vae">
+          <option value="4,8">时序 4× · 空间 8×</option>
+          <option value="8,16">时序 8× · 空间 16×（更省）</option>
+        </select>
+      </label>
+    </div>
+
+    <div class="metrics">
+      <div>token 总数<b id="ntok">—</b></div>
+      <div>相当于 1024² 图像的<b id="nimg">—</b></div>
+      <div>注意力算力（平方项）<b id="nattn" class="hot">—</b></div>
+      <div>单步前向要吃掉的序列<b id="nseq">—</b></div>
+    </div>
+
+    <div class="barlab"><span>token 量</span><span id="labTok">—</span></div>
+    <div class="bar tok"><i id="barTok"></i></div>
+    <div class="barlab"><span>注意力算力（随 token 平方）</span><span id="labAttn">—</span></div>
+    <div class="bar attn"><i id="barAttn"></i></div>
+
+    <p class="note">算法：⌈帧数 ÷ 时序压缩⌉ × (宽 ÷ 空间压缩 ÷ 2) × (高 ÷ 空间压缩 ÷ 2)，patch 取 2×2。参照系：一张 1024×1024 图像在 8× VAE 下是 64×64 = 4096 个 token。</p>
+  </div>
+
+  <p><b>结论</b>：一段 480p、81 帧的短片，token 数就是一张 1024² 图像的 8 倍；上到 1080p、121 帧，是 59 倍——注意力成本按平方算，直接差三个数量级。<b>这就是视频推理比文生图贵得多的根本原因，也是缓存、量化、并行三件套存在的理由。</b></p>
+
+  <h2 class="h2">二、噪声怎么变成画面</h2>
+  <p>生成不是「画」出来的，是从纯噪声里一步步推出来的。两种推法：扩散学 SDE 的 score，路径弯，步子多；流匹配直接学 ODE 向量场，经「整流」把路径拉直，少数几步就能到。</p>
+
+  <div class="stage">
+    <div class="ctl">
+      <button id="btnFlow" class="primary">整流流 · 直线 · 4 步</button>
+      <button id="btnDiff">扩散 · 弯曲 · 12 步</button>
+      <button id="btnPlay">播放</button>
+      <button id="btnReset">重来</button>
+    </div>
+
+    <div class="san">
+      <div>
+        <div class="frames" id="frames">
+          <div class="tile"><span>t=0</span></div>
+          <div class="tile"><span>t=1</span></div>
+          <div class="tile"><span>t=2</span></div>
+          <div class="tile"><span>t=3</span></div>
+          <div class="tile"><span>t=4</span></div>
+          <div class="tile"><span>t=5</span></div>
+        </div>
+        <div class="stat">已走 <b id="stepNow">0</b> / <b id="stepMax">4</b> 步 · <span id="phase">纯噪声</span></div>
+      </div>
+      <div>
+        <svg class="path" viewBox="0 0 300 120" aria-label="采样轨迹">
+          <defs>
+            <marker id="ar" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 z" fill="currentColor"/></marker>
+          </defs>
+          <path id="pFlow" d="M20,100 L280,20" stroke="#7c3aed" stroke-width="3" fill="none" marker-end="url(#ar)"/>
+          <path id="pDiff" d="M20,100 C90,10 130,110 200,40 S260,30 280,20" stroke="#d97706" stroke-width="3" fill="none" stroke-dasharray="6 4" marker-end="url(#ar)"/>
+          <circle id="dot" cx="20" cy="100" r="6" fill="#2563eb"/>
+          <text x="16" y="114" font-size="10" fill="#888">噪声</text>
+          <text x="252" y="14" font-size="10" fill="#888">数据</text>
+        </svg>
+        <p class="note" id="pathNote">直线轨迹 = 同样精度下步数更少；这是「少步采样」的理论来源，也是视频场景最值钱的性质。</p>
+      </div>
+    </div>
+  </div>
+
+  <p><b>看懂这一幕</b>：每一步都是一次完整的 DiT 前向。步数从 12 降到 4，端到端延迟近似降到三分之一；但步数压太狠，运动一致性先崩——所以工程上还要缓存（跳过近似重复的步）与量化（让每步更便宜），而不是只砍步数。</p>
+
+  <h2 class="h2">三、三块成本，三条对策</h2>
+  <div class="grid3">
+    <div class="kcard">
+      <h3>缓存跳步</h3>
+      <div class="big">2.23×</div>
+      <p>相邻步的 DiT 特征高度相似，可以复用。NaviCache 用卡尔曼滤波跟踪状态，在线自校准，Wan 2.1 上端到端 2.23× 加速。</p>
+      <p>代价：误差会累积，需要误差界约束。</p>
+    </div>
+    <div class="kcard">
+      <h3>量化</h3>
+      <div class="big">3.9× 压缩</div>
+      <p>S²Q-VDiT：Hessian 感知挑出显著 token 保精度，其余靠注意力引导蒸馏。W4A6 基本无损，W4A4 首次跑通。</p>
+      <p>代价：token 暴涨会放大 PTQ 的校准方差。</p>
+    </div>
+    <div class="kcard">
+      <h3>并行与算子</h3>
+      <div class="big">平方项</div>
+      <p>3D 全注意力的成本随 token 平方涨，靠 FlashAttention 提效率、序列并行摊到多卡。</p>
+      <p>取舍：分离式时空注意力省算力，但大幅运动的一致性弱。</p>
+    </div>
+  </div>
+
+  <h2 class="h2">四、三题自测</h2>
+  <div class="quiz" data-a="b">
+    <p class="q">1. 同一模型下把视频从 480p/81 帧换成 1080p/121 帧，最先炸的是哪一项？</p>
+    <button class="opt" data-k="a">显存带宽</button>
+    <button class="opt" data-k="b">注意力计算量（随 token 平方）</button>
+    <button class="opt" data-k="c">VAE 解码</button>
+    <p class="verdict"></p>
+  </div>
+  <div class="quiz" data-a="a">
+    <p class="q">2. 「整流」把采样轨迹拉直，直接换来的是什么？</p>
+    <button class="opt" data-k="a">同样质量下更少的采样步数</button>
+    <button class="opt" data-k="b">更高的压缩率</button>
+    <button class="opt" data-k="c">更小的 VAE</button>
+    <p class="verdict"></p>
+  </div>
+  <div class="quiz" data-a="c">
+    <p class="q">3. 缓存跳步能成立，靠的前提是？</p>
+    <button class="opt" data-k="a">相邻视频帧像素相同</button>
+    <button class="opt" data-k="b">文本编码可以复用</button>
+    <button class="opt" data-k="c">相邻去噪步的 DiT 特征高度相似</button>
+    <p class="verdict"></p>
+  </div>
+
+  <div class="foot">
+    <p><b>接着读</b>（上游原文，本章 5 篇）：</p>
+    <ul>
+      <li><a href="https://github.com/ForceInjection/AI-fundamentals/blob/main/12_video_generation/01-video-generation-survey-map.md">视频生成综述地图</a>——两篇综述的骨架：范式演化、三个新问题、可控性七类信号</li>
+      <li><a href="https://github.com/ForceInjection/AI-fundamentals/blob/main/12_video_generation/02-flow-matching.md">流匹配与整流</a>——ODE 向量场、整流程序、SD3 的 logit-normal 加权</li>
+      <li><a href="https://github.com/ForceInjection/AI-fundamentals/blob/main/12_video_generation/03-dit-3d-tokenization.md">3D token 化</a>——token 暴涨公式、分离式 vs 3D 全注意力</li>
+      <li><a href="https://github.com/ForceInjection/AI-fundamentals/blob/main/12_video_generation/04-navicache-inference.md">NaviCache 精读</a> · <a href="https://github.com/ForceInjection/AI-fundamentals/blob/main/12_video_generation/05-s2qvdit-quantization.md">S²Q-VDiT 精读</a></li>
+    </ul>
+    <p>站内相关：<a href="../09_inference_system/01_inference_pipeline.html">推理是怎么回事（KV Cache）</a> · <a href="../09_inference_system/08_kv_systems.html">KV Cache 系统</a> · <a href="../09_inference_system/09_pd_disaggregation.html">PD 分离</a></p>
+  </div>
+
+</div>
+
+<script>
+(function(){
+  'use strict';
+
+  /* ---------- 一、token 计算器 ---------- */
+  var IMG_TOKENS = 4096, MAX_TOKENS = 241200;
+  var res = document.getElementById('res'), vae = document.getElementById('vae');
+
+  function fmt(n){
+    if (n >= 10000) return (n/1000).toFixed(1).replace(/\.0$/,'') + 'k';
+    return String(n);
+  }
+
+  function calc(){
+    var r = res.value.split(',').map(Number);   // h, w, frames
+    var v = vae.value.split(',').map(Number);   // temporal, spatial
+    var t = Math.ceil(r[2] / v[0]);
+    var h = Math.floor(r[0] / v[1] / 2);
+    var w = Math.floor(r[1] / v[1] / 2);
+    var n = t * h * w;
+    var ratio = n / IMG_TOKENS;
+    document.getElementById('ntok').textContent = n.toLocaleString();
+    document.getElementById('nimg').textContent = ratio.toFixed(1) + ' 倍';
+    document.getElementById('nattn').textContent = Math.round(ratio*ratio) + '×';
+    document.getElementById('nseq').textContent = fmt(n) + ' × 维';
+    document.getElementById('labTok').textContent = fmt(n) + ' tokens';
+    document.getElementById('labAttn').textContent = Math.round(ratio*ratio) + '× 于图像';
+    document.getElementById('barTok').style.width = Math.min(100, ratio/59*100) + '%';
+    document.getElementById('barAttn').style.width = Math.min(100, ratio*ratio/3469*100) + '%';
+  }
+  res.addEventListener('change', calc);
+  vae.addEventListener('change', calc);
+  calc();
+
+  /* ---------- 二、采样播放器 ---------- */
+  var state = { mode: 'flow', step: 0 };
+  var MAX = { flow: 4, diff: 12 };
+  var timer = null;
+  var tiles = [].slice.call(document.querySelectorAll('#frames .tile'));
+  var dot = document.getElementById('dot');
+  var pFlow = document.getElementById('pFlow'), pDiff = document.getElementById('pDiff');
+  var btnFlow = document.getElementById('btnFlow'), btnDiff = document.getElementById('btnDiff');
+  var btnPlay = document.getElementById('btnPlay'), btnReset = document.getElementById('btnReset');
+
+  function pathEl(){ return state.mode === 'flow' ? pFlow : pDiff; }
+
+  function render(){
+    var max = MAX[state.mode];
+    var p = state.step / max;
+    tiles.forEach(function(t, i){
+      var local = Math.max(0, Math.min(1, (p - i*0.06) / 0.7));
+      t.style.filter = 'blur(' + (16*(1-local)).toFixed(1) + 'px) saturate(' + (0.5 + local*1.1).toFixed(2) + ')';
+      t.style.setProperty('--nv', (0.9*(1-local)).toFixed(2));
+    });
+    var el = pathEl();
+    var len = el.getTotalLength();
+    var pt = el.getPointAtLength(len * p);
+    dot.setAttribute('cx', pt.x); dot.setAttribute('cy', pt.y);
+
+    document.getElementById('stepNow').textContent = state.step;
+    document.getElementById('stepMax').textContent = max;
+    var ph = state.step === 0 ? '纯噪声' : (state.step >= max ? '出片' : '去噪中');
+    document.getElementById('phase').textContent = ph;
+    pFlow.style.opacity = state.mode === 'flow' ? 1 : 0.18;
+    pDiff.style.opacity = state.mode === 'diff' ? 1 : 0.18;
+    btnPlay.disabled = state.step >= max;
+    btnPlay.textContent = state.step >= max ? '已完成' : (timer ? '暂停' : '播放');
+  }
+
+  function stop(){ if (timer) { clearInterval(timer); timer = null; } }
+
+  function play(){
+    if (state.step >= MAX[state.mode]) return;
+    timer = setInterval(function(){
+      state.step++;
+      render();
+      if (state.step >= MAX[state.mode]) { stop(); render(); }
+    }, state.mode === 'flow' ? 380 : 210);
+    render();
+  }
+
+  function reset(){ stop(); state.step = 0; render(); }
+
+  btnPlay.addEventListener('click', function(){ if (timer) { stop(); render(); } else play(); });
+  btnReset.addEventListener('click', reset);
+  btnFlow.addEventListener('click', function(){
+    state.mode = 'flow'; btnFlow.classList.add('primary'); btnDiff.classList.remove('primary'); reset();
+    document.getElementById('pathNote').textContent = '直线轨迹 = 同样精度下步数更少；这是「少步采样」的理论来源，也是视频场景最值钱的性质。';
+  });
+  btnDiff.addEventListener('click', function(){
+    state.mode = 'diff'; btnDiff.classList.add('primary'); btnFlow.classList.remove('primary'); reset();
+    document.getElementById('pathNote').textContent = '弯曲轨迹要小步慢走，12 步才收敛；这就是老一代扩散模型推理贵的直接原因。';
+  });
+  render();
+
+  /* ---------- 四、小测 ---------- */
+  [].forEach.call(document.querySelectorAll('.quiz'), function(q){
+    var ans = q.getAttribute('data-a');
+    [].forEach.call(q.querySelectorAll('.opt'), function(b){
+      b.addEventListener('click', function(){
+        [].forEach.call(q.querySelectorAll('.opt'), function(x){ x.classList.remove('right','wrong'); });
+        var ok = b.getAttribute('data-k') === ans;
+        b.classList.add(ok ? 'right' : 'wrong');
+        var v = q.querySelector('.verdict');
+        v.textContent = ok ? '对' : '再想想：这题的答案是「' + q.querySelector('.opt[data-k="' + ans + '"]').textContent + '」';
+        v.className = 'verdict ' + (ok ? 'ok' : 'bad');
+      });
+    });
+  });
+})();
+</script>
+</body>
+</html>

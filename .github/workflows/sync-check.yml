@@ -1,0 +1,70 @@
+name: sync-check
+
+# 上游素材巡检：上游 Markdown 一改，这里就开个 issue 提醒跟进度。
+# 定时任务对公开仓库有「60 天无提交自动停用」的限制，长期不动时手动跑一次 workflow_dispatch。
+on:
+  schedule:
+    - cron: '0 1 * * 1' # 每周一 09:00 北京时间
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: 拉上游（只取最新一层，够算哈希）
+        uses: actions/checkout@v4
+        with:
+          repository: ForceInjection/AI-fundamentals
+          path: upstream
+          fetch-depth: 1
+
+      - name: 巡检漂移
+        run: |
+          python3 tools/check_sync.py --upstream upstream --all --json > /tmp/sync.json || true
+          cat /tmp/sync.json
+
+      - name: 有漂移就开/更新 issue
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const fs = require('fs');
+            const r = JSON.parse(fs.readFileSync('/tmp/sync.json', 'utf8'));
+            const changed = r.changed || [];
+            const uncovered = Object.entries(r.uncovered || {});
+            if (!changed.length && !uncovered.length) {
+              core.info('上游无漂移，跳过');
+              return;
+            }
+            const lines = [];
+            if (changed.length) {
+              lines.push(`上游改过、本站待跟进：**${changed.length} 个文件**`, '');
+              for (const f of changed) lines.push(`- \`${f}\``);
+              lines.push('', '追平后跑 `python3 tools/check_sync.py --init` 刷新基线。');
+            }
+            if (uncovered.length) {
+              lines.push('', '上游有、本站整块未覆盖：');
+              for (const [k, v] of uncovered) lines.push(`- \`${k}\`：${v} 篇`);
+            }
+            const body = lines.join('\n');
+            const { owner, repo } = context.repo;
+            const { data: open } = await github.rest.issues.listForRepo({
+              owner, repo, labels: 'sync', state: 'open', per_page: 5,
+            });
+            if (open.length) {
+              await github.rest.issues.createComment({
+                owner, repo, issue_number: open[0].number, body,
+              });
+              core.info(`已追加到 #${open[0].number}`);
+            } else {
+              await github.rest.issues.create({
+                owner, repo,
+                title: `上游素材有更新：${changed.length} 个文件待跟进`,
+                body, labels: ['sync'],
+              });
+            }

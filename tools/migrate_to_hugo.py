@@ -55,6 +55,8 @@ SECTIONS = {
                              '外部优质教程的地图与接入时机，AI 编译器入门。'),
     '11_ai_native_everything': ('AI Native 一切', 110,
                                 '当基础设施长出智能：这个方向在讲什么。'),
+    '12_video_generation': ('视频生成', 105,
+                            '3D token、流匹配与整流、视频 DiT 的三块推理成本：缓存跳步、量化、并行。'),
     '98_llm_programming': ('LLM 编程', 111,
                            '把模型当成被编排的一环：LLM 编程的基本盘。'),
     '99_misc': ('杂项', 112,

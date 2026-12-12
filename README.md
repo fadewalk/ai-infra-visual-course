@@ -26,6 +26,7 @@
 | 加餐 | **硬件与网络四页**：PCIe/CXL · GPUDirect · NVLink · IB/RDMA · **NCCL 导读** | [01_hardware_architecture/03_pcie_cxl](https://fadewalk.github.io/ai-infra-visual-course/01_hardware_architecture/03_pcie_cxl/) 等同目录 |
 | 加餐 | **推理深入**：Batching/PagedAttention · $/token 成本速算 · 引擎与 KV 系统导读 | [09_inference_system/04_batching_attention](https://fadewalk.github.io/ai-infra-visual-course/09_inference_system/04_batching_attention/) 等 |
 | 加餐 | **其余**：芯片三路线对比 · LWS/llm-d · 存储三篇 · 70B 复盘 · NPU 对照 · 各章导读 | [index](https://fadewalk.github.io/ai-infra-visual-course/) 完整目录 |
+| 加餐 | **视频是怎么生成的** —— 3D token 暴涨计算器 · 去噪/整流采样动画 · 缓存/量化/并行三块成本 | [12_video_generation/01_video_map](https://fadewalk.github.io/ai-infra-visual-course/12_video_generation/01_video_map/) |
 | 新课 | **AI 编译器是怎么回事** —— 算子融合动画（吸收 ZOMI/微软课程） | [10_ai_related_course/03_ai_compiler](https://fadewalk.github.io/ai-infra-visual-course/10_ai_related_course/03_ai_compiler/) |
 | 导读 | **外部优质教程地图** —— Datawhale/ZOMI/微软课程的价值判断与接入时机 | [10_ai_related_course/02_external_courses](https://fadewalk.github.io/ai-infra-visual-course/10_ai_related_course/02_external_courses/) |
 | 面试 | **面试自测题库** —— 28 问 + 3 道系统设计，答题要点与课程互链 | [interview/01_question_bank](https://fadewalk.github.io/ai-infra-visual-course/interview/01_question_bank/) |
@@ -84,6 +85,23 @@ hugo --source hugo --environment production \
 ## 部署
 
 GitHub Actions 自动部署到 Pages（`.github/workflows/pages.yml`）：推送到 `main` 后，流水线装 Hugo 0.171.x 与 Go、克隆上游仓库、跑 `migrate_to_hugo.py` 与 `gen_changelog.py`、`hugo` 构建，然后发布 `hugo/public`。本地不需要提交构建产物（`hugo/public/` 已在 `.gitignore` 里）。
+
+## 跟进上游更新
+
+本站是二次加工，不能自己漂在前面。上游 [ForceInjection/AI-fundamentals](https://github.com/ForceInjection/AI-fundamentals)（你 fork 到 `fadewalk/AI-fundamentals`）的 Markdown 一改，这里就该跟着改，否则课程会停在旧版本。
+
+对应关系不手写：每页底部都链了上游原文，脚本从 HTML 里抽链接即可。
+
+```bash
+python3 tools/check_sync.py --all          # 巡检：上游改过的文件 + 整块没覆盖的章节
+python3 tools/check_sync.py --init         # 确认追平后，刷新内容哈希基线
+```
+
+判定用内容哈希（`.sync-state.json`），不看时间戳——上游常年全仓格式化，按时间戳会天天报红。`--all` 会额外列出「上游有、本站整块没做」的章节（当前口径：`02_dpu_programming` 仍只有外链）。
+
+自动化在 `.github/workflows/sync-check.yml`：每周一 09:00（北京时间）跑一次，发现漂移就开/更新一个 `sync` issue；也可以手动 `workflow_dispatch`。注意 GitHub 对公开仓库的定时任务有「60 天无提交自动停用」的限制。
+
+收到提醒后的追平顺序：先读上游 diff，判断是「口径/格式修正」还是「新增内容」；前者只改对应页的说法与数字，后者才新开页面（新页面要同时加 `assets/nav.js` 的 `CH`、`tools/migrate_to_hugo.py` 的 `SECTIONS`、`hugo/data/teach.yaml` 的学习目标）。
 
 ## 说明
 

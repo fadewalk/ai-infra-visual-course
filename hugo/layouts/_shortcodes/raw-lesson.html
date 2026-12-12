@@ -60,6 +60,8 @@
         if (r.height > 0) bottom = Math.max(bottom, r.bottom + (d.defaultView.scrollY || 0));
       }
       var h = bottom > 300 ? Math.ceil(bottom) + 8 : d.documentElement.scrollHeight;
+      /* 图的美术板会填满视口高度；撑太高只会多出空白，封顶 900 */
+      h = Math.min(h, 900);
       if (Math.abs(h - f.clientHeight) > 4) f.style.height = h + 'px';
     } catch (e) {}
   }

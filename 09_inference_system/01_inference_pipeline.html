@@ -56,7 +56,7 @@
   .opt{display:block;width:100%;text-align:left;margin:6px 0;padding:8px 12px}
   .opt.right{border-color:var(--green);color:var(--green)}
   .opt.wrong{border-color:var(--red);color:var(--red)}
-  .verdict{font-size:13px;margin-left:8px}
+  .verdict{display:block;font-size:13px;margin:8px 0 0;line-height:1.6}
   .verdict.ok{color:var(--green)} .verdict.bad{color:var(--red)}
   .foot{margin-top:36px;padding-top:14px;border-top:1px solid var(--border);font-size:13px;color:var(--muted)}
   .foot ul{margin:6px 0;padding-left:18px}
@@ -138,21 +138,21 @@
 
   <h2>四、小测验</h2>
   <div class="quiz"><p>Q1 · Decode 阶段的瓶颈主要是？</p>
-    <button class="opt" type="button">GPU 算力（FLOPS）不够</button>
-    <button class="opt" data-ok="1" type="button">显存带宽——每生成一个 token 都要重读全部权重</button>
-    <button class="opt" type="button">网络延迟</button>
+    <button class="opt" data-ok="1" data-why="每生成一个 token 都要把全部权重从 HBM 读一遍；算术强度只有个位数，FLOPS 大量闲置。" type="button">显存带宽不足，权重要反复读取</button>
+    <button class="opt" data-why="算力在 decode 阶段基本闲着，瓶颈不在 FLOPS，而在把权重搬过来。" type="button">GPU 算力不足，FLOPS 闲</button>
+    <button class="opt" data-why="单机内不走网络；只有跨机张量并行才轮到 NVLink 或 IB。" type="button">网络延迟过高，RTT 一直在抖</button>
     <span class="verdict"></span>
   </div>
   <div class="quiz"><p>Q2 · KV Cache 的代价是什么？</p>
-    <button class="opt" type="button">CPU 使用率升高</button>
-    <button class="opt" data-ok="1" type="button">显存占用随上下文长度线性增长，挤占可并发的空间</button>
-    <button class="opt" type="button">模型精度下降</button>
+    <button class="opt" data-why="KV 存在 GPU 显存里，不占主机内存；CPU 只负责调度。" type="button">CPU 内存占用随会话数升高</button>
+    <button class="opt" data-why="KV Cache 只缓存 K/V，不改变数值精度，也不改模型权重。" type="button">模型精度随上下文长度下降</button>
+    <button class="opt" data-ok="1" data-why="每层每头都要存 K/V，长度翻倍显存翻倍，直接挤占可并发的会话数。" type="button">显存占用随上下文长度增长</button>
     <span class="verdict"></span>
   </div>
-  <div class="quiz"><p>Q3 · 为什么一台 8 卡机器跑 70B 模型，"能同时服务几个用户"主要由显存决定？</p>
-    <button class="opt" type="button">因为权重会随用户数复制多份</button>
-    <button class="opt" type="button">因为 CPU 内存不够</button>
-    <button class="opt" data-ok="1" type="button">因为每个会话的 KV Cache 都要常驻显存，会话越多吃越多</button>
+  <div class="quiz"><p>Q3 · 为什么并发上限主要由显存决定？</p>
+    <button class="opt" data-why="权重只有一份，所有请求共享；复制权重的是数据并行训练，不是推理。" type="button">权重会按并发用户数复制</button>
+    <button class="opt" data-ok="1" data-why="每个进行中的会话都占一份 KV，直到结束；显存除以单会话 KV，就是并发上限。" type="button">每会话 KV 常驻显存</button>
+    <button class="opt" data-why="瓶颈在 GPU 显存，不在主机内存；主机内存再大也救不了。" type="button">CPU 内存容量不够分配</button>
     <span class="verdict"></span>
   </div>
 
@@ -247,6 +247,12 @@
   });
 })();
 </script>
+<script>
+(function(){
+
+})();
+</script>
+<script src="../assets/quiz.js"></script>
 <script src="../assets/nav.js"></script>
 </body>
 </html>

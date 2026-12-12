@@ -40,7 +40,7 @@
 .lesson .opt{display:block;width:100%;text-align:left;margin:6px 0;padding:8px 12px}
 .lesson .opt.right{border-color:var(--green);color:var(--green)}
 .lesson .opt.wrong{border-color:var(--red);color:var(--red)}
-.lesson .verdict{font-size:13px;margin-left:8px}
+.lesson .verdict{display:block;margin-top:10px;font-size:13px;line-height:1.7}
 .lesson .verdict.ok{color:var(--green)}
 .lesson .verdict.bad{color:var(--red)}
 .lesson .foot{margin-top:36px;padding-top:14px;border-top:1px solid var(--border);font-size:13px;color:var(--muted)}
@@ -106,23 +106,23 @@
 
   <h2>四、小测验</h2>
   <div class="quiz"><p>Q1 · PCIe Gen5 x16 单向理论带宽大约是？</p>
-    <button class="opt" type="button">16 GB/s</button>
-    <button class="opt" data-ok="1" type="button">64 GB/s</button>
-    <button class="opt" type="button">512 GB/s</button>
-    <span class="verdict"></span>
-  </div>
+      <button class="opt" data-why="Gen3 x16 约 16 GB/s，是上一代水平。">16 GB/s</button>
+      <button class="opt" data-ok="1" data-why="Gen5 x16 单向约 64 GB/s，这是本题的基准。">64 GB/s</button>
+      <button class="opt" data-why="512 GB/s 把多通道或双向数字混在一起了，单链路到不了。">512 GB/s</button>
+      <span class="verdict"></span>
+    </div>
   <div class="quiz"><p>Q2 · 没有 GPUDirect 时，网卡数据到 GPU 显存要经过谁？</p>
-    <button class="opt" data-ok="1" type="button">CPU 内存（bounce buffer），要拷两次</button>
-    <button class="opt" type="button">直接到 GPU</button>
-    <button class="opt" type="button">经过 NVLink</button>
-    <span class="verdict"></span>
-  </div>
+      <button class="opt" data-ok="1" data-why="没有 GPUDirect 时，网卡先 DMA 到主机内存，再拷进显存，两次拷贝。">CPU 内存中转再拷贝</button>
+      <button class="opt" data-why="这是 GPUDirect RDMA 省掉中转后才做到的。">直接写入 GPU 显存</button>
+      <button class="opt" data-why="NVLink 是 GPU 之间的链路，不接网卡。">经 NVLink 转发显存</button>
+      <span class="verdict"></span>
+    </div>
   <div class="quiz"><p>Q3 · CXL 相对 PCIe 的核心增量是？</p>
-    <button class="opt" type="button">带宽翻倍</button>
-    <button class="opt" data-ok="1" type="button">缓存一致性与内存语义——设备内存能像本地内存一样被访问</button>
-    <button class="opt" type="button">取代 NVLink</button>
-    <span class="verdict"></span>
-  </div>
+      <button class="opt" data-why="CXL 的卖点不是单纯堆带宽，Gen5 时代 PCIe 本身也在涨。">带宽比 PCIe 翻倍</button>
+      <button class="opt" data-why="NVLink 是 GPU 间高带宽互联，CXL 面向内存扩展与共享。">取代 NVLink 做互联</button>
+      <button class="opt" data-ok="1" data-why="CXL 让设备内存能被 CPU 以缓存一致的方式访问，这是相对 PCIe 的增量。">支持缓存一致性与内存语义</button>
+      <span class="verdict"></span>
+    </div>
 
   <div class="foot">
     <b>延伸阅读（上游硬核版）</b>
@@ -148,18 +148,6 @@
       document.getElementById('calcbox').innerHTML='拷 1 GB 数据到 GPU：PCIe Gen'+b.dataset.g+' 单向 ≈ <b>'+g.s.toFixed(2)+' s</b>；NVLink 5 ≈ <b>0.01 s</b>——'+(g.s/0.01).toFixed(0)+' 倍差距。';
     });
   });
-  document.querySelectorAll('.quiz').forEach(function(q){
-    q.addEventListener('click',function(e){
-      var b=e.target.closest('button.opt');
-      if(!b||q.dataset.done==='1')return;
-      var ok=b.dataset.ok==='1';
-      q.querySelectorAll('.opt').forEach(function(x){x.disabled=true;if(x.dataset.ok==='1')x.classList.add('right');});
-      if(!ok)b.classList.add('wrong');
-      var v=q.querySelector('.verdict');
-      v.textContent=ok?'✓ 答对了':'✗ 正确答案已标绿';
-      v.className='verdict '+(ok?'ok':'bad');
-      q.dataset.done='1';
-    });
-  });
+
 })();
 </script>

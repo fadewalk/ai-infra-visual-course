@@ -71,6 +71,10 @@ menus:
       url: /plan/
       weight: 40
       params: { icon: fa-solid fa-clipboard-check }
+    - name: 间隔复习
+      url: /review/
+      weight: 45
+      params: { icon: fa-solid fa-rotate }
     - name: 更新日志
       url: /changelog/
       weight: 50

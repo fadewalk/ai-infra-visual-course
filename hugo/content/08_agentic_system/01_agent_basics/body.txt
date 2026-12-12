@@ -38,7 +38,7 @@
 .lesson .opt{display:block;width:100%;text-align:left;margin:6px 0;padding:8px 12px}
 .lesson .opt.right{border-color:var(--green);color:var(--green)}
 .lesson .opt.wrong{border-color:var(--red);color:var(--red)}
-.lesson .verdict{font-size:13px;margin-left:8px}
+.lesson .verdict{display:block;margin-top:10px;font-size:13px;line-height:1.7}
 .lesson .verdict.ok{color:var(--green)}
 .lesson .verdict.bad{color:var(--red)}
 .lesson .foot{margin-top:36px;padding-top:14px;border-top:1px solid var(--border);font-size:13px;color:var(--muted)}
@@ -91,23 +91,23 @@
 
   <h2>五、小测验</h2>
   <div class="quiz"><p>Q1 · Agent 与普通聊天机器人的本质区别是？</p>
-    <button class="opt" type="button">模型参数更大</button>
-    <button class="opt" data-ok="1" type="button">有工具 + 有循环：能行动、能根据观察继续决策</button>
-    <button class="opt" type="button">回答速度更快</button>
-    <span class="verdict"></span>
-  </div>
+      <button class="opt" data-why="参数量不决定是不是 Agent；7B 模型也能调工具。">模型参数量更大些</button>
+      <button class="opt" data-ok="1" data-why="Agent = 工具 + 循环：观察、决策、行动，直到任务完成。">有工具，也有行动环</button>
+      <button class="opt" data-why="Agent 多轮调用通常更慢；快慢不是本质区别。">推理速度明显更快</button>
+      <span class="verdict"></span>
+    </div>
   <div class="quiz"><p>Q2 · MCP 解决的是什么问题？</p>
-    <button class="opt" type="button">模型训练速度慢</button>
-    <button class="opt" type="button">GPU 不够用</button>
-    <button class="opt" data-ok="1" type="button">工具接入的标准化——一次接入，多家通用</button>
-    <span class="verdict"></span>
-  </div>
+      <button class="opt" data-why="MCP 不碰训练，它管的是推理时怎么接工具。">模型训练速度太慢</button>
+      <button class="opt" data-why="MCP 是协议层，和显存容量无关。">GPU 显存不够用</button>
+      <button class="opt" data-ok="1" data-why="MCP 把工具接入变成统一协议，一次实现，多家客户端通用。">工具接入标准化</button>
+      <span class="verdict"></span>
+    </div>
   <div class="quiz"><p>Q3 · 一个长任务跑了 50 轮后 Agent 开始"忘事"，最直接的原因是？</p>
-    <button class="opt" data-ok="1" type="button">上下文窗口被历史撑满，早期关键信息被挤掉或截断</button>
-    <button class="opt" type="button">GPU 温度过高</button>
-    <button class="opt" type="button">工具太多</button>
-    <span class="verdict"></span>
-  </div>
+      <button class="opt" data-ok="1" data-why="50 轮对话把窗口占满，早期关键信息被截断或挤出。">上下文窗口被历史撑满</button>
+      <button class="opt" data-why="降频只会变慢，不会让模型忘事。">GPU 温度过高降频</button>
+      <button class="opt" data-why="工具多会增加选择难度，但忘事的直接原因是上下文。">接入的工具数量太多</button>
+      <span class="verdict"></span>
+    </div>
 
   <div class="foot">
     <b>延伸阅读（上游硬核版）</b>
@@ -162,18 +162,6 @@
   document.getElementById('reset').addEventListener('click',function(){
     log.innerHTML='';i=0;['think','act','obs'].forEach(function(k){document.getElementById('ld-'+k).classList.remove('cur');});
   });
-  document.querySelectorAll('.quiz').forEach(function(q){
-    q.addEventListener('click',function(e){
-      var b=e.target.closest('button.opt');
-      if(!b||q.dataset.done==='1')return;
-      var ok=b.dataset.ok==='1';
-      q.querySelectorAll('.opt').forEach(function(x){x.disabled=true;if(x.dataset.ok==='1')x.classList.add('right');});
-      if(!ok)b.classList.add('wrong');
-      var v=q.querySelector('.verdict');
-      v.textContent=ok?'✓ 答对了':'✗ 正确答案已标绿';
-      v.className='verdict '+(ok?'ok':'bad');
-      q.dataset.done='1';
-    });
-  });
+
 })();
 </script>

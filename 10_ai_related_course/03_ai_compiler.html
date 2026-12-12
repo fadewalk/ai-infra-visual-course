@@ -65,7 +65,7 @@
   .opt{display:block;width:100%;text-align:left;margin:6px 0;padding:8px 12px}
   .opt.right{border-color:var(--green);color:var(--green)}
   .opt.wrong{border-color:var(--red);color:var(--red)}
-  .verdict{font-size:13px;margin-left:8px}
+  .verdict{display:block;margin-top:10px;font-size:13px;line-height:1.7}
   .verdict.ok{color:var(--green)} .verdict.bad{color:var(--red)}
   .foot{margin-top:36px;padding-top:14px;border-top:1px solid var(--border);font-size:13px;color:var(--muted)}
   .foot ul{margin:6px 0;padding-left:18px}
@@ -138,23 +138,23 @@ model = torch.compile(model, mode="max-autotune")   # 更激进：编译更久�
 
   <h2>四、小测验</h2>
   <div class="quiz"><p>Q1 · 算子融合省的是什么？</p>
-    <button class="opt" data-ok="1" type="button">中间结果的显存往返——留在片上直接给下一个算子用</button>
-    <button class="opt" type="button">减少模型参数量</button>
-    <button class="opt" type="button">提高 GPU 频率</button>
-    <span class="verdict"></span>
-  </div>
+      <button class="opt" data-why="融合不改参数量，只改执行方式。">减少模型的参数量</button>
+      <button class="opt" data-ok="1" data-why="算子融合把中间结果留在片上，省掉写回 HBM 再读出来的往返。">中间结果的显存往返</button>
+      <button class="opt" data-why="频率由硬件决定，编译器不改频率。">提升 GPU 的频率</button>
+      <span class="verdict"></span>
+    </div>
   <div class="quiz"><p>Q2 · torch.compile 之后"第一笔请求特别慢"，最可能因为？</p>
-    <button class="opt" type="button">KV Cache 没预热</button>
-    <button class="opt" data-ok="1" type="button">编译在首次执行时发生（JIT），要等图捕获与 Kernel 生成完成</button>
-    <button class="opt" type="button">网络冷启动</button>
-    <span class="verdict"></span>
-  </div>
+      <button class="opt" data-ok="1" data-why="torch.compile 在首次执行时捕图、生成 kernel，所以第一笔特别慢。">首次执行才 JIT 编译</button>
+      <button class="opt" data-why="KV Cache 预热是推理服务的事，不是编译。">KV Cache 没预热</button>
+      <button class="opt" data-why="网络冷启动影响连接，不影响编译。">网络连接冷启动确实很慢</button>
+      <span class="verdict"></span>
+    </div>
   <div class="quiz"><p>Q3 · 为什么 NPU（如昇腾）比 GPU 更依赖编译器？</p>
-    <button class="opt" type="button">NPU 没有显存</button>
-    <button class="opt" type="button">NPU 更快所以不需要</button>
-    <button class="opt" data-ok="1" type="button">专用硬件的算子库覆盖更少，新算子往往要靠编译器现场生成或降级</button>
-    <span class="verdict"></span>
-  </div>
+      <button class="opt" data-why="NPU 有自己的片上/板载内存，不是没有显存。">NPU 完全没有显存</button>
+      <button class="opt" data-why="再快也需要编译器把算子映射到硬件。">NPU 更快不需要</button>
+      <button class="opt" data-ok="1" data-why="专用硬件算子库覆盖少，新算子往往要靠编译器现场生成或降级。">专用硬件的算子库少</button>
+      <span class="verdict"></span>
+    </div>
 
   <div class="foot">
     <b>延伸阅读</b>
@@ -201,21 +201,10 @@ model = torch.compile(model, mode="max-autotune")   # 更激进：编译更久�
     on.classList.add('primary');off.classList.remove('primary');draw(true);
   });
   draw(false);
-  document.querySelectorAll('.quiz').forEach(function(q){
-    q.addEventListener('click',function(e){
-      var b=e.target.closest('button.opt');
-      if(!b||q.dataset.done==='1')return;
-      var ok=b.dataset.ok==='1';
-      q.querySelectorAll('.opt').forEach(function(x){x.disabled=true;if(x.dataset.ok==='1')x.classList.add('right');});
-      if(!ok)b.classList.add('wrong');
-      var v=q.querySelector('.verdict');
-      v.textContent=ok?'✓ 答对了':'✗ 正确答案已标绿';
-      v.className='verdict '+(ok?'ok':'bad');
-      q.dataset.done='1';
-    });
-  });
+
 })();
 </script>
+<script src="../assets/quiz.js"></script>
 <script src="../assets/nav.js"></script>
 </body>
 </html>

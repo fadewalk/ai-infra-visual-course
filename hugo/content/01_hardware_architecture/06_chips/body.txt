@@ -16,7 +16,7 @@
 .lesson .opt{display:block;width:100%;text-align:left;margin:6px 0;padding:8px 12px}
 .lesson .opt.right{border-color:var(--green);color:var(--green)}
 .lesson .opt.wrong{border-color:var(--red);color:var(--red)}
-.lesson .verdict{font-size:13px;margin-left:8px}
+.lesson .verdict{display:block;margin-top:10px;font-size:13px;line-height:1.7}
 .lesson .verdict.ok{color:var(--green)}
 .lesson .verdict.bad{color:var(--red)}
 .lesson .foot{margin-top:36px;padding-top:14px;border-top:1px solid var(--border);font-size:13px;color:var(--muted)}
@@ -53,23 +53,23 @@
 
   <h2>三、小测验</h2>
   <div class="quiz"><p>Q1 · TPU 的核心架构是什么？</p>
-    <button class="opt" type="button">SIMT 多线程</button>
-    <button class="opt" data-ok="1" type="button">脉动阵列——数据流动中完成乘加</button>
-    <button class="opt" type="button">冯诺依曼通用核</button>
-    <span class="verdict"></span>
-  </div>
+      <button class="opt" data-why="SIMT 是 GPU 的路子，靠大量线程掩盖延迟。">SIMT 多线程架构</button>
+      <button class="opt" data-ok="1" data-why="TPU 用脉动阵列，数据在阵列里流动时完成乘加，省掉反复取数。">脉动阵列做乘加运算</button>
+      <button class="opt" data-why="冯诺依曼通用核是 CPU 的结构，不是 TPU 的核心。">冯诺依曼通用核心</button>
+      <span class="verdict"></span>
+    </div>
   <div class="quiz"><p>Q2 · 三条路线里生态迁移成本最低的是？</p>
-    <button class="opt" data-ok="1" type="button">GPGPU——CUDA 生态什么都能跑</button>
-    <button class="opt" type="button">TPU</button>
-    <button class="opt" type="button">NPU</button>
-    <span class="verdict"></span>
-  </div>
+      <button class="opt" data-ok="1" data-why="CUDA 生态最成熟，模型和算子迁移成本最低。">GPU 的 CUDA 生态</button>
+      <button class="opt" data-why="XLA 绑定 TPU，迁到其他硬件要重写。">TPU 的 XLA 生态</button>
+      <button class="opt" data-why="NPU 工具链各家不同，迁移成本最高。">NPU 的专用工具链生态</button>
+      <span class="verdict"></span>
+    </div>
   <div class="quiz"><p>Q3 · "DSA"指的是？</p>
-    <button class="opt" type="button">一种存储协议</button>
-    <button class="opt" data-ok="1" type="button">面向特定领域的专用架构——用灵活性换能效</button>
-    <button class="opt" type="button">分布式调度算法</button>
-    <span class="verdict"></span>
-  </div>
+      <button class="opt" data-why="存储协议是 CXL/NVMe 这类，不是 DSA。">一种存储协议标准</button>
+      <button class="opt" data-why="调度算法属于集群层，和芯片架构无关。">分布式任务调度算法</button>
+      <button class="opt" data-ok="1" data-why="DSA 是 Domain-Specific Architecture，用灵活性换能效。">面向领域的专用架构</button>
+      <span class="verdict"></span>
+    </div>
 
   <div class="foot">
     <b>延伸阅读（上游硬核版）</b>
@@ -80,3 +80,8 @@
     </ul>
   </div>
 </div>
+<script>
+(function(){
+
+})();
+</script>

@@ -60,7 +60,7 @@
   .opt{display:block;width:100%;text-align:left;margin:6px 0;padding:8px 12px}
   .opt.right{border-color:var(--green);color:var(--green)}
   .opt.wrong{border-color:var(--red);color:var(--red)}
-  .verdict{font-size:13px;margin-left:8px}
+  .verdict{display:block;margin-top:10px;font-size:13px;line-height:1.7}
   .verdict.ok{color:var(--green)} .verdict.bad{color:var(--red)}
   .foot{margin-top:36px;padding-top:14px;border-top:1px solid var(--border);font-size:13px;color:var(--muted)}
   .foot ul{margin:6px 0;padding-left:18px}
@@ -168,23 +168,23 @@
 
   <h2>五、小测验</h2>
   <div class="quiz"><p>Q1 · 一个训练 step 的正确顺序是？</p>
-    <button class="opt" type="button">反向 → 前向 → 算损失 → 更新</button>
-    <button class="opt" data-ok="1" type="button">前向 → 算损失 → 反向 → 优化器更新</button>
-    <button class="opt" type="button">取数据 → 更新 → 前向 → 反向</button>
-    <span class="verdict"></span>
-  </div>
+      <button class="opt" data-why="顺序反了：没有前向和损失，反向传播算不出梯度。">反向 → 前向 → 算损失 → 更新</button>
+      <button class="opt" data-ok="1" data-why="标准四步：前向算输出，损失算误差，反向算梯度，优化器更新。">前向 → 算损失 → 反向 → 更新</button>
+      <button class="opt" data-why="更新必须在梯度之后；先更新等于用了上一轮的梯度。">取数据 → 更新 → 前向 → 反向</button>
+      <span class="verdict"></span>
+    </div>
   <div class="quiz"><p>Q2 · 数据并行（DDP）里，每张 GPU 持有什么？</p>
-    <button class="opt" type="button">模型的 1/8，共享同一份数据</button>
-    <button class="opt" data-ok="1" type="button">完整模型 + 各自不同的数据分片，每步同步梯度</button>
-    <button class="opt" type="button">只有优化器状态</button>
-    <span class="verdict"></span>
-  </div>
+      <button class="opt" data-ok="1" data-why="DDP 每卡一份完整模型，喂不同数据，反向时 AllReduce 同步梯度。">每卡存完整模型，数据分片</button>
+      <button class="opt" data-why="这是模型分片，不是 DDP；DDP 每卡都有完整模型。">每卡只存 1/8 模型</button>
+      <button class="opt" data-why="优化器状态只是训练状态的一部分，模型参数仍要每卡一份。">每卡只存优化器状态而已</button>
+      <span class="verdict"></span>
+    </div>
   <div class="quiz"><p>Q3 · 学习率设置过大，最可能出现什么？</p>
-    <button class="opt" type="button">收敛变慢但更稳</button>
-    <button class="opt" data-ok="1" type="button">loss 来回震荡甚至发散</button>
-    <button class="opt" type="button">没有任何影响</button>
-    <span class="verdict"></span>
-  </div>
+      <button class="opt" data-why="学习率过大的典型症状是震荡，不是更稳。">收敛更慢但过程更稳</button>
+      <button class="opt" data-why="学习率是最敏感的超参之一，过大会直接训崩。">对结果没有明显影响</button>
+      <button class="opt" data-ok="1" data-why="步子太大，越过最优点，loss 会来回跳甚至越来越大。">loss 震荡甚至发散</button>
+      <span class="verdict"></span>
+    </div>
 
   <div class="foot">
     <b>延伸阅读（本仓库硬核版）</b>
@@ -360,23 +360,10 @@
   });
 
   /* ---------- 测验 ---------- */
-  document.querySelectorAll('.quiz').forEach(function(q){
-    q.addEventListener('click',function(e){
-      var b=e.target.closest('button.opt');
-      if(!b||q.dataset.done==='1')return;
-      var ok=b.dataset.ok==='1';
-      q.querySelectorAll('.opt').forEach(function(x){
-        x.disabled=true; if(x.dataset.ok==='1')x.classList.add('right');
-      });
-      if(!ok)b.classList.add('wrong');
-      var v=q.querySelector('.verdict');
-      v.textContent=ok?'✓ 答对了':'✗ 正确答案已标绿';
-      v.className='verdict '+(ok?'ok':'bad');
-      q.dataset.done='1';
-    });
-  });
+
 })();
 </script>
+<script src="../assets/quiz.js"></script>
 <script src="../assets/nav.js"></script>
 </body>
 </html>

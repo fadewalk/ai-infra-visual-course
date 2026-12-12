@@ -31,7 +31,7 @@
 .lesson .opt{display:block;width:100%;text-align:left;margin:6px 0;padding:8px 12px}
 .lesson .opt.right{border-color:var(--green);color:var(--green)}
 .lesson .opt.wrong{border-color:var(--red);color:var(--red)}
-.lesson .verdict{font-size:13px;margin-left:8px}
+.lesson .verdict{display:block;margin-top:10px;font-size:13px;line-height:1.7}
 .lesson .verdict.ok{color:var(--green)}
 .lesson .verdict.bad{color:var(--red)}
 .lesson .foot{margin-top:36px;padding-top:14px;border-top:1px solid var(--border);font-size:13px;color:var(--muted)}
@@ -82,23 +82,23 @@
 
   <h2>六、小测验</h2>
   <div class="quiz"><p>Q1 · 深度学习和机器学习的关系是？</p>
-    <button class="opt" data-ok="1" type="button">深度学习是机器学习的一个分支（用多层神经网络）</button>
-    <button class="opt" type="button">并列的两门学科</button>
-    <button class="opt" type="button">深度学习包含机器学习</button>
-    <span class="verdict"></span>
-  </div>
+      <button class="opt" data-ok="1" data-why="深度学习用多层神经网络，是机器学习的一个子集。">深度学习是机器学习的分支</button>
+      <button class="opt" data-why="不是并列；深度学习从机器学习里长出来。">两者是并列的两门学科</button>
+      <button class="opt" data-why="反了：机器学习更大，深度学习是其中一支。">深度学习包含机器学习</button>
+      <span class="verdict"></span>
+    </div>
   <div class="quiz"><p>Q2 · "没有标签的数据做分群"属于？</p>
-    <button class="opt" type="button">监督学习</button>
-    <button class="opt" data-ok="1" type="button">无监督学习</button>
-    <button class="opt" type="button">强化学习</button>
-    <span class="verdict"></span>
-  </div>
+      <button class="opt" data-why="监督学习需要标签；没有标签就不是监督。">监督学习</button>
+      <button class="opt" data-ok="1" data-why="没有标签、按相似度分群，典型无监督。">无监督学习</button>
+      <button class="opt" data-why="强化学习靠奖励信号，不是靠无标签数据分群。">强化学习</button>
+      <span class="verdict"></span>
+    </div>
   <div class="quiz"><p>Q3 · 验证集（Validation Set）的作用是？</p>
-    <button class="opt" type="button">用来训练参数</button>
-    <button class="opt" data-ok="1" type="button">训练之外用来选模型/调超参，测试集留到最后评估</button>
-    <button class="opt" type="button">和训练集一样反复用</button>
-    <span class="verdict"></span>
-  </div>
+      <button class="opt" data-why="训练参数用训练集；验证集不参与梯度更新。">用来训练模型参数</button>
+      <button class="opt" data-why="反复用验证集会过拟合验证集；测试集更不能反复调。">和训练集一样反复使用</button>
+      <button class="opt" data-ok="1" data-why="验证集用于模型选择和调参，测试集留到最后只评一次。">用来选模型和调超参</button>
+      <span class="verdict"></span>
+    </div>
 
   <div class="foot">
     <b>延伸阅读</b>
@@ -158,18 +158,6 @@
     }
     document.getElementById('score').textContent='得分：'+sc+' / 4';
   });
-  document.querySelectorAll('.quiz').forEach(function(q){
-    q.addEventListener('click',function(e){
-      var b=e.target.closest('button.opt');
-      if(!b||q.dataset.done==='1')return;
-      var ok=b.dataset.ok==='1';
-      q.querySelectorAll('.opt').forEach(function(x){x.disabled=true;if(x.dataset.ok==='1')x.classList.add('right');});
-      if(!ok)b.classList.add('wrong');
-      var v=q.querySelector('.verdict');
-      v.textContent=ok?'✓ 答对了':'✗ 正确答案已标绿';
-      v.className='verdict '+(ok?'ok':'bad');
-      q.dataset.done='1';
-    });
-  });
+
 })();
 </script>

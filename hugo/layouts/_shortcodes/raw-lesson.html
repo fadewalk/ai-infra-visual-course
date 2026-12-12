@@ -81,6 +81,7 @@
 {{- end }}
 
 <div class="lesson td-content">{{ $r.Content | safeHTML }}</div>
+<script src="{{ "js/quiz.js" | relURL }}" defer></script>
 
 {{- with $teach.quiz }}
 <section class="lesson-quiz" aria-label="学完自测">

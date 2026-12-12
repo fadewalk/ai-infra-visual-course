@@ -1,0 +1,191 @@
+<style>
+.lesson{--bg: var(--bs-body-bg); --fg: var(--bs-body-color); --muted: var(--bs-secondary-color); --card: color-mix(in srgb, var(--bs-body-color) 4%, var(--bs-body-bg)); --border: var(--bs-border-color);
+    --blue: var(--td-accent); --green: var(--bs-success); --orange:#d97706; --red:#dc2626; --purple:#7c3aed; --chip: color-mix(in srgb, var(--bs-body-color) 9%, var(--bs-body-bg));}
+.lesson .stage{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:18px;margin:12px 0}
+.lesson .ctl{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+.lesson button{font:inherit;cursor:pointer;border:1px solid var(--border);background:var(--card);color:var(--fg);border-radius:8px;padding:6px 14px}
+.lesson button:hover{border-color:var(--purple)}
+.lesson button.primary{background:var(--purple);border-color:var(--purple);color:#fff}
+.lesson button:disabled{opacity:.45;cursor:not-allowed}
+.lesson .layers{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 12px}
+.lesson .lchip{border:1px solid var(--border);border-radius:999px;padding:4px 11px;font-size:12px;color:var(--muted);background:var(--chip);transition:.2s}
+.lesson .lchip.on{border-color:var(--purple);color:var(--purple);font-weight:600;background:color-mix(in srgb,var(--purple) 10%,var(--card))}
+.lesson .dots{display:flex;gap:6px;margin:2px 0 12px}
+.lesson .dot{height:6px;flex:1;border-radius:999px;background:var(--chip);border:1px solid var(--border)}
+.lesson .dot.on{background:var(--purple);border-color:var(--purple)}
+.lesson .stepcard{border:1px solid var(--border);border-radius:12px;padding:14px 16px;background:var(--chip);min-height:150px}
+.lesson .stepcard .no{font-size:11px;color:var(--purple);letter-spacing:.04em}
+.lesson .stepcard h3{margin:2px 0 8px;font-size:16px}
+.lesson .stepcard p{margin:0;font-size:13.5px}
+.lesson .who{margin-top:10px;font-size:12px;color:var(--muted)}
+.lesson .who b{color:var(--green);font-weight:600}
+.lesson .note{font-size:12px;color:var(--muted)}
+.lesson .grid{display:grid;gap:12px;grid-template-columns:1fr}
+@media(min-width:760px){
+.lesson .grid.c2{grid-template-columns:repeat(2,1fr)}
+}
+.lesson .kcard{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:12px 14px}
+.lesson .kcard h4{margin:0 0 6px;font-size:14px;color:var(--purple)}
+.lesson .kcard .def{font-size:13px;margin:0 0 8px}
+.lesson .kcard .ana{font-size:12px;color:var(--muted);border-top:1px dashed var(--border);padding-top:6px}
+.lesson .quiz{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:14px 16px;margin:10px 0}
+.lesson .quiz p{margin:0 0 10px;font-size:14px}
+.lesson .opt{display:block;width:100%;text-align:left;margin:6px 0;padding:8px 12px}
+.lesson .opt.right{border-color:var(--green);color:var(--green)}
+.lesson .opt.wrong{border-color:var(--red);color:var(--red)}
+.lesson .verdict{display:block;margin-top:10px;font-size:13px;line-height:1.7}
+.lesson .verdict.ok{color:var(--green)}
+.lesson .verdict.bad{color:var(--red)}
+.lesson .foot{margin-top:36px;padding-top:14px;border-top:1px solid var(--border);font-size:13px;color:var(--muted)}
+.lesson .foot ul{margin:6px 0;padding-left:18px}
+@media(max-width:720px){
+.lesson .stage{overflow-x:auto}
+}
+</style>
+<div class="wrap">
+
+  <h2>一、跟一个请求走完 7 跳</h2>
+  <div class="stage">
+    <div class="layers">
+      <span class="lchip" data-layer="gw">入口 Gateway</span>
+      <span class="lchip" data-layer="cp">控制面 Router / Planner</span>
+      <span class="lchip" data-layer="eng">引擎 vLLM / SGLang</span>
+      <span class="lchip" data-layer="kv">KV 传输 NIXL / Mooncake</span>
+      <span class="lchip" data-layer="ops">计量与可观测</span>
+    </div>
+    <div class="dots" id="dots"></div>
+    <div class="ctl">
+      <button id="prev" type="button">← 上一跳</button>
+      <button id="next" class="primary" type="button">下一跳 →</button>
+      <button id="replay" type="button">重播</button>
+      <span class="note" id="counter">第 1 / 7 跳</span>
+    </div>
+    <div class="stepcard" id="step"></div>
+  </div>
+
+  <h2>二、控制面到底管哪四件事</h2>
+  <div class="grid c2">
+    <div class="kcard"><h4>路由：把请求送到"缓存已经热了"的那张卡</h4><p class="def">不是轮询，也不是最少连接数，而是看前缀命中、KV 命中、队列长度、预测延迟。多轮 Agent 还要会话粘性，否则上一轮算的 KV 白费。</p><p class="ana">🧠 类比：不是把客人分给最闲的厨师，而是分给灶上已经烧着这口锅的厨师。</p></div>
+    <div class="kcard"><h4>编排：把 P/D 当成一个逻辑单元来部署</h4><p class="def">PD 分离之后，prefill 和 decode 是两套副本组，要一起扩、一起滚、一起摘故障；只升 decode 不升 prefill，等于把瓶颈搬了个家。</p><p class="ana">🧠 类比：前台和后台必须一起排班，不能只加收银员不管后厨。</p></div>
+    <div class="kcard"><h4>弹性：按对的指标扩缩</h4><p class="def">CPU 利用率对推理几乎没意义。要看排队深度、TTFT/TPOT SLO、GPU 利用率、KV 水位；低流量还要能 scale-to-zero，靠快照把冷启动压到秒级。</p><p class="ana">🧠 类比：按"排队人数"加开窗口，不是按"员工忙不忙"。</p></div>
+    <div class="kcard"><h4>多租户：让贵的请求先走</h4><p class="def">优先级、公平队列、token 限流、按团队计量。Agent 的突发流量不能把在线对话饿死，这是 2026 年控制面最核心的差异化。</p><p class="ana">🧠 类比：机场要客通道 + 普通通道，跑道只有一条。</p></div>
+  </div>
+
+  <h2>三、五个项目怎么分</h2>
+  <div class="stage" style="padding:0;overflow:auto">
+    <table>
+      <thead><tr><th>项目</th><th>出身</th><th>和引擎的关系</th><th>强项</th><th>选它的信号</th></tr></thead>
+      <tbody>
+        <tr>
+          <td><b>llm-d</b></td>
+          <td>2025 年由 Red Hat / IBM / Google Cloud / CoreWeave / NVIDIA 发起，CNCF 治理，2026-10 发 1.0</td>
+          <td>控制面，不是 vLLM 的 fork；vLLM 为主引擎，也接 SGLang</td>
+          <td>前缀缓存感知路由、PD 分离、多租户 QoS、Gateway API 标准化；长上下文 Agent 场景演示过 10x 成本下降</td>
+          <td>你已经有 K8s 和 Gateway 体系，想按上游标准自己拼</td>
+        </tr>
+        <tr>
+          <td><b>NVIDIA Dynamo</b></td>
+          <td>NVIDIA，Apache 2.0</td>
+          <td>框在 vLLM / SGLang / TensorRT-LLM 之上</td>
+          <td>Planner 做 SLA 调度、KV Router、NIXL 传 KV；和 NVIDIA 栈协同最深</td>
+          <td>NVIDIA 单一硬件，追极致延迟与利用率</td>
+        </tr>
+        <tr>
+          <td><b>AIBrix</b></td>
+          <td>字节跳动开源</td>
+          <td>一体化 serving 平台，自带引擎编排</td>
+          <td>迭代快、autoscaling 与 KV 管理激进，研究属性强</td>
+          <td>想要开箱即用，能接受较强的主张</td>
+        </tr>
+        <tr>
+          <td><b>Kthena</b></td>
+          <td>Volcano 社区子项目</td>
+          <td>两个 Go 二进制：控制器 + Router，可只装一半</td>
+          <td>ModelServing / ModelServer / ModelRoute 三个 CRD；vLLM/SGLang/Triton/TorchServe 多引擎；PD、LoRA 亲和、成本感知扩缩、金丝雀</td>
+          <td>只想补一层轻量控制面，不想引入整套平台</td>
+        </tr>
+        <tr>
+          <td><b>KServe</b></td>
+          <td>CNCF 老牌模型服务平台</td>
+          <td>平台层，LLMInferenceService 纳管大模型</td>
+          <td>模型多、团队多、传统 ML 与 LLM 混布的统一入口</td>
+          <td>你要解决的是"几百个模型怎么统一管"，不是单个 LLM 调优</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="note" style="margin-top:8px">如果只是单集群、单模型、团队不到五人：<b>vLLM + HPA 就够了</b>，控制面是规模上来之后的产物，不是信仰。</p>
+
+  <h2>四、和引擎的边界（面试话术）</h2>
+  <div class="stage">
+    <p style="font-size:13.5px;margin:0 0 8px">一句话：<b>引擎决定一张卡跑多快，控制面决定一个集群跑多省。</b></p>
+    <ul style="font-size:13.5px;margin:0;padding-left:20px">
+      <li>引擎管：算子、KV 管理、continuous batching、单实例的 TP/PP/EP</li>
+      <li>控制面管：跨实例路由、P/D 编排、弹性、租户与限流、灰度与故障摘除</li>
+      <li>别自己写 router：前缀命中率、PD 双发、会话粘性、熔断重试，每个都是坑；先站在 llm-d / Dynamo / Kthena 上改</li>
+    </ul>
+    <p class="note" style="margin-top:8px">面试话术："vLLM 我调到过 Scheduler 和 KV Manager 这一层；再往上我们用控制面做 prefix-cache 路由和 PD 编排——<b>引擎负责快，控制面负责稳和省</b>。"</p>
+  </div>
+
+  <h2>五、小测验</h2>
+  <div class="quiz"><p>Q1 · PD 分离之后，谁决定一个请求的 prefill 和 decode 怎么配对？</p>
+      <button class="opt" data-why="attention kernel 只算注意力，不知道 P/D 池的配对。">注意力内核自己协商配对</button>
+      <button class="opt" data-ok="1" data-why="控制面的 Router 选好一对 P/D，再触发 KV 搬运。">控制面 Router 配对</button>
+      <button class="opt" data-why="kubelet 管 Pod 生命周期，不路由请求。">kubelet 按显存分配</button>
+      <span class="verdict"></span>
+    </div>
+  <div class="quiz"><p>Q2 · prefix-cache 感知路由，省掉的到底是什么？</p>
+      <button class="opt" data-ok="1" data-why="前缀已缓存，命中后不用再 prefill，这是省掉的部分。">省掉重复预填充</button>
+      <button class="opt" data-why="请求仍要跨机，网络省不掉。">省掉跨机的网络带宽</button>
+      <button class="opt" data-why="KV 仍要常驻，省的是重复计算。">省掉显存的长期常驻</button>
+      <span class="verdict"></span>
+    </div>
+  <div class="quiz"><p>Q3 · llm-d 和 vLLM 是什么关系？</p>
+      <button class="opt" data-why="llm-d 不是 vLLM 的分支，它是独立的控制面项目。">前者是后者的分支</button>
+      <button class="opt" data-why="两者可以一起部署，控制面编排多个 vLLM 实例。">两者只能二选一部署</button>
+      <button class="opt" data-ok="1" data-why="llm-d 是控制面，vLLM 是推理引擎，一个编排一组引擎。">控制面与引擎的关系</button>
+      <span class="verdict"></span>
+    </div>
+
+  <div class="foot">
+    <b>延伸阅读</b>
+    <ul>
+      <li>本站：<a href="/09_inference_system/06_vllm_overview/">vLLM 一张图</a> · <a href="/09_inference_system/07_sglang_overview/">SGLang 一张图</a> · <a href="/09_inference_system/09_pd_disaggregation/">PD 分离小白版</a> · <a href="/09_inference_system/08_kv_systems/">KV Cache 分布式系统</a> · <a href="/09_inference_system/11_engine_choice/">引擎三选一</a></li>
+      <li>上游：<a href="https://github.com/ForceInjection/AI-fundamentals/blob/main/09_inference_system/agent_serving/05_gateway-routing.md">SGLang Gateway 与 vLLM Router 源码对照</a> · <a href="https://github.com/ForceInjection/AI-fundamentals/blob/main/04_cloud_native_ai_platform/k8s/05_llm_d_intro.md">llm-d 分布式推理调度</a></li>
+      <li>官方：<a href="https://llm-d.ai/">llm-d</a> · <a href="https://github.com/ai-dynamo/dynamo">NVIDIA Dynamo</a> · <a href="https://github.com/vllm-project/aibrix">AIBrix</a> · <a href="https://kthena.volcano.sh/">Kthena</a> · <a href="https://kserve.github.io/website/">KServe</a></li>
+    </ul>
+  </div>
+</div>
+
+<script>
+(function(){
+  var STEPS=[
+    {t:'请求进门',layer:'gw',d:'OpenAI 兼容入口，鉴权、限流、token 配额、模型名解析都在这一层。它不做推理，只决定"这个请求能不能进、进哪个池子"。',who:'Gateway API Inference Extension / Envoy AI Gateway'},
+    {t:'Router 选 Prefill',layer:'cp',d:'不是轮询，也不是最少连接，而是看"哪张卡的 KV 里已经有这段前缀"。命中一次，就少算一次 prefill——这是长上下文和 Agent 场景最值钱的一刀。',who:'llm-d Router（Proxy + EPP）/ Dynamo KV Router / Kthena Router'},
+    {t:'Prefill 计算',layer:'eng',d:'长 prompt 一次算完，产出 KV。它是 compute-bound，和 decode 的 memory-bound 是两种完全不同的负载——所以才要拆开。',who:'vLLM / SGLang / TensorRT-LLM 的 prefill worker'},
+    {t:'KV 传输',layer:'kv',d:'PD 分离后，KV 要从 prefill 搬到 decode。这条通道的带宽和延迟，直接决定拆开之后是赚还是亏。',who:'NIXL / Mooncake / LMCache'},
+    {t:'Router 选 Decode',layer:'cp',d:'按队列长度、显存水位、KV 命中选一个 decode 实例；同一会话还要粘住，不然下一轮前缀又白算了。',who:'控制面 Router 的调度策略'},
+    {t:'Decode 逐 token',layer:'eng',d:'持续批处理，一个 token 一个 token 地出，流式返回。TTFT 由前面几步决定，TPOT 由这一步决定。',who:'vLLM / SGLang 的 decode worker'},
+    {t:'回流与计量',layer:'ops',d:'token 计数、TTFT/TPOT、缓存命中率、$/token 全部落到可观测层；下一轮扩缩容和账单，靠的都是这些数。',who:'Prometheus / OpenTelemetry / 计量与计费'}
+  ];
+  var i=0, step=document.getElementById('step'), dots=document.getElementById('dots'),
+      counter=document.getElementById('counter');
+  var layers={};
+  document.querySelectorAll('[data-layer]').forEach(function(x){layers[x.dataset.layer]=x;});
+  STEPS.forEach(function(){ dots.innerHTML+='<span class="dot"></span>'; });
+  function render(){
+    var s=STEPS[i];
+    step.innerHTML='<div class="no">STEP '+(i+1)+' / '+STEPS.length+'</div><h3>'+s.t+'</h3><p>'+s.d+'</p><div class="who">谁负责：<b>'+s.who+'</b></div>';
+    document.querySelectorAll('.dot').forEach(function(d,k){ d.classList.toggle('on',k<=i); });
+    Object.keys(layers).forEach(function(k){ layers[k].classList.toggle('on',k===s.layer); });
+    counter.textContent='第 '+(i+1)+' / '+STEPS.length+' 跳';
+    document.getElementById('prev').disabled=(i===0);
+    document.getElementById('next').disabled=(i===STEPS.length-1);
+  }
+  document.getElementById('next').addEventListener('click',function(){ if(i<STEPS.length-1){i++;render();} });
+  document.getElementById('prev').addEventListener('click',function(){ if(i>0){i--;render();} });
+  document.getElementById('replay').addEventListener('click',function(){ i=0;render(); });
+  render();
+
+})();
+</script>

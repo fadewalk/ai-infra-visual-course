@@ -35,7 +35,7 @@
 .lesson .opt{display:block;width:100%;text-align:left;margin:6px 0;padding:8px 12px}
 .lesson .opt.right{border-color:var(--green);color:var(--green)}
 .lesson .opt.wrong{border-color:var(--red);color:var(--red)}
-.lesson .verdict{font-size:13px;margin-left:8px}
+.lesson .verdict{display:block;margin-top:10px;font-size:13px;line-height:1.7}
 .lesson .verdict.ok{color:var(--green)}
 .lesson .verdict.bad{color:var(--red)}
 .lesson .foot{margin-top:36px;padding-top:14px;border-top:1px solid var(--border);font-size:13px;color:var(--muted)}
@@ -129,23 +129,23 @@
 
   <h2>六、小测验</h2>
   <div class="quiz"><p>Q1 · Chinchilla 定律说"最优数据配比约 20 token/参数"，但现代开源模型普遍喂得更多，为什么？</p>
-    <button class="opt" type="button">数据便宜没处放</button>
-    <button class="opt" data-ok="1" type="button">推理优先：把小模型过度训练到超水平，换来终身更低的推理成本</button>
-    <button class="opt" type="button">定律已经失效</button>
-    <span class="verdict"></span>
-  </div>
+      <button class="opt" data-why="数据不是不要钱，过度训练也有算力成本。">数据便宜，放着也是放着</button>
+      <button class="opt" data-ok="1" data-why="把小模型过度训练到超水平，换来终身更低的推理成本，这是推理优先。">推理优先，摊薄推理成本</button>
+      <button class="opt" data-why="Chinchilla 仍是计算最优的基线，只是产品目标变了。">Chinchilla 失效</button>
+      <span class="verdict"></span>
+    </div>
   <div class="quiz"><p>Q2 · 思维链为什么能提升推理准确率？</p>
-    <button class="opt" data-ok="1" type="button">生成中间步骤本身就是额外的计算过程（草稿纸）</button>
-    <button class="opt" type="button">它改变了模型权重</button>
-    <button class="opt" type="button">它让温度自动降低</button>
-    <span class="verdict"></span>
-  </div>
+      <button class="opt" data-ok="1" data-why="生成中间 token 相当于多跑几步计算，像草稿纸。">中间步骤就是额外计算</button>
+      <button class="opt" data-why="推理不更新权重，CoT 不改模型。">它会改变模型的权重</button>
+      <button class="opt" data-why="温度是采样参数，不会因为写步骤自动变。">它让采样温度自动降低</button>
+      <span class="verdict"></span>
+    </div>
   <div class="quiz"><p>Q3 · 从安全角度，优先选哪种模型文件格式？</p>
-    <button class="opt" data-ok="1" type="button">Safetensors——反序列化不执行代码，无 pickle 注入风险</button>
-    <button class="opt" type="button">任意 .bin 文件</button>
-    <button class="opt" type="button">.exe 打包版</button>
-    <span class="verdict"></span>
-  </div>
+      <button class="opt" data-why="Safetensors 只存张量，反序列化不执行代码。">Safetensors 文件</button>
+      <button class="opt" data-why="pickle 可以嵌入任意代码，来源不可信就有注入风险。">pickle 序列化文件</button>
+      <button class="opt" data-ok="1" data-why="exe 打包版风险最高，完全不可控。">exe 打包的可执行文件</button>
+      <span class="verdict"></span>
+    </div>
 
   <div class="foot">
     <b>延伸阅读（上游硬核版）</b>
@@ -179,18 +179,6 @@
     document.getElementById('k3').textContent=k.r;
     document.getElementById('kcon').textContent=k.c;
   });
-  document.querySelectorAll('.quiz').forEach(function(q){
-    q.addEventListener('click',function(e){
-      var b=e.target.closest('button.opt');
-      if(!b||q.dataset.done==='1')return;
-      var ok=b.dataset.ok==='1';
-      q.querySelectorAll('.opt').forEach(function(x){x.disabled=true;if(x.dataset.ok==='1')x.classList.add('right');});
-      if(!ok)b.classList.add('wrong');
-      var v=q.querySelector('.verdict');
-      v.textContent=ok?'✓ 答对了':'✗ 正确答案已标绿';
-      v.className='verdict '+(ok?'ok':'bad');
-      q.dataset.done='1';
-    });
-  });
+
 })();
 </script>

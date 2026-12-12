@@ -42,6 +42,7 @@
       P('04_cloud_native_ai_platform/01_k8s_gpu.html', '第 4 课 · K8s 上跑 GPU', '课', 'GPU Pod 六步旅程 · 整卡/时间片/MPS/MIG · SRE 概念映射表 · 故障速查', 'K8s GPU 管理 / Device Plugin / Container Toolkit'),
       P('04_cloud_native_ai_platform/02_scheduling_demo.html', '实验室 · Gang 调度演示', '实验', '普通 vs 成组调度跑一遍 8 卡集群：训练作业为什么"要么全上要么全等"', 'Gang Scheduling / Volcano / Kueue'),
       P('04_cloud_native_ai_platform/03_hami_kueue.html', '加餐 · HAMi 与 Kueue', '加餐', '显存配额与作业队列的实战拼图：配额交互 + 组件对照', 'Kueue + HAMi / GPU 虚拟化四部曲 / KAI vs HAMi'),
+      P('04_cloud_native_ai_platform/03b_scheduler_choice.html', '加餐 · GPU 调度器四选一', '加餐', 'Kueue / Volcano / KAI / Koordinator：三层拼图 + 缺层故障模拟', 'GPU 调度五篇 / KAI vs HAMi / Kueue + HAMi 集成'),
       P('04_cloud_native_ai_platform/04_lws_llmd.html', '导读 · LWS 与 llm-d', '导读', 'K8s 上跑分布式推理的骨架', 'LWS / llm-d 分布式推理调度'),
       P('04_cloud_native_ai_platform/05_storage.html', '导读 · AI 存储三篇', '导读', 'JuiceFS / 3FS / ICMS 一页通', 'JuiceFS / 3FS / ICMS 存储三篇')
     ]},
@@ -81,6 +82,7 @@
       P('09_inference_system/07_sglang_overview.html', '导读 · SGLang 一张图看懂', '导读', '源码系列入口', 'SGLang 源码系列'),
       P('09_inference_system/08_kv_systems.html', '导读 · KV Cache 分布式系统', '导读', 'LMCache / Mooncake / Tair 一页通（三方案对照）', 'LMCache / Mooncake / Tair / DeepInfer'),
       P('09_inference_system/11_engine_choice.html', '加餐 · 推理引擎三选一', '加餐', 'vLLM / SGLang / TensorRT-LLM：点场景看推荐 + 共同地基', '部署实践'),
+      P('09_inference_system/12_serving_control_plane.html', '加餐 · 推理控制面', '加餐', '一个请求的 7 跳 · llm-d / Dynamo / AIBrix / Kthena / KServe 分工', 'Agent serving / Gateway 路由源码对照 / llm-d 调度'),
       R('参考设计 15 篇 / 部署实践 / DeepSeek 专题', UP + '09_inference_system/reference_design/README.md', '工程参考文档集，概念基础各课已覆盖，读原文即可'),
       R('手搓系列（BPE / RoPE / Attention / KV Cache / MLA）', UP + 'hand_roll_series.md', '百行级 numpy 从零搓机制，数字全部实测可复现——第 3 课与 KV 容量页的硬核底座'),
       R('SOSP 2026 论文精读（九篇 + CXL 四篇）', UP + '09_inference_system/sosp2026/README.md', '学术前沿向，读原文即可')
@@ -130,6 +132,7 @@
     { n: '3', name: '集群与云原生', goal: '你的 K8s 主场移植到 GPU：网络、调度、存储', pages: [
       '03_ai_cluster_ops/03_ib_rdma.html', '03_ai_cluster_ops/04_nccl_intro.html',
       '04_cloud_native_ai_platform/02_scheduling_demo.html', '04_cloud_native_ai_platform/03_hami_kueue.html',
+      '04_cloud_native_ai_platform/03b_scheduler_choice.html',
       '04_cloud_native_ai_platform/04_lws_llmd.html', '04_cloud_native_ai_platform/05_storage.html' ] },
     { n: '4', name: '训练', goal: '看懂训练作业在干什么、显存花在哪', pages: [
       '05_model_training_and_fine_tuning/02_memory_calc.html', '05_model_training_and_fine_tuning/05_sft_primer.html',
@@ -139,7 +142,7 @@
       '09_inference_system/04_batching_attention.html', '09_inference_system/09_pd_disaggregation.html',
       '09_inference_system/10_spec_quant.html', '09_inference_system/06_vllm_overview.html',
       '09_inference_system/07_sglang_overview.html', '09_inference_system/08_kv_systems.html',
-      '09_inference_system/11_engine_choice.html' ] },
+      '09_inference_system/11_engine_choice.html', '09_inference_system/12_serving_control_plane.html' ] },
     { n: '6', name: '成本与容量', goal: '用 CFO 的语言说话：$/token、并发上限、四层指标', pages: [
       '09_inference_system/03_kv_capacity_calc.html', '09_inference_system/05_cost_calc.html', 'interview/03_metrics.html' ] },
     { n: '7', name: '应用层与扩展阅读', goal: 'RAG / Agent 深水区、编译器、外部教程与其他章导读', pages: [
@@ -158,7 +161,8 @@
   var TOTAL = ORDER.length;
   var EXTRA = [ { p: 'glossary.html', t: '术语图鉴', k: '参考', d: '90 个 AI Infra 黑话的一句话解释 + SRE 类比 · 可搜索 · 思维导图' },
                 { p: 'changelog.html', t: '更新日志', k: '参考', d: '基于 git log 的课程更新时间线' },
-                { p: 'plan.html', t: '实操计划', k: '工具', d: '四周实操清单 + SRE 锚点 + 看做讲留循环 · 勾选进度本机保存' } ];
+                { p: 'plan.html', t: '实操计划', k: '工具', d: '四周实操清单 + SRE 锚点 + 看做讲留循环 · 勾选进度本机保存' },
+                { p: 'review.html', t: '间隔复习', k: '工具', d: '111 道题按记忆曲线抽题 · 跨章节混排 · 答错自动回队' } ];
 
   /* ---------- 主题（auto / dark / light；暗色为柔和的深灰蓝，不是纯黑） ---------- */
   var THEME_KEY = 'aivc_theme';
@@ -298,7 +302,7 @@ html[data-aivc-theme="light"]{--bg:#f6f7f9;--fg:#1a1d23;--muted:#5c6470;--card:#
   function renderTop() {
     var n = doneCount(), pct = TOTAL ? Math.round(n / TOTAL * 100) : 0;
     var hash = location.hash;
-    var links = [['#roadmap', '学习路线'], ['#catalog', '课程目录'], ['#interview', '面试冲刺'], ['plan.html', '实操计划'], ['glossary.html', '术语图鉴'], ['changelog.html', '更新日志']]
+    var links = [['#roadmap', '学习路线'], ['#catalog', '课程目录'], ['#interview', '面试冲刺'], ['plan.html', '实操计划'], ['review.html', '间隔复习'], ['glossary.html', '术语图鉴'], ['changelog.html', '更新日志']]
       .map(function (l) { var on = (CUR && CUR.p === l[0]) || (IS_INDEX && hash && hash === l[0]); return '<a href="' + ROOT + l[0] + '"' + (on ? ' class="on"' : '') + '>' + l[1] + '</a>'; }).join('');
     var top = h('header', { id: 'aivc-top' },
       '<button id="aivc-burger" aria-label="打开课程菜单">☰</button>' +

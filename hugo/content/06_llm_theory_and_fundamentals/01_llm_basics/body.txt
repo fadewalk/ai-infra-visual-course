@@ -42,7 +42,7 @@
 .lesson .opt{display:block;width:100%;text-align:left;margin:6px 0;padding:8px 12px}
 .lesson .opt.right{border-color:var(--green);color:var(--green)}
 .lesson .opt.wrong{border-color:var(--red);color:var(--red)}
-.lesson .verdict{font-size:13px;margin-left:8px}
+.lesson .verdict{display:block;margin-top:10px;font-size:13px;line-height:1.7}
 .lesson .verdict.ok{color:var(--green)}
 .lesson .verdict.bad{color:var(--red)}
 .lesson .foot{margin-top:36px;padding-top:14px;border-top:1px solid var(--border);font-size:13px;color:var(--muted)}
@@ -132,23 +132,23 @@
 
   <h2>七、小测验</h2>
   <div class="quiz"><p>Q1 · LLM 生成文本的本质是？</p>
-    <button class="opt" type="button">从数据库里检索现成句子</button>
-    <button class="opt" data-ok="1" type="button">根据前文预测下一个 token 的概率分布，再采样一个</button>
-    <button class="opt" type="button">套用语法规则模板</button>
-    <span class="verdict"></span>
-  </div>
+      <button class="opt" data-ok="1" data-why="自回归生成：每次根据前文算下一个 token 的概率，再采样。">预测 token 并采样</button>
+      <button class="opt" data-why="模型不存句子库，它存的是权重里的概率分布。">从数据库里检索现成句子</button>
+      <button class="opt" data-why="语法规则是符号系统，LLM 学的是统计规律，不是规则表。">套用语法规则来拼句子</button>
+      <span class="verdict"></span>
+    </div>
   <div class="quiz"><p>Q2 · 把温度（temperature）调到接近 0，输出会怎样？</p>
-    <button class="opt" type="button">更加随机发散</button>
-    <button class="opt" data-ok="1" type="button">几乎总是选概率最高的词，输出稳定保守</button>
-    <button class="opt" type="button">模型变笨，答非所问</button>
-    <span class="verdict"></span>
-  </div>
+      <button class="opt" data-why="温度越低分布越尖，输出更确定，不是更随机。">输出会更随机发散</button>
+      <button class="opt" data-ok="1" data-why="温度趋近 0 等价于贪心解码，几乎总选概率最高的 token。">总选最高概率词，稳定</button>
+      <button class="opt" data-why="模型能力没变，只是采样策略变保守，可能显得重复。">模型变笨，答非所问</button>
+      <span class="verdict"></span>
+    </div>
   <div class="quiz"><p>Q3 · 现代大模型训练三阶段的正确顺序是？</p>
-    <button class="opt" type="button">SFT → 预训练 → RLHF</button>
-    <button class="opt" type="button">RLHF → 预训练 → SFT</button>
-    <button class="opt" data-ok="1" type="button">预训练 → SFT → RLHF（偏好对齐）</button>
-    <span class="verdict"></span>
-  </div>
+      <button class="opt" data-why="顺序反了：预训练是底座，必须先做。">SFT → 预训练 → RLHF</button>
+      <button class="opt" data-why="RLHF 在最后做偏好对齐，不可能放在最前。">RLHF → 预训练 → SFT</button>
+      <button class="opt" data-ok="1" data-why="先预训练学语言，再 SFT 学指令，最后 RLHF 做偏好对齐。">预训练 → SFT → RLHF</button>
+      <span class="verdict"></span>
+    </div>
 
   <div class="foot">
     <b>延伸阅读（上游硬核版）</b>
@@ -266,18 +266,6 @@
   att.appendChild(cap);
 
   /* ---------- 测验 ---------- */
-  document.querySelectorAll('.quiz').forEach(function(q){
-    q.addEventListener('click',function(e){
-      var b=e.target.closest('button.opt');
-      if(!b||q.dataset.done==='1')return;
-      var ok=b.dataset.ok==='1';
-      q.querySelectorAll('.opt').forEach(function(x){x.disabled=true;if(x.dataset.ok==='1')x.classList.add('right');});
-      if(!ok)b.classList.add('wrong');
-      var v=q.querySelector('.verdict');
-      v.textContent=ok?'✓ 答对了':'✗ 正确答案已标绿';
-      v.className='verdict '+(ok?'ok':'bad');
-      q.dataset.done='1';
-    });
-  });
+
 })();
 </script>

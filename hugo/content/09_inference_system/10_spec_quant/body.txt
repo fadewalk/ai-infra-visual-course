@@ -42,7 +42,7 @@
 .lesson .opt{display:block;width:100%;text-align:left;margin:6px 0;padding:8px 12px}
 .lesson .opt.right{border-color:var(--green);color:var(--green)}
 .lesson .opt.wrong{border-color:var(--red);color:var(--red)}
-.lesson .verdict{font-size:13px;margin-left:8px}
+.lesson .verdict{display:block;margin-top:10px;font-size:13px;line-height:1.7}
 .lesson .verdict.ok{color:var(--green)}
 .lesson .verdict.bad{color:var(--red)}
 .lesson .foot{margin-top:36px;padding-top:14px;border-top:1px solid var(--border);font-size:13px;color:var(--muted)}
@@ -93,23 +93,23 @@
 
   <h2>四、小测验</h2>
   <div class="quiz"><p>Q1 · 投机解码为什么是无损加速？</p>
-    <button class="opt" data-ok="1" type="button">大模型逐位验证并纠错，最终输出分布与直接生成一致</button>
-    <button class="opt" type="button">小模型比大模型更准</button>
-    <button class="opt" type="button">它偷偷降低了温度</button>
-    <span class="verdict"></span>
-  </div>
+      <button class="opt" data-why="小模型只是草稿，准不准由大模型验。">小模型比大模型更准</button>
+      <button class="opt" data-ok="1" data-why="大模型逐位验证，错了就纠正，最终分布和直接生成一致。">大模型逐位验证并纠错</button>
+      <button class="opt" data-why="温度没有变，投机解码不是靠降温。">它偷偷降低了温度</button>
+      <span class="verdict"></span>
+    </div>
   <div class="quiz"><p>Q2 · INT4 量化的 70B 模型最直接的变化？</p>
-    <button class="opt" type="button">算力 FLOPS 翻四倍</button>
-    <button class="opt" data-ok="1" type="button">权重体积 140GB→约 35GB，Decode 每步读权重时间大幅下降</button>
-    <button class="opt" type="button">不再需要 GPU</button>
-    <span class="verdict"></span>
-  </div>
+      <button class="opt" data-ok="1" data-why="70B 的 FP16 权重约 140GB，INT4 压到约 35GB，decode 每步读得更少。">权重体积降到约 35GB</button>
+      <button class="opt" data-why="INT4 主要省显存和带宽，不会让 FLOPS 翻四倍。">算力 FLOPS 翻四倍</button>
+      <button class="opt" data-why="量化后仍然需要 GPU 计算。">完全不再需要 GPU</button>
+      <span class="verdict"></span>
+    </div>
   <div class="quiz"><p>Q3 · 哪种任务上投机解码收益最低？</p>
-    <button class="opt" type="button">代码补全</button>
-    <button class="opt" type="button">格式化输出 JSON</button>
-    <button class="opt" data-ok="1" type="button">高度开放的创意写作——小模型难猜中大模型的下一个词</button>
-    <span class="verdict"></span>
-  </div>
+      <button class="opt" data-why="代码补全模式强，小模型容易猜中，投机收益高。">结构化代码补全任务</button>
+      <button class="opt" data-why="JSON 格式约束强，草稿容易对齐。">格式化输出 JSON</button>
+      <button class="opt" data-ok="1" data-why="创意写作开放度太高，小模型很难猜中大模型的下一个词。">高度开放的创意写作</button>
+      <span class="verdict"></span>
+    </div>
 
   <div class="foot">
     <b>延伸阅读</b>
@@ -161,18 +161,6 @@
       document.getElementById('qq').textContent=q.q;
     });
   });
-  document.querySelectorAll('.quiz').forEach(function(q){
-    q.addEventListener('click',function(e){
-      var b=e.target.closest('button.opt');
-      if(!b||q.dataset.done==='1')return;
-      var ok=b.dataset.ok==='1';
-      q.querySelectorAll('.opt').forEach(function(x){x.disabled=true;if(x.dataset.ok==='1')x.classList.add('right');});
-      if(!ok)b.classList.add('wrong');
-      var v=q.querySelector('.verdict');
-      v.textContent=ok?'✓ 答对了':'✗ 正确答案已标绿';
-      v.className='verdict '+(ok?'ok':'bad');
-      q.dataset.done='1';
-    });
-  });
+
 })();
 </script>

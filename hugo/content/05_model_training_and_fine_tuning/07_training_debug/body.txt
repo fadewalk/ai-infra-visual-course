@@ -85,23 +85,23 @@
 
   <h2>四、小测验</h2>
   <div class="quiz"><p>Q1 · step 耗时 P99 是 P50 的 5 倍，该先查什么？</p>
-    <button class="opt" type="button">把 batch size 调小拉平</button>
-    <button class="opt" data-ok="1" type="button">逐卡对比 SM active，找拖尾节点/进程</button>
-    <button class="opt" type="button">降低学习率</button>
-    <span class="verdict2"></span>
-  </div>
+      <button class="opt" data-why="P99 拖尾通常是某张卡或某个进程慢，先定位 straggler。">batch size 调小</button>
+      <button class="opt" data-ok="1" data-why="逐卡对比 SM active，能看出谁在空等、谁在干活。">逐卡对比 SM active</button>
+      <button class="opt" data-why="batch 和学习率不解决单卡拖尾。">把学习率降低一半再观察一下</button>
+      <span class="verdict"></span>
+    </div>
   <div class="quiz"><p>Q2 · fp16 训练日志大量 "skipping step"、loss scale 一路下调？</p>
-    <button class="opt" type="button">学习率除以 10</button>
-    <button class="opt" data-ok="1" type="button">怀疑 fp16 溢出：换 bf16 或排查溢出源头</button>
-    <button class="opt" type="button">加大梯度累积步数</button>
-    <span class="verdict2"></span>
-  </div>
+      <button class="opt" data-ok="1" data-why="skipping step 加 loss scale 下调，是 fp16 溢出的典型信号。">换 bf16 或查溢出</button>
+      <button class="opt" data-why="学习率不解决数值溢出，可能会更糟。">把学习率除以 10 吧</button>
+      <button class="opt" data-why="梯度累积改变 batch 组织，不改变溢出。">加大梯度累积的步数吧</button>
+      <span class="verdict"></span>
+    </div>
   <div class="quiz"><p>Q3 · 训到一半 OOM，但 used 显存不高、reserved 很高？</p>
-    <button class="opt" type="button">减 batch size</button>
-    <button class="opt" type="button">立刻换 ZeRO-3</button>
-    <button class="opt" data-ok="1" type="button">分配器碎片：expandable_segments:True + 查未释放的 tensor</button>
-    <span class="verdict2"></span>
-  </div>
+      <button class="opt" data-why="used 不高说明不是活张量多，减 batch 没用。">batch size 减小</button>
+      <button class="opt" data-why="ZeRO-3 解决权重占用，不解决碎片。">立刻切换到 ZeRO-3</button>
+      <button class="opt" data-ok="1" data-why="reserved 高、used 低是分配器碎片，开 expandable_segments 并查未释放 tensor。">分配器碎片，开扩展段吧</button>
+      <span class="verdict"></span>
+    </div>
 
   <div class="foot">
     <b>延伸阅读</b>
@@ -174,18 +174,6 @@
     });
   });
   render(false);
-  document.querySelectorAll('.quiz').forEach(function(q){
-    q.addEventListener('click',function(e){
-      var b=e.target.closest('button.opt');
-      if(!b||q.dataset.done==='1')return;
-      var ok=b.dataset.ok==='1';
-      q.querySelectorAll('.opt').forEach(function(x){x.disabled=true;if(x.dataset.ok==='1')x.classList.add('right');});
-      if(!ok)b.classList.add('wrong');
-      var v=q.querySelector('.verdict2');
-      v.textContent=ok?'✓ 答对了':'✗ 正确答案已标绿';
-      v.className='verdict2 '+(ok?'ok':'bad');
-      q.dataset.done='1';
-    });
-  });
+
 })();
 </script>

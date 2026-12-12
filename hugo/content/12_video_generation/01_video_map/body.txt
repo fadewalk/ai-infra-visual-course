@@ -166,26 +166,26 @@
   </div>
 
   <h2 class="h2">四、三题自测</h2>
-  <div class="quiz" data-a="b">
-    <p class="q">1. 同一模型下把视频从 480p/81 帧换成 1080p/121 帧，最先炸的是哪一项？</p>
-    <button class="opt" data-k="a">显存带宽</button>
-    <button class="opt" data-k="b">注意力计算量（随 token 平方）</button>
-    <button class="opt" data-k="c">VAE 解码</button>
-    <p class="verdict"></p>
+  <div class="quiz">
+    <p class="q">Q1 · 同一模型下把视频从 480p/81 帧换成 1080p/121 帧，最先炸的是哪一项？</p>
+    <button class="opt" data-why="分辨率与帧数主要推高 token 数，带宽不是第一瓶颈。">显存带宽（线性增长）</button>
+    <button class="opt" data-ok="1" data-why="token 数随分辨率×帧数增长，注意力成本按 token 平方涨，最先炸。">注意力计算（平方增长）</button>
+    <button class="opt" data-why="VAE 解码是线性开销，量级远小于平方项。">VAE 解码（线性增长）</button>
+    <span class="verdict"></span>
   </div>
-  <div class="quiz" data-a="a">
-    <p class="q">2. 「整流」把采样轨迹拉直，直接换来的是什么？</p>
-    <button class="opt" data-k="a">同样质量下更少的采样步数</button>
-    <button class="opt" data-k="b">更高的压缩率</button>
-    <button class="opt" data-k="c">更小的 VAE</button>
-    <p class="verdict"></p>
+  <div class="quiz">
+    <p class="q">Q2 · 「整流」把采样轨迹拉直，直接换来的是什么？</p>
+    <button class="opt" data-ok="1" data-why="轨迹拉直后同样质量只需更少步数，这是整流最直接的收益。">同质量下更少采样步</button>
+    <button class="opt" data-why="压缩率由 VAE 结构决定，整流不改 VAE。">更高压缩率的 VAE</button>
+    <button class="opt" data-why="注意力窗口由模型结构决定，整流不改窗口。">更小的注意力窗口</button>
+    <span class="verdict"></span>
   </div>
-  <div class="quiz" data-a="c">
-    <p class="q">3. 缓存跳步能成立，靠的前提是？</p>
-    <button class="opt" data-k="a">相邻视频帧像素相同</button>
-    <button class="opt" data-k="b">文本编码可以复用</button>
-    <button class="opt" data-k="c">相邻去噪步的 DiT 特征高度相似</button>
-    <p class="verdict"></p>
+  <div class="quiz">
+    <p class="q">Q3 · 缓存跳步能成立，靠的前提是？</p>
+    <button class="opt" data-why="缓存跳步跨的是去噪步，不是视频帧；像素也不相同。">相邻帧像素基本相同</button>
+    <button class="opt" data-why="文本编码只编码一次，复用它是另一回事，不是跳步前提。">文本编码可以完全复用</button>
+    <button class="opt" data-ok="1" data-why="相邻去噪步的 DiT 特征高度相似，才能缓存并跳过计算。">相邻去噪步特征相似</button>
+    <span class="verdict"></span>
   </div>
 
   <div class="foot">
@@ -297,18 +297,6 @@
   render();
 
   /* ---------- 四、小测 ---------- */
-  [].forEach.call(document.querySelectorAll('.quiz'), function(q){
-    var ans = q.getAttribute('data-a');
-    [].forEach.call(q.querySelectorAll('.opt'), function(b){
-      b.addEventListener('click', function(){
-        [].forEach.call(q.querySelectorAll('.opt'), function(x){ x.classList.remove('right','wrong'); });
-        var ok = b.getAttribute('data-k') === ans;
-        b.classList.add(ok ? 'right' : 'wrong');
-        var v = q.querySelector('.verdict');
-        v.textContent = ok ? '对' : '再想想：这题的答案是「' + q.querySelector('.opt[data-k="' + ans + '"]').textContent + '」';
-        v.className = 'verdict ' + (ok ? 'ok' : 'bad');
-      });
-    });
-  });
+
 })();
 </script>

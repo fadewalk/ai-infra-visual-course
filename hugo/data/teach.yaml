@@ -117,3 +117,15 @@ ml_basics/03_rl_basics:
     - 说清强化学习与监督学习的根本差别：没有标准答案，只有奖励
     - 解释探索与利用的取舍，知道 ε-greedy 在干什么
     - 知道从 Q-learning 到 GRPO 这条线一直在解决什么问题
+
+04_cloud_native_ai_platform/03b_scheduler_choice:
+  goals:
+    - 能说清准入、放置、切分是三层不同的问题，Kueue 只做第一层
+    - 面对「作业 Pending / 卡利用率低 / 小作业饿死」能判断缺的是哪一层
+    - 记住生产组合：Kueue 配额 + Volcano/KAI gang + HAMi 切分，而不是四选一
+
+09_inference_system/12_serving_control_plane:
+  goals:
+    - 能画出一次请求经过 Gateway、Router、Prefill、KV 传输、Decode 的七跳
+    - 说清引擎与控制面的边界：引擎管单实例快，控制面管集群稳和省
+    - 面对 llm-d / Dynamo / AIBrix / Kthena / KServe 能按场景说出选谁

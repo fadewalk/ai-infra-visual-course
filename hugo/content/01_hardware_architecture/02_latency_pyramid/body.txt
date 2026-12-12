@@ -35,7 +35,7 @@
 .lesson .opt{display:block;width:100%;text-align:left;margin:6px 0;padding:8px 12px}
 .lesson .opt.right{border-color:var(--green);color:var(--green)}
 .lesson .opt.wrong{border-color:var(--red);color:var(--red)}
-.lesson .verdict{font-size:13px;margin-left:8px}
+.lesson .verdict{display:block;margin-top:10px;font-size:13px;line-height:1.7}
 .lesson .verdict.ok{color:var(--green)}
 .lesson .verdict.bad{color:var(--red)}
 .lesson .foot{margin-top:36px;padding-top:14px;border-top:1px solid var(--border);font-size:13px;color:var(--muted)}
@@ -76,23 +76,23 @@
 
   <h2>四、小测验</h2>
   <div class="quiz"><p>Q1 · 推理 Decode 阶段扩容，优先升级什么？</p>
-    <button class="opt" type="button">FLOPS 算力</button>
-    <button class="opt" data-ok="1" type="button">HBM 显存带宽</button>
-    <button class="opt" type="button">磁盘容量</button>
-    <span class="verdict"></span>
-  </div>
+      <button class="opt" data-why="decode 是带宽瓶颈，算力大量闲置，加 FLOPS 收益很小。">FLOPS 算力</button>
+      <button class="opt" data-ok="1" data-why="每生成一个 token 都要重读权重，带宽直接决定 token 速度。">HBM 显存带宽</button>
+      <button class="opt" data-why="磁盘只在加载模型时有用，和逐 token 解码无关。">磁盘容量与 IOPS</button>
+      <span class="verdict"></span>
+    </div>
   <div class="quiz"><p>Q2 · 把 KV Cache 从 HBM 卸载到主机内存（CPU DRAM），单次读取大约慢多少？</p>
-    <button class="opt" type="button">差不多，感知不到</button>
-    <button class="opt" data-ok="1" type="button">大约一个数量级（0.5μs → 几 μs）</button>
-    <button class="opt" type="button">慢一千倍</button>
-    <span class="verdict"></span>
-  </div>
+      <button class="opt" data-why="HBM 到 CPU DRAM 要过 PCIe，延迟差一个数量级，不是无感。">差不多，基本感知不到</button>
+      <button class="opt" data-why="一千倍是 SSD/网络的量级；DRAM 只慢约 10 倍。">大约慢一千倍以上</button>
+      <button class="opt" data-ok="1" data-why="HBM 约 0.5 微秒，主机内存约几微秒，正好一个数量级。">大约慢一个数量级</button>
+      <span class="verdict"></span>
+    </div>
   <div class="quiz"><p>Q3 · 为什么 TP（张量并行）一般不跨机器？</p>
-    <button class="opt" data-ok="1" type="button">它每一层都要 AllReduce，通信量太大，跨机带宽扛不住</button>
-    <button class="opt" type="button">因为跨机器不支持 CUDA</button>
-    <button class="opt" type="button">因为 PP 不需要通信</button>
-    <span class="verdict"></span>
-  </div>
+      <button class="opt" data-ok="1" data-why="TP 每层都要 AllReduce，跨机 IB 的带宽和延迟都扛不住。">每层都要 AllReduce</button>
+      <button class="opt" data-why="CUDA 能跨机，靠 IB/RoCE；问题是带宽不够，不是不能用。">跨机 CUDA 通信会失效</button>
+      <button class="opt" data-why="PP 段间要传激活，只是通信量比 TP 小得多。">PP 段间根本不需要通信</button>
+      <span class="verdict"></span>
+    </div>
 
   <div class="foot">
     <b>延伸阅读（上游硬核版）</b>
@@ -140,18 +140,6 @@
     var ms=gb.value/3350*1000;
     document.getElementById('rdt').textContent=(ms>=1000?(ms/1000).toFixed(2)+' s':ms.toFixed(1)+' ms');
   });
-  document.querySelectorAll('.quiz').forEach(function(q){
-    q.addEventListener('click',function(e){
-      var b=e.target.closest('button.opt');
-      if(!b||q.dataset.done==='1')return;
-      var ok=b.dataset.ok==='1';
-      q.querySelectorAll('.opt').forEach(function(x){x.disabled=true;if(x.dataset.ok==='1')x.classList.add('right');});
-      if(!ok)b.classList.add('wrong');
-      var v=q.querySelector('.verdict');
-      v.textContent=ok?'✓ 答对了':'✗ 正确答案已标绿';
-      v.className='verdict '+(ok?'ok':'bad');
-      q.dataset.done='1';
-    });
-  });
+
 })();
 </script>

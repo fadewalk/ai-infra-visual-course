@@ -24,7 +24,7 @@
 .lesson .opt{display:block;width:100%;text-align:left;margin:6px 0;padding:8px 12px}
 .lesson .opt.right{border-color:var(--green);color:var(--green)}
 .lesson .opt.wrong{border-color:var(--red);color:var(--red)}
-.lesson .verdict{font-size:13px;margin-left:8px}
+.lesson .verdict{display:block;margin-top:10px;font-size:13px;line-height:1.7}
 .lesson .verdict.ok{color:var(--green)}
 .lesson .verdict.bad{color:var(--red)}
 .lesson .foot{margin-top:36px;padding-top:14px;border-top:1px solid var(--border);font-size:13px;color:var(--muted)}
@@ -69,23 +69,23 @@
 
   <h2>四、小测验</h2>
   <div class="quiz"><p>Q1 · RDMA 最大的卖点是？</p>
-    <button class="opt" type="button">带宽比 TCP 高 10 倍</button>
-    <button class="opt" data-ok="1" type="button">绕过两端内核与 CPU 直接读写内存：低延迟 + CPU 零负担</button>
-    <button class="opt" type="button">加密更强</button>
-    <span class="verdict"></span>
-  </div>
+      <button class="opt" data-ok="1" data-why="RDMA 让网卡直接访问远端内存，绕过内核与 CPU，延迟低、CPU 零负担。">绕过内核直接读写内存</button>
+      <button class="opt" data-why="带宽看 generation 和链路数，不是 RDMA 的本质卖点。">带宽比 TCP 高十倍</button>
+      <button class="opt" data-why="加密是安全层，和 RDMA 的高性能路径无关。">链路的加密强度更高</button>
+      <span class="verdict"></span>
+    </div>
   <div class="quiz"><p>Q2 · IB 网络里 Subnet Manager 挂了会怎样？</p>
-    <button class="opt" type="button">速度变慢但能跑</button>
-    <button class="opt" data-ok="1" type="button">新端口拿不到 LID、路由无法更新——子网功能瘫痪</button>
-    <button class="opt" type="button">没有影响</button>
-    <span class="verdict"></span>
-  </div>
+      <button class="opt" data-why="SM 挂了不是简单降速：新端口拿不到 LID，路由也无法更新。">只是速度变慢但能跑</button>
+      <button class="opt" data-ok="1" data-why="没有 LID 就加入不了子网，新端口直接起不来。">新端口拿不到 LID</button>
+      <button class="opt" data-why="IB 子网依赖 SM，完全没影响是不可能的。">完全没有任何影响</button>
+      <span class="verdict"></span>
+    </div>
   <div class="quiz"><p>Q3 · 多机训练"莫名变慢"，为什么优先怀疑网络而不是算法？</p>
-    <button class="opt" type="button">算法不可能变</button>
-    <button class="opt" data-ok="1" type="button">IB 出问题常表现为变慢而非报错：丢包重传/降速链路/拥塞都静默吃掉吞吐</button>
-    <button class="opt" type="button">网络最便宜</button>
-    <span class="verdict"></span>
-  </div>
+      <button class="opt" data-why="算法不会中途自己变慢，先怀疑环境。">训练算法本身不会变慢的</button>
+      <button class="opt" data-why="网络不总是瓶颈，但它是多机训练最常见的静默故障源。">网络设备常常是瓶颈所在</button>
+      <button class="opt" data-ok="1" data-why="IB 出问题常常不报错：丢包重传、降速链路、拥塞都会悄悄吃掉吞吐。">IB 故障常表现为变慢</button>
+      <span class="verdict"></span>
+    </div>
 
   <div class="foot">
     <b>延伸阅读（上游硬核版）</b>
@@ -161,18 +161,6 @@
     this.classList.add('seg-on');document.getElementById('m-tcp').classList.remove('seg-on');drawRdma();
   });
   drawTcp();
-  document.querySelectorAll('.quiz').forEach(function(q){
-    q.addEventListener('click',function(e){
-      var b=e.target.closest('button.opt');
-      if(!b||q.dataset.done==='1')return;
-      var ok=b.dataset.ok==='1';
-      q.querySelectorAll('.opt').forEach(function(x){x.disabled=true;if(x.dataset.ok==='1')x.classList.add('right');});
-      if(!ok)b.classList.add('wrong');
-      var v=q.querySelector('.verdict');
-      v.textContent=ok?'✓ 答对了':'✗ 正确答案已标绿';
-      v.className='verdict '+(ok?'ok':'bad');
-      q.dataset.done='1';
-    });
-  });
+
 })();
 </script>

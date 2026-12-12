@@ -48,7 +48,7 @@
 .lesson .opt{display:block;width:100%;text-align:left;margin:6px 0;padding:8px 12px}
 .lesson .opt.right{border-color:var(--green);color:var(--green)}
 .lesson .opt.wrong{border-color:var(--red);color:var(--red)}
-.lesson .verdict{font-size:13px;margin-left:8px}
+.lesson .verdict{display:block;margin-top:10px;font-size:13px;line-height:1.7}
 .lesson .verdict.ok{color:var(--green)}
 .lesson .verdict.bad{color:var(--red)}
 .lesson .foot{margin-top:36px;padding-top:14px;border-top:1px solid var(--border);font-size:13px;color:var(--muted)}
@@ -106,24 +106,23 @@
 
   <h2>四、小测验</h2>
   <div class="quiz"><p>Q1 · 一个 Warp 里有多少个线程？</p>
-    <button class="opt" type="button">8 个</button>
-    <button class="opt" data-ok="1" type="button">32 个</button>
-    <button class="opt" type="button">128 个</button>
-    <span class="verdict"></span>
-  </div>
+      <button class="opt" data-ok="1" data-why="Warp 是 SM 调度的基本单位，固定 32 个线程。">32 个线程</button>
+      <button class="opt" data-why="一个 Warp 固定 32 个线程；8 是早期 half-warp 的概念。">8 个线程</button>
+      <button class="opt" data-why="128 是 4 个 Warp，通常按 thread block 组织。">128 个线程</button>
+      <span class="verdict"></span>
+    </div>
   <div class="quiz"><p>Q2 · 下面哪种任务，GPU 相对 CPU 的优势最小？</p>
-    <button class="opt" type="button">给 100 万张图片批量加水印</button>
-    <button class="opt" type="button">大矩阵乘法</button>
-    <button class="opt" data-ok="1" type="button">每一步都依赖上一步结果的规则引擎</button>
-    <button class="opt" type="button">批量视频转码</button>
-    <span class="verdict"></span>
-  </div>
+      <button class="opt" data-why="这是典型的像素级并行，GPU 很擅长。">百万张图片批量加水印</button>
+      <button class="opt" data-why="这是 GPU 的主场，Tensor Core 就是为它设计的。">大矩阵乘法与卷积</button>
+      <button class="opt" data-ok="1" data-why="每一步都依赖上一步结果，串行依赖让并行度用不上。">逐步依赖的规则引擎</button>
+      <span class="verdict"></span>
+    </div>
   <div class="quiz"><p>Q3 · nvidia-smi 显示 GPU-Util 90%，能说明算力真的被用满了吗？</p>
-    <button class="opt" type="button">能，90% 就是很忙</button>
-    <button class="opt" data-ok="1" type="button">不一定——它只说明"这段时间有 Kernel 在执行"，SM 可能大量空转</button>
-    <button class="opt" type="button">它表示的是显存占用率</button>
-    <span class="verdict"></span>
-  </div>
+      <button class="opt" data-why="GPU-Util 只表示有 Kernel 在执行，不代表计算单元被填满。">能，90% 说明算力已跑满</button>
+      <button class="opt" data-ok="1" data-why="利用率高只说明时间被占用；等访存时 SM 仍可能大量空转。">不一定，SM 常大量空转</button>
+      <button class="opt" data-why="显存占用是另一项指标；GPU-Util 描述的是计算引擎的时间占比。">它只代表显存占用率高低</button>
+      <span class="verdict"></span>
+    </div>
 
   <div class="foot">
     <b>延伸阅读（本仓库硬核版）</b>
@@ -215,20 +214,6 @@
   document.getElementById('m-serial').addEventListener('click',function(){setMode('serial');});
   document.getElementById('run').addEventListener('click',start);
 
-  document.querySelectorAll('.quiz').forEach(function(q){
-    q.addEventListener('click',function(e){
-      var b=e.target.closest('button.opt');
-      if(!b||q.dataset.done==='1')return;
-      var ok=b.dataset.ok==='1';
-      q.querySelectorAll('.opt').forEach(function(x){
-        x.disabled=true; if(x.dataset.ok==='1')x.classList.add('right');
-      });
-      if(!ok)b.classList.add('wrong');
-      var v=q.querySelector('.verdict');
-      v.textContent=ok?'✓ 答对了':'✗ 正确答案已标绿';
-      v.className='verdict '+(ok?'ok':'bad');
-      q.dataset.done='1';
-    });
-  });
+
 })();
 </script>

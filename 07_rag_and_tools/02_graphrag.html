@@ -45,7 +45,7 @@
   .opt{display:block;width:100%;text-align:left;margin:6px 0;padding:8px 12px}
   .opt.right{border-color:var(--green);color:var(--green)}
   .opt.wrong{border-color:var(--red);color:var(--red)}
-  .verdict{font-size:13px;margin-left:8px}
+  .verdict{display:block;margin-top:10px;font-size:13px;line-height:1.7}
   .verdict.ok{color:var(--green)} .verdict.bad{color:var(--red)}
   .foot{margin-top:36px;padding-top:14px;border-top:1px solid var(--border);font-size:13px;color:var(--muted)}
   .foot ul{margin:6px 0;padding-left:18px}
@@ -113,23 +113,23 @@
 
   <h2>五、小测验</h2>
   <div class="quiz"><p>Q1 · 哪类问题最需要 GraphRAG 而不是 Naive RAG？</p>
-    <button class="opt" type="button">"退款流程第 3 步是什么"</button>
-    <button class="opt" data-ok="1" type="button">"这批文档里反复出现的核心主题有哪些"</button>
-    <button class="opt" type="button">"把这段话翻译成英文"</button>
-    <span class="verdict"></span>
-  </div>
+      <button class="opt" data-why="流程步骤是局部问题，Naive RAG 查一段就够。">退款流程第 3 步是什么</button>
+      <button class="opt" data-ok="1" data-why="全局主题要跨文档归纳，正是 GraphRAG 的社区摘要。">这批文档的核心主题有哪些</button>
+      <button class="opt" data-why="翻译是语言任务，和检索结构无关。">把这段文字翻译成英文</button>
+      <span class="verdict"></span>
+    </div>
   <div class="quiz"><p>Q2 · GraphRAG 回答"全局性问题"靠的是？</p>
-    <button class="opt" type="button">更大的向量库</button>
-    <button class="opt" data-ok="1" type="button">离线建图 + 社区摘要——归纳发生在建图阶段</button>
-    <button class="opt" type="button">提高温度采样</button>
-    <span class="verdict"></span>
-  </div>
+      <button class="opt" data-ok="1" data-why="GraphRAG 在离线阶段建图、切社区、生成摘要，回答时直接用。">离线建图加社区摘要</button>
+      <button class="opt" data-why="更大的向量库还是局部检索，给不了全局视图。">换一个更大的向量库</button>
+      <button class="opt" data-why="温度只改采样随机性，不产生全局归纳。">提高温度多采样几次</button>
+      <span class="verdict"></span>
+    </div>
   <div class="quiz"><p>Q3 · GraphRAG 相比 Naive RAG 的主要代价？</p>
-    <button class="opt" data-ok="1" type="button">建图要消耗大量 LLM 调用，文档更新需要重建图谱</button>
-    <button class="opt" type="button">不支持中文</button>
-    <button class="opt" type="button">不能用 GPU</button>
-    <span class="verdict"></span>
-  </div>
+      <button class="opt" data-why="GraphRAG 不限制语种，中文一样能建图。">只支持英文语料库文件</button>
+      <button class="opt" data-why="建图和检索都可以用 GPU，不是不能用。">不能使用 GPU 加速</button>
+      <button class="opt" data-ok="1" data-why="实体关系抽取和社区摘要都要大量 LLM 调用，更新文档还要重建图。">建图要大量 LLM 调用</button>
+      <span class="verdict"></span>
+    </div>
 
   <div class="foot">
     <b>延伸阅读</b>
@@ -213,21 +213,10 @@
   document.getElementById('s2').addEventListener('click',step2);
   document.getElementById('s3').addEventListener('click',step3);
   step2();
-  document.querySelectorAll('.quiz').forEach(function(q){
-    q.addEventListener('click',function(e){
-      var b=e.target.closest('button.opt');
-      if(!b||q.dataset.done==='1')return;
-      var ok=b.dataset.ok==='1';
-      q.querySelectorAll('.opt').forEach(function(x){x.disabled=true;if(x.dataset.ok==='1')x.classList.add('right');});
-      if(!ok)b.classList.add('wrong');
-      var v=q.querySelector('.verdict');
-      v.textContent=ok?'✓ 答对了':'✗ 正确答案已标绿';
-      v.className='verdict '+(ok?'ok':'bad');
-      q.dataset.done='1';
-    });
-  });
+
 })();
 </script>
+<script src="../assets/quiz.js"></script>
 <script src="../assets/nav.js"></script>
 </body>
 </html>

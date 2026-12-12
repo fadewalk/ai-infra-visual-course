@@ -46,7 +46,7 @@
   .opt{display:block;width:100%;text-align:left;margin:6px 0;padding:8px 12px}
   .opt.right{border-color:var(--green);color:var(--green)}
   .opt.wrong{border-color:var(--red);color:var(--red)}
-  .verdict{font-size:13px;margin-left:8px}
+  .verdict{display:block;margin-top:10px;font-size:13px;line-height:1.7}
   .verdict.ok{color:var(--green)} .verdict.bad{color:var(--red)}
   .foot{margin-top:36px;padding-top:14px;border-top:1px solid var(--border);font-size:13px;color:var(--muted)}
   .foot ul{margin:6px 0;padding-left:18px}
@@ -120,23 +120,23 @@
 
   <h2>五、小测验</h2>
   <div class="quiz"><p>Q1 · 12-Factor Agents 的核心立场是？</p>
-    <button class="opt" type="button">必须用某个特定框架</button>
-    <button class="opt" data-ok="1" type="button">用分布式系统的成熟原则建 Agent：控制流自持、状态外置、可恢复</button>
-    <button class="opt" type="button">Agent 不需要工程化</button>
-    <span class="verdict"></span>
-  </div>
+      <button class="opt" data-why="12-Factor 不绑定框架，反而提醒你别被框架锁死。">必须用某个固定的框架</button>
+      <button class="opt" data-ok="1" data-why="用分布式系统的成熟原则：自己掌控控制流，状态放外部，失败可恢复。">控制流自持、状态外置</button>
+      <button class="opt" data-why="Agent 更需要工程化，提示词不是全部。">Agent 无需工程化</button>
+      <span class="verdict"></span>
+    </div>
   <div class="quiz"><p>Q2 · Agent 的"长期记忆"通常存放在？</p>
-    <button class="opt" type="button">上下文窗口里永不过期</button>
-    <button class="opt" data-ok="1" type="button">外部存储（向量库等），用时检索回来</button>
-    <button class="opt" type="button">GPU 显存</button>
-    <span class="verdict"></span>
-  </div>
+      <button class="opt" data-ok="1" data-why="长期记忆放外部向量库，需要时检索回上下文。">外部存储，用时检索</button>
+      <button class="opt" data-why="上下文窗口有限，会被截断，不可能永不过期。">上下文窗口永不过期</button>
+      <button class="opt" data-why="GPU 显存是计算资源，不负责长期记忆。">GPU 显存里常驻</button>
+      <span class="verdict"></span>
+    </div>
   <div class="quiz"><p>Q3 · 下列哪种情况最不适合上多智能体？</p>
-    <button class="opt" type="button">代码生成与安全评审需要隔离视角</button>
-    <button class="opt" type="button">多路文档检索可并行</button>
-    <button class="opt" data-ok="1" type="button">单一明确任务，只是希望"看起来更智能"</button>
-    <span class="verdict"></span>
-  </div>
+      <button class="opt" data-why="生成和评审需要隔离视角，适合多智能体。">代码生成与安全评审</button>
+      <button class="opt" data-why="多路检索可以并行，适合多智能体分工。">多路文档检索并行</button>
+      <button class="opt" data-ok="1" data-why="单一明确任务上多智能体只增加协调成本，常常是伪需求。">单一任务只想显得智能</button>
+      <span class="verdict"></span>
+    </div>
 
   <div class="foot">
     <b>延伸阅读（上游硬核版）</b>
@@ -159,21 +159,10 @@
     else{v.className='verdictbox';v.style.color='var(--muted)';v.textContent='勾选符合项后给建议。';}
   }
   boxes.forEach(function(b){b.addEventListener('change',judge);});
-  document.querySelectorAll('.quiz').forEach(function(q){
-    q.addEventListener('click',function(e){
-      var b=e.target.closest('button.opt');
-      if(!b||q.dataset.done==='1')return;
-      var ok=b.dataset.ok==='1';
-      q.querySelectorAll('.opt').forEach(function(x){x.disabled=true;if(x.dataset.ok==='1')x.classList.add('right');});
-      if(!ok)b.classList.add('wrong');
-      var v=q.querySelector('.verdict');
-      v.textContent=ok?'✓ 答对了':'✗ 正确答案已标绿';
-      v.className='verdict '+(ok?'ok':'bad');
-      q.dataset.done='1';
-    });
-  });
+
 })();
 </script>
+<script src="../assets/quiz.js"></script>
 <script src="../assets/nav.js"></script>
 </body>
 </html>

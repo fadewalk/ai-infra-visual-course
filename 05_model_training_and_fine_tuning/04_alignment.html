@@ -64,7 +64,7 @@
   .opt{display:block;width:100%;text-align:left;margin:6px 0;padding:8px 12px}
   .opt.right{border-color:var(--green);color:var(--green)}
   .opt.wrong{border-color:var(--red);color:var(--red)}
-  .verdict{font-size:13px;margin-left:8px}
+  .verdict{display:block;margin-top:10px;font-size:13px;line-height:1.7}
   .verdict.ok{color:var(--green)} .verdict.bad{color:var(--red)}
   .foot{margin-top:36px;padding-top:14px;border-top:1px solid var(--border);font-size:13px;color:var(--muted)}
   .foot ul{margin:6px 0;padding-left:18px}
@@ -131,23 +131,23 @@
 
   <h2>五、小测验</h2>
   <div class="quiz"><p>Q1 · DPO 相比 PPO 的主要简化是？</p>
-    <button class="opt" type="button">不需要 SFT 预训练</button>
-    <button class="opt" data-ok="1" type="button">跳过显式奖励模型与在线 RL 采样，直接用偏好对做稳定训练</button>
-    <button class="opt" type="button">不需要人类标注数据</button>
-    <span class="verdict"></span>
-  </div>
+      <button class="opt" data-ok="1" data-why="DPO 直接用偏好对算损失，不用单独训奖励模型，也不用在线采样。">跳过奖励模型和在线采样</button>
+      <button class="opt" data-why="DPO 仍需要 SFT 模型作起点，省掉的是奖励模型和在线 RL。">不需要先做 SFT 预训练</button>
+      <button class="opt" data-why="DPO 恰恰需要偏好对，只是不需要在线人类反馈。">完全不需要人类偏好数据</button>
+      <span class="verdict"></span>
+    </div>
   <div class="quiz"><p>Q2 · GRPO 相比 PPO 省掉了什么？</p>
-    <button class="opt" type="button">奖励模型</button>
-    <button class="opt" data-ok="1" type="button">Critic 价值模型——用组内相对得分当基线</button>
-    <button class="opt" type="button">参考模型</button>
-    <span class="verdict"></span>
-  </div>
+      <button class="opt" data-why="PPO 需要奖励模型；GRPO 省掉的是 Critic 价值模型。">奖励模型的打分头部</button>
+      <button class="opt" data-ok="1" data-why="GRPO 用同一 prompt 的一组回答算相对优势，替代 Critic 的基线。">Critic 价值模型</button>
+      <button class="opt" data-why="参考模型还要留着算 KL，防止策略跑太远。">参考模型的 KL 项</button>
+      <span class="verdict"></span>
+    </div>
   <div class="quiz"><p>Q3 · 训练后模型"跑分很高但回答变得空洞冗长"，这叫什么、怎么防？</p>
-    <button class="opt" type="button">过拟合，靠加大 batch 防止</button>
-    <button class="opt" data-ok="1" type="button">奖励黑客——靠 KL 惩罚把策略拴在参考模型附近</button>
-    <button class="opt" type="button">梯度消失，靠残差连接解决</button>
-    <span class="verdict"></span>
-  </div>
+      <button class="opt" data-why="跑分高但回答空洞不是过拟合；过拟合是训练好、测试差。">过拟合，靠加大 batch</button>
+      <button class="opt" data-why="梯度消失会让训练不动，不是跑分高、回答空洞。">梯度消失，靠残差连接解</button>
+      <button class="opt" data-ok="1" data-why="策略钻奖励模型空子，靠 KL 把它拴在参考模型附近。">奖励黑客，靠 KL 约束</button>
+      <span class="verdict"></span>
+    </div>
 
   <div class="foot">
     <b>延伸阅读</b>
@@ -239,21 +239,10 @@
   });
   beta.dispatchEvent(new Event('input'));
 
-  document.querySelectorAll('.quiz').forEach(function(q){
-    q.addEventListener('click',function(e){
-      var b=e.target.closest('button.opt');
-      if(!b||q.dataset.done==='1')return;
-      var ok=b.dataset.ok==='1';
-      q.querySelectorAll('.opt').forEach(function(x){x.disabled=true;if(x.dataset.ok==='1')x.classList.add('right');});
-      if(!ok)b.classList.add('wrong');
-      var v=q.querySelector('.verdict');
-      v.textContent=ok?'✓ 答对了':'✗ 正确答案已标绿';
-      v.className='verdict '+(ok?'ok':'bad');
-      q.dataset.done='1';
-    });
-  });
+
 })();
 </script>
+<script src="../assets/quiz.js"></script>
 <script src="../assets/nav.js"></script>
 </body>
 </html>

@@ -44,6 +44,9 @@
   .kcard .def{font-size:13px;margin:0 0 8px}
   .kcard .ana{font-size:12px;color:var(--muted);border-top:1px dashed var(--border);padding-top:6px}
   .code{font-family:ui-monospace,Menlo,monospace;font-size:12px;background:var(--chip);border:1px solid var(--border);border-radius:8px;padding:10px 12px;overflow:auto;white-space:pre;margin:8px 0}
+  .orch-panel .lead{margin:0 0 8px;font-size:13.5px}
+  .orch-panel ul{font-size:13px;margin:6px 0;padding-left:18px}
+  .orch-panel .why{font-size:12px;color:var(--muted);margin:6px 0 0;border-top:1px dashed var(--border);padding-top:6px}
   .quiz{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:14px 16px;margin:10px 0}
   .quiz p{margin:0 0 10px;font-size:14px}
   .opt{display:block;width:100%;text-align:left;margin:6px 0;padding:8px 12px}
@@ -106,7 +109,19 @@ model = MegatronModule(...)  # TP/PP 在模型定义层就切开  # Megatron：�
     <p class="note">选型口径（面试可背）：<b>放得下用 DDP；放不下先 FSDP/ZeRO-3；再不够上 Offload；到千亿预训练级，Megatron 的 TP+PP+EP 组合仍是主流</b>——后者正是第 6 课并行策略的工程化。</p>
   </div>
 
-  <h2>三、关键词卡</h2>
+  <h2>三、谁来跑这些框架：训练编排层</h2>
+  <div class="stage">
+    <p style="font-size:13.5px;margin:0 0 10px">上一节选的是<b>框架</b>——算法侧怎么把模型切开并行。但作业真正跑起来，还要有人回答：谁起进程、谁注入 rank、挂了谁重试、配额谁管。这一层叫<b>训练编排</b>，三条路，抽象层级从低到高。</p>
+    <div class="ctl">
+      <button class="seg-on" data-o="jobset" type="button">① Job / JobSet（最裸）</button>
+      <button data-o="trainer" type="button">② Kubeflow Trainer（声明式）</button>
+      <button data-o="ray" type="button">③ Ray Train / KubeRay（Python 原生）</button>
+    </div>
+    <div class="orch-panel" id="orch"></div>
+    <p class="note" style="margin-top:8px">Kueue 不是第四条路——它在这三条之上管配额与放行（见<a href="/04_cloud_native_ai_platform/03b_scheduler_choice/">调度器四选一</a>）；gang 放置交给 Volcano 或 KAI。编排解决"怎么跑起来"，调度解决"什么时候轮到你跑"。</p>
+  </div>
+
+  <h2>四、关键词卡</h2>
   <div class="grid c2">
     <div class="kcard"><h4>ZeRO 与并行的区别</h4><p class="def">DP/TP/PP 切的是<b>计算</b>（谁算哪部分），ZeRO 切的是<b>状态存储</b>（优化器/梯度/参数放谁那）——两者叠加使用。</p><p class="ana">🧠 类比：分活干（计算并行）vs 分库存放（仓配一体化）。</p></div>
     <div class="kcard"><h4>Offload 卸载</h4><p class="def">ZeRO-Offload 把优化器状态挪到 CPU 内存、ZeRO-Infinity 再扩到 NVMe——用第 5 课金字塔的下层换空间。</p><p class="ana">🧠 冷数据下沉，但每步要多付 PCIe 过路费。</p></div>
@@ -114,25 +129,25 @@ model = MegatronModule(...)  # TP/PP 在模型定义层就切开  # Megatron：�
     <div class="kcard"><h4>通信库的落点</h4><p class="def">这些框架底下的集合通信全由 NCCL 执行（第 2 课环形动画）——"框架层看到的是 API，GPU 层看到的是 NCCL 算法"。</p><p class="ana">🧠 面试阿里训练架构岗的连接点：框架经验 × busbw 排查法。</p></div>
   </div>
 
-  <h2>四、小测验</h2>
+  <h2>五、小测验</h2>
   <div class="quiz"><p>Q1 · ZeRO-2 相比 ZeRO-1 多切了什么？</p>
-    <button class="opt" type="button">模型参数</button>
-    <button class="opt" data-ok="1" type="button">梯度（ZeRO-1 只切优化器状态）</button>
-    <button class="opt" type="button">输入数据</button>
-    <span class="verdict2"></span>
-  </div>
+      <button class="opt" data-why="ZeRO-1 只切优化器状态，参数还没切。">模型参数分片</button>
+      <button class="opt" data-ok="1" data-why="ZeRO-2 在 ZeRO-1 基础上再切梯度，所以多切的是梯度。">梯度及对应状态</button>
+      <button class="opt" data-why="输入数据分片是 DDP 的数据并行，不是 ZeRO 的切分对象。">输入数据分片</button>
+      <span class="verdict"></span>
+    </div>
   <div class="quiz"><p>Q2 · 7B 微调单卡放不下，最平缓的升级路径？</p>
-    <button class="opt" data-ok="1" type="button">DDP→FSDP/ZeRO-3→（还不够）Offload→LoRA</button>
-    <button class="opt" type="button">直接上 Megatron</button>
-    <button class="opt" type="button">换更大的卡是唯一解</button>
-    <span class="verdict2"></span>
-  </div>
+      <button class="opt" data-ok="1" data-why="先 FSDP/ZeRO-3 分片，不够再 Offload，最后用 LoRA 降可训练参数。">先分片，再卸载，后 LoRA</button>
+      <button class="opt" data-why="Megatron 改造大，不是最平缓的第一步。">直接上 Megatron 重构</button>
+      <button class="opt" data-why="换卡最贵，也不是唯一解。">只能换更大显存的显卡才行吧</button>
+      <span class="verdict"></span>
+    </div>
   <div class="quiz"><p>Q3 · Megatron 相对 DeepSpeed 的取舍？</p>
-    <button class="opt" type="button">Megatron 更容易用</button>
-    <button class="opt" data-ok="1" type="button">Megatron 侵入式实现 TP/PP，性能上限高但改造成本大；DeepSpeed 配置驱动、ZeRO 系灵活</button>
-    <button class="opt" type="button">两者完全等价</button>
-    <span class="verdict2"></span>
-  </div>
+      <button class="opt" data-why="Megatron 侵入式改模型代码，上手并不容易。">Megatron 更易上手</button>
+      <button class="opt" data-why="两者设计哲学不同，不能等价互换。">两者并非完全等价可互换</button>
+      <button class="opt" data-ok="1" data-why="Megatron 自己实现 TP/PP，性能上限高，但改造成本也大。">Megatron 上限更高</button>
+      <span class="verdict"></span>
+    </div>
 
   <div class="foot">
     <b>延伸阅读</b>
@@ -179,21 +194,45 @@ model = MegatronModule(...)  # TP/PP 在模型定义层就切开  # Megatron：�
     });
   });
   render(0);
-  document.querySelectorAll('.quiz').forEach(function(q){
-    q.addEventListener('click',function(e){
-      var b=e.target.closest('button.opt');
-      if(!b||q.dataset.done==='1')return;
-      var ok=b.dataset.ok==='1';
-      q.querySelectorAll('.opt').forEach(function(x){x.disabled=true;if(x.dataset.ok==='1')x.classList.add('right');});
-      if(!ok)b.classList.add('wrong');
-      var v=q.querySelector('.verdict2');
-      v.textContent=ok?'✓ 答对了':'✗ 正确答案已标绿';
-      v.className='verdict2 '+(ok?'ok':'bad');
-      q.dataset.done='1';
+  var O={
+    jobset:{
+      t:'Job / JobSet：K8s 原生，最灵活也最累',
+      code:'apiVersion: jobset.x-k8s.io/v1alpha2\nkind: JobSet\nmetadata:\n  name: llama-pretrain\nspec:\n  replicatedJobs:\n  - name: worker\n    replicas: 4\n    template:\n      spec:\n        parallelism: 8\n        completions: 8\n        template:\n          spec:\n            containers:\n            - name: trainer\n              image: pytorch/pytorch:2.9-cuda12.8\n              command: ["torchrun","--nnodes=4","--nproc_per_node=8","train.py"]',
+      ul:['JobSet 把一组同构 Job 当一个整体提交，适合"其他都自己管"的团队','rank / world_size / master_addr 要你自己算好、注入环境变量','失败重试与 checkpoint 恢复也要自己写'],
+      why:'选它的信号：平台已经成熟，只缺"把多机 Job 打包"这一块；或者你要接 Slurm 风格的既有脚本。'
+    },
+    trainer:{
+      t:'Kubeflow Trainer：声明式，平台团队的最爱',
+      code:'apiVersion: trainer.kubeflow.org/v1alpha1\nkind: TrainJob\nmetadata:\n  name: qwen-sft\nspec:\n  runtimeRef:\n    name: torch-distributed\n  trainer:\n    numNodes: 4\n    resourcesPerNode:\n      nvidia.com/gpu: 8',
+      ul:['一个 TrainJob CRD：numNodes + resourcesPerNode 就是全部','内置 gang scheduling，能接 Volcano / KAI / Kueue','同一份 TrainJob 可本地 Docker 跑，也可上任意 K8s'],
+      why:'选它的信号：要给数据科学家发"训练即服务"，不让他们碰 rank。Kubeflow 已于 2026-12 从 CNCF 毕业。'
+    },
+    ray:{
+      t:'Ray Train / KubeRay：Python 原生，弹性最好',
+      code:'from ray.train.torch import TorchTrainer\nfrom ray.train import ScalingConfig\n\ntrainer = TorchTrainer(\n    train_loop_per_worker=train_fn,\n    scaling_config=ScalingConfig(num_workers=32, use_gpu=True),\n)\nresult = trainer.fit()',
+      ul:['ScalingConfig 一行声明 worker 数与 GPU，rank 由 Ray 注入','KubeRay 提供 RayJob / RayCluster 两个 CRD','RL、多阶段流水线、异构任务编排更顺'],
+      why:'选它的信号：训练脚本本身就在 Python 生态（Ray Tune / RLlib / verl），或者你要按队列弹性伸缩。KubeRay 已进 CNCF Sandbox。'
+    }
+  };
+  var orch=document.getElementById('orch');
+  function renderOrch(k){
+    var o=O[k];
+    orch.innerHTML='<p class="lead"><b>'+o.t+'</b></p><div class="code">'+o.code+'</div>'
+      +'<ul>'+o.ul.map(function(x){return '<li>'+x+'</li>';}).join('')+'</ul>'
+      +'<p class="why">'+o.why+'</p>';
+  }
+  document.querySelectorAll('[data-o]').forEach(function(b){
+    b.addEventListener('click',function(){
+      document.querySelectorAll('[data-o]').forEach(function(x){x.classList.remove('seg-on');});
+      b.classList.add('seg-on');
+      renderOrch(b.dataset.o);
     });
   });
+  renderOrch('jobset');
+
 })();
 </script>
+<script src="../assets/quiz.js"></script>
 <script src="../assets/nav.js"></script>
 </body>
 </html>

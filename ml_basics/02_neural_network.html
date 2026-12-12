@@ -49,7 +49,7 @@
   .opt{display:block;width:100%;text-align:left;margin:6px 0;padding:8px 12px}
   .opt.right{border-color:var(--green);color:var(--green)}
   .opt.wrong{border-color:var(--red);color:var(--red)}
-  .verdict{font-size:13px;margin-left:8px}
+  .verdict{display:block;margin-top:10px;font-size:13px;line-height:1.7}
   .verdict.ok{color:var(--green)} .verdict.bad{color:var(--red)}
   .foot{margin-top:36px;padding-top:14px;border-top:1px solid var(--border);font-size:13px;color:var(--muted)}
   .foot ul{margin:6px 0;padding-left:18px}
@@ -125,23 +125,23 @@
 
   <h2>五、小测验</h2>
   <div class="quiz"><p>Q1 · 多层网络去掉所有激活函数会发生什么？</p>
-    <button class="opt" type="button">训练更稳定</button>
-    <button class="opt" data-ok="1" type="button">整个网络退化成一层线性变换，只能学线性关系</button>
-    <button class="opt" type="button">没有影响</button>
-    <span class="verdict"></span>
-  </div>
+      <button class="opt" data-ok="1" data-why="线性层叠加仍是线性；没有激活，深度就白加了。">退化成一层线性变换</button>
+      <button class="opt" data-why="没有激活函数，网络只剩线性，训练稳定但学不到非线性。">训练会变得更稳定</button>
+      <button class="opt" data-why="影响很大：非线性表达能力直接消失。">对结果没有影响</button>
+      <span class="verdict"></span>
+    </div>
   <div class="quiz"><p>Q2 · 训练误差很低、测试误差很高，这是？</p>
-    <button class="opt" type="button">欠拟合，该加复杂度</button>
-    <button class="opt" data-ok="1" type="button">过拟合——模型在背训练数据的噪声，泛化失败</button>
-    <button class="opt" type="button">学习率太小</button>
-    <span class="verdict"></span>
-  </div>
+      <button class="opt" data-why="欠拟合是训练误差也高；这里训练低、测试高，是过拟合。">欠拟合，应该加复杂度</button>
+      <button class="opt" data-ok="1" data-why="训练集太好、测试集差，说明模型记住了噪声，泛化失败。">过拟合，模型背下噪声</button>
+      <button class="opt" data-why="学习率小只会训得慢，不会造成训练低、测试高的鸿沟。">学习率设置得太低了</button>
+      <span class="verdict"></span>
+    </div>
   <div class="quiz"><p>Q3 · Transformer 相比 RNN 的关键优势？</p>
-    <button class="opt" type="button">参数更少</button>
-    <button class="opt" data-ok="1" type="button">注意力并行处理全序列 + 任意位置直连，吃满 GPU 并行能力</button>
-    <button class="opt" type="button">不需要数据</button>
-    <span class="verdict"></span>
-  </div>
+      <button class="opt" data-why="Transformer 参数通常不少；优势不在参数量。">参数比 RNN 更少</button>
+      <button class="opt" data-why="任何模型都要数据；Transformer 也不例外。">完全不需要训练数据</button>
+      <button class="opt" data-ok="1" data-why="注意力一次看全序列，任意两位置直连，能吃满 GPU 并行。">全序列并行，位置直连</button>
+      <span class="verdict"></span>
+    </div>
 
   <div class="foot">
     <b>延伸阅读</b>
@@ -255,21 +255,10 @@
     render(+deg.value);
   });
   render(1);
-  document.querySelectorAll('.quiz').forEach(function(q){
-    q.addEventListener('click',function(e){
-      var b=e.target.closest('button.opt');
-      if(!b||q.dataset.done==='1')return;
-      var ok=b.dataset.ok==='1';
-      q.querySelectorAll('.opt').forEach(function(x){x.disabled=true;if(x.dataset.ok==='1')x.classList.add('right');});
-      if(!ok)b.classList.add('wrong');
-      var v=q.querySelector('.verdict');
-      v.textContent=ok?'✓ 答对了':'✗ 正确答案已标绿';
-      v.className='verdict '+(ok?'ok':'bad');
-      q.dataset.done='1';
-    });
-  });
+
 })();
 </script>
+<script src="../assets/quiz.js"></script>
 <script src="../assets/nav.js"></script>
 </body>
 </html>

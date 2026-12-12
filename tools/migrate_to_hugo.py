@@ -25,6 +25,7 @@ ROOT = Path(__file__).resolve().parent.parent
 HUGO = ROOT / 'hugo'
 CONTENT = HUGO / 'content'
 NAV_JS = ROOT / 'assets' / 'nav.js'
+QUIZ_JS = ROOT / 'assets' / 'quiz.js'
 UPSTREAM = 'https://github.com/ForceInjection/AI-fundamentals/blob/main/'
 
 # 目录名 → (站点章节名, 侧边栏序号, 一句话摘要)
@@ -40,7 +41,7 @@ SECTIONS = {
     '03_ai_cluster_ops': ('集群运维与通信', 30,
                           'nvidia-smi、XID、健康检查、IB/RDMA、NCCL：单机与集群的日常。'),
     '04_cloud_native_ai_platform': ('云原生 AI 平台', 40,
-                                    'GPU Pod 六步旅程、整卡与切片、Gang 调度、HAMi / Kueue、存储。'),
+                                    'GPU Pod 六步旅程、整卡与切片、Gang 调度、HAMi / Kueue、调度器四选一、存储。'),
     '05_model_training_and_fine_tuning': ('训练与微调', 50,
                                           '训练循环、显存账、SFT 与对齐、框架地图、训练作业排障。'),
     '06_llm_theory_and_fundamentals': ('LLM 理论与基础', 60,
@@ -50,7 +51,7 @@ SECTIONS = {
     '08_agentic_system': ('智能体系统', 80,
                           'ReAct 循环、MCP、记忆与多智能体、上下文工程。'),
     '09_inference_system': ('推理系统', 90,
-                            'Prefill / Decode、KV Cache、并行策略、PD 分离、引擎选型与成本。'),
+                            'Prefill / Decode、KV Cache、并行策略、PD 分离、引擎选型、推理控制面与成本。'),
     '10_ai_related_course': ('课程与讲座', 100,
                              '外部优质教程的地图与接入时机，AI 编译器入门。'),
     '11_ai_native_everything': ('AI Native 一切', 110,
@@ -71,6 +72,8 @@ STANDALONE = {
                      desc='60+ 个 AI Infra 黑话：一句话解释 + SRE 类比，可搜索、带思维导图。'),
     'plan': dict(title='四周实操计划', link='实操计划', weight=210, width='normal',
                  desc='从租一张卡到跑通训练与推理：四周、每周一个可验收的产出。'),
+    'review': dict(title='间隔复习', link='间隔复习', weight=220, width='normal',
+                   desc='114 道测验按 10 分钟到 30 天抽题，跨章节混排；答错自动回到队首。'),
 }
 
 # 演示密度高的页面放宽版心，纯阅读页保持主题默认行宽
@@ -323,12 +326,24 @@ def write_path(nav, dry_run):
     (target / 'index.md').write_text(md, encoding='utf-8')
 
 
+def sync_quiz_js(dry_run):
+    """把通用测验脚本复制到 Hugo static；源文件只有 assets/quiz.js 一份。"""
+    dest = HUGO / 'static' / 'js' / 'quiz.js'
+    if dry_run:
+        print('  asset ', dest.relative_to(ROOT))
+        return
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    shutil.copyfile(QUIZ_JS, dest)
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument('--dry-run', action='store_true')
     parser.add_argument('--keep-standalone', action='store_true',
                         help='只重建章节页，跳过 glossary/plan 的清理与重写')
     args = parser.parse_args()
+
+    sync_quiz_js(args.dry_run)
 
     nav = load_nav()
     pages, order = build_pages(nav)

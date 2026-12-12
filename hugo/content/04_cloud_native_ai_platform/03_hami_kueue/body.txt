@@ -37,7 +37,7 @@
 .lesson .opt{display:block;width:100%;text-align:left;margin:6px 0;padding:8px 12px}
 .lesson .opt.right{border-color:var(--green);color:var(--green)}
 .lesson .opt.wrong{border-color:var(--red);color:var(--red)}
-.lesson .verdict{font-size:13px;margin-left:8px}
+.lesson .verdict{display:block;margin-top:10px;font-size:13px;line-height:1.7}
 .lesson .verdict.ok{color:var(--green)}
 .lesson .verdict.bad{color:var(--red)}
 .lesson .foot{margin-top:36px;padding-top:14px;border-top:1px solid var(--border);font-size:13px;color:var(--muted)}
@@ -100,23 +100,23 @@
 
   <h2>四、小测验</h2>
   <div class="quiz"><p>Q1 · HAMi 的显存配额靠什么实现？</p>
-    <button class="opt" type="button">内核 cgroup 原生支持</button>
-    <button class="opt" data-ok="1" type="button">用户态拦截 CUDA 分配调用（LD_PRELOAD 注入），超额即失败</button>
-    <button class="opt" type="button">驱动热补丁</button>
-    <span class="verdict"></span>
-  </div>
+      <button class="opt" data-why="cgroup 管 CPU/内存，不原生管 GPU 显存配额。">内核 cgroup 的支持</button>
+      <button class="opt" data-ok="1" data-why="HAMi 用 LD_PRELOAD 注入，拦截 CUDA 分配调用，超额就失败。">用户态拦截 CUDA 分配</button>
+      <button class="opt" data-why="它不改驱动，靠用户态拦截，升级驱动不会失效。">靠驱动里打热补丁来实现</button>
+      <span class="verdict"></span>
+    </div>
   <div class="quiz"><p>Q2 · 不开任何切分，Pod B 申请 10GB 会怎样？</p>
-    <button class="opt" type="button">GPU0 分它 10GB</button>
-    <button class="opt" data-ok="1" type="button">排队等下一张整卡——原生 nvidia.com/gpu 是整卡粒度</button>
-    <button class="opt" type="button">自动降级跑 CPU</button>
-    <span class="verdict"></span>
-  </div>
+      <button class="opt" data-ok="1" data-why="原生 nvidia.com/gpu 是整卡粒度，没有切分就只能等下一张。">只能排队等下一张整卡</button>
+      <button class="opt" data-why="没有切分能力时，GPU0 不会分 10GB 给它。">GPU0 分它 10GB</button>
+      <button class="opt" data-why="K8s 不会因为显存不够自动把 Pod 降级到 CPU。">自动降级到 CPU 跑</button>
+      <span class="verdict"></span>
+    </div>
   <div class="quiz"><p>Q3 · Kueue 与 Gang Scheduling 的关系？</p>
-    <button class="opt" type="button">完全无关</button>
-    <button class="opt" data-ok="1" type="button">Kueue 在队列层决定"整组资源够不够才放行"，与调度器配合实现 Gang 语义</button>
-    <button class="opt" type="button">Kueue 替代 kubelet</button>
-    <span class="verdict"></span>
-  </div>
+      <button class="opt" data-why="Kueue 管队列准入，Gang 管同时放置，两者在一条链路上。">它们是完全无关的两套机制</button>
+      <button class="opt" data-why="Kueue 不替代 kubelet，kubelet 仍负责节点上的 Pod。">它会替代 kubelet</button>
+      <button class="opt" data-ok="1" data-why="Kueue 在队列层判断整组资源够不够，再配合调度器实现 Gang 语义。">队列准入配合调度 Gang</button>
+      <span class="verdict"></span>
+    </div>
 
   <div class="foot">
     <b>延伸阅读（上游硬核版）</b>
@@ -159,18 +159,6 @@
   });
   document.getElementById('reset').addEventListener('click',reset);
   hami.addEventListener('change',reset);
-  document.querySelectorAll('.quiz').forEach(function(q){
-    q.addEventListener('click',function(e){
-      var b=e.target.closest('button.opt');
-      if(!b||q.dataset.done==='1')return;
-      var ok=b.dataset.ok==='1';
-      q.querySelectorAll('.opt').forEach(function(x){x.disabled=true;if(x.dataset.ok==='1')x.classList.add('right');});
-      if(!ok)b.classList.add('wrong');
-      var v=q.querySelector('.verdict');
-      v.textContent=ok?'✓ 答对了':'✗ 正确答案已标绿';
-      v.className='verdict '+(ok?'ok':'bad');
-      q.dataset.done='1';
-    });
-  });
+
 })();
 </script>

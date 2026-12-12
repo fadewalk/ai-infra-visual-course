@@ -34,7 +34,7 @@
 .lesson .opt{display:block;width:100%;text-align:left;margin:6px 0;padding:8px 12px}
 .lesson .opt.right{border-color:var(--green);color:var(--green)}
 .lesson .opt.wrong{border-color:var(--red);color:var(--red)}
-.lesson .verdict{font-size:13px;margin-left:8px}
+.lesson .verdict{display:block;margin-top:10px;font-size:13px;line-height:1.7}
 .lesson .verdict.ok{color:var(--green)}
 .lesson .verdict.bad{color:var(--red)}
 .lesson .foot{margin-top:36px;padding-top:14px;border-top:1px solid var(--border);font-size:13px;color:var(--muted)}
@@ -99,23 +99,23 @@ y = my_op(x)                    # Python 侧直接调用你的 CUDA Kernel</div>
 
   <h2>五、小测验</h2>
   <div class="quiz"><p>Q1 · Kernel 里计算全局线程编号的正确公式？</p>
-    <button class="opt" data-ok="1" type="button">blockIdx.x * blockDim.x + threadIdx.x</button>
-    <button class="opt" type="button">threadIdx.x * blockIdx.x</button>
-    <button class="opt" type="button">gridDim.x + threadIdx.x</button>
-    <span class="verdict"></span>
-  </div>
+      <button class="opt" data-ok="1" data-why="blockIdx.x * blockDim.x + threadIdx.x 才是全局线程号。">块号乘块大小加线程号</button>
+      <button class="opt" data-why="线程号乘块号没有物理意义，网格号也不该加进来。">线程号乘块号加网格号</button>
+      <button class="opt" data-why="网格号是块的数量，不是线程编号的一部分。">网格号加线程号乘块大小</button>
+      <span class="verdict"></span>
+    </div>
   <div class="quiz"><p>Q2 · 启动 &lt;&lt;&lt;40, 256&gt;&gt;&gt; 一共多少个线程？</p>
-    <button class="opt" type="button">256 个</button>
-    <button class="opt" data-ok="1" type="button">10240 个（40 块 × 256）</button>
-    <button class="opt" type="button">40 个</button>
-    <span class="verdict"></span>
-  </div>
+      <button class="opt" data-why="256 是每个块的线程数，不是总数。">256 个线程数</button>
+      <button class="opt" data-ok="1" data-why="40 个块乘 256 线程，一共 10240 个线程。">10240 个线程</button>
+      <button class="opt" data-why="40 是块数，不是线程数。">40 个线程数</button>
+      <span class="verdict"></span>
+    </div>
   <div class="quiz"><p>Q3 · 共享内存版矩阵乘比朴素版快的本质原因？</p>
-    <button class="opt" type="button">线程更多</button>
-    <button class="opt" data-ok="1" type="button">数据搬进片上共享内存复用，减少 HBM 访问（延迟金字塔顶层）</button>
-    <button class="opt" type="button">CPU 帮忙算</button>
-    <span class="verdict"></span>
-  </div>
+      <button class="opt" data-why="线程多不等于快，访存没减少照样等。">启动的线程数量更多了</button>
+      <button class="opt" data-why="共享内存把块内数据复用起来，减少 HBM 往返，这是本质。">共享内存复用减少访存</button>
+      <button class="opt" data-ok="1" data-why="CPU 不参与 GPU kernel 的矩阵乘。">CPU 帮忙做矩阵乘</button>
+      <span class="verdict"></span>
+    </div>
 
   <div class="foot">
     <b>延伸阅读</b>
@@ -147,18 +147,6 @@ y = my_op(x)                    # Python 侧直接调用你的 CUDA Kernel</div>
     for(var i=0;i<cells.length;i++)cells[i].classList.remove('on');
     ex.textContent='点上面按钮，看"全局编号"怎么由 blockIdx 与 threadIdx 拼出来。';
   });
-  document.querySelectorAll('.quiz').forEach(function(q){
-    q.addEventListener('click',function(e){
-      var b=e.target.closest('button.opt');
-      if(!b||q.dataset.done==='1')return;
-      var ok=b.dataset.ok==='1';
-      q.querySelectorAll('.opt').forEach(function(x){x.disabled=true;if(x.dataset.ok==='1')x.classList.add('right');});
-      if(!ok)b.classList.add('wrong');
-      var v=q.querySelector('.verdict');
-      v.textContent=ok?'✓ 答对了':'✗ 正确答案已标绿';
-      v.className='verdict '+(ok?'ok':'bad');
-      q.dataset.done='1';
-    });
-  });
+
 })();
 </script>

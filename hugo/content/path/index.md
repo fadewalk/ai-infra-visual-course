@@ -57,8 +57,9 @@ toc_hide: true
 2. [加餐 · NCCL 调优导读](/03_ai_cluster_ops/04_nccl_intro/)
 3. [实验室 · Gang 调度演示](/04_cloud_native_ai_platform/02_scheduling_demo/)
 4. [加餐 · HAMi 与 Kueue](/04_cloud_native_ai_platform/03_hami_kueue/)
-5. [导读 · LWS 与 llm-d](/04_cloud_native_ai_platform/04_lws_llmd/)
-6. [导读 · AI 存储三篇](/04_cloud_native_ai_platform/05_storage/)
+5. [加餐 · GPU 调度器四选一](/04_cloud_native_ai_platform/03b_scheduler_choice/)
+6. [导读 · LWS 与 llm-d](/04_cloud_native_ai_platform/04_lws_llmd/)
+7. [导读 · AI 存储三篇](/04_cloud_native_ai_platform/05_storage/)
 
 ## 第 4 段 · 训练
 
@@ -81,6 +82,7 @@ toc_hide: true
 5. [导读 · SGLang 一张图看懂](/09_inference_system/07_sglang_overview/)
 6. [导读 · KV Cache 分布式系统](/09_inference_system/08_kv_systems/)
 7. [加餐 · 推理引擎三选一](/09_inference_system/11_engine_choice/)
+8. [加餐 · 推理控制面](/09_inference_system/12_serving_control_plane/)
 
 ## 第 6 段 · 成本与容量
 

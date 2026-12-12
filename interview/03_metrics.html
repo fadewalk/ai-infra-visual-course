@@ -38,7 +38,7 @@
   .opt{display:block;width:100%;text-align:left;margin:6px 0;padding:8px 12px}
   .opt.right{border-color:var(--green);color:var(--green)}
   .opt.wrong{border-color:var(--red);color:var(--red)}
-  .verdict{font-size:13px;margin-left:8px}
+  .verdict{display:block;margin-top:10px;font-size:13px;line-height:1.7}
   .verdict.ok{color:var(--green)} .verdict.bad{color:var(--red)}
   .foot{margin-top:36px;padding-top:14px;border-top:1px solid var(--border);font-size:13px;color:var(--muted)}
   .foot ul{margin:6px 0;padding-left:18px}
@@ -110,23 +110,23 @@
 
   <h2>五、小测验</h2>
   <div class="quiz"><p>Q1 · "GPU-Util 都 95% 了为什么还慢"——用四层账本定位，先看哪个引擎层指标？</p>
-    <button class="opt" type="button">直接重启节点</button>
-    <button class="opt" data-ok="1" type="button">SM Active / DRAM Active——Util 只说明有 kernel 在跑，不代表算力真被用满</button>
-    <button class="opt" type="button">看 loss 曲线</button>
-    <span class="verdict"></span>
-  </div>
+      <button class="opt" data-why="重启是盲操作，会丢掉现场。">先直接重启整台物理节点</button>
+      <button class="opt" data-ok="1" data-why="Util 只说明有 kernel 在跑，SM/DRAM active 才反映真实利用。">看 SM/DRAM 活跃度</button>
+      <button class="opt" data-why="loss 是训练指标，不解释线上 serving 的慢。">看训练 loss 曲线</button>
+      <span class="verdict"></span>
+    </div>
   <div class="quiz"><p>Q2 · 训练作业 MFU 从 45% 掉到 25%，以下最值得先查的是？</p>
-    <button class="opt" data-ok="1" type="button">通信等待占比与 IB 错误计数——台阶式下降常是网络/坏卡</button>
-    <button class="opt" type="button">换个更大的模型</button>
-    <button class="opt" type="button">调大学习率</button>
-    <span class="verdict"></span>
-  </div>
+      <button class="opt" data-ok="1" data-why="MFU 台阶式下降常是网络或坏卡，先看通信等待和 IB 错误计数。">通信等待与 IB 错误</button>
+      <button class="opt" data-why="换模型改变的是计算量，不解释台阶。">换个更大的模型试试</button>
+      <button class="opt" data-why="学习率影响收敛，不影响 MFU 的突变。">把学习率再调大一些</button>
+      <span class="verdict"></span>
+    </div>
   <div class="quiz"><p>Q3 · TTFT 均值 0.8s 很健康，但 P99 到了 9s，最可能的画像？</p>
-    <button class="opt" type="button">所有用户都慢</button>
-    <button class="opt" data-ok="1" type="button">长上下文长尾用户被 Prefill 阻塞——考虑 PD 分离或长度路由</button>
-    <button class="opt" type="button">监控坏了</button>
-    <span class="verdict"></span>
-  </div>
+      <button class="opt" data-why="均值健康、P99 很差，说明不是所有用户都慢。">所有用户都变慢</button>
+      <button class="opt" data-why="长上下文请求的 prefill 阻塞了解码，形成长尾。">长上下文长尾被阻塞</button>
+      <button class="opt" data-ok="1" data-why="监控坏了不会只体现在 P99。">监控系统本身坏了</button>
+      <span class="verdict"></span>
+    </div>
 
   <div class="foot">
     <b>延伸阅读</b>
@@ -140,21 +140,10 @@
 
 <script>
 (function(){
-  document.querySelectorAll('.quiz').forEach(function(q){
-    q.addEventListener('click',function(e){
-      var b=e.target.closest('button.opt');
-      if(!b||q.dataset.done==='1')return;
-      var ok=b.dataset.ok==='1';
-      q.querySelectorAll('.opt').forEach(function(x){x.disabled=true;if(x.dataset.ok==='1')x.classList.add('right');});
-      if(!ok)b.classList.add('wrong');
-      var v=q.querySelector('.verdict');
-      v.textContent=ok?'✓ 答对了':'✗ 正确答案已标绿';
-      v.className='verdict '+(ok?'ok':'bad');
-      q.dataset.done='1';
-    });
-  });
+
 })();
 </script>
+<script src="../assets/quiz.js"></script>
 <script src="../assets/nav.js"></script>
 </body>
 </html>

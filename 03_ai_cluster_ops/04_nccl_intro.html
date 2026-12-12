@@ -94,23 +94,23 @@
 
   <h2>五、小测验</h2>
   <div class="quiz"><p>Q1 · 评估 NCCL 性能优先看哪个指标？</p>
-    <button class="opt" type="button">algbw（算法带宽）</button>
-    <button class="opt" data-ok="1" type="button">busbw（总线带宽）——剔除算法冗余，可与硬件上限直接比</button>
-    <button class="opt" type="button">GPU 温度</button>
-    <span class="verdict"></span>
-  </div>
+      <button class="opt" data-ok="1" data-why="busbw 剔除算法冗余，能和硬件上限直接比。">busbw 总线带宽</button>
+      <button class="opt" data-why="algbw 把算法本身的重复算进去，不适合跨算法比较。">algbw 算法带宽</button>
+      <button class="opt" data-why="温度和功耗影响频率，但不是评估 NCCL 性能的首选指标。">GPU 的温度与功耗</button>
+      <span class="verdict"></span>
+    </div>
   <div class="quiz"><p>Q2 · 环形 AllReduce 的总通信量随卡数怎么变？</p>
-    <button class="opt" data-ok="1" type="button">≈ 2(N-1)/N 倍数据量，几乎与卡数无关</button>
-    <button class="opt" type="button">随卡数平方增长</button>
-    <button class="opt" type="button">与卡数无关到 0</button>
-    <span class="verdict"></span>
-  </div>
+      <button class="opt" data-why="环形 AllReduce 的总通信量约 2(N-1)/N 倍数据量，趋近 2 倍。">随卡数平方增长</button>
+      <button class="opt" data-ok="1" data-why="它不是平方增长，否则大集群根本跑不动。">几乎与卡数无关</button>
+      <button class="opt" data-why="也不是线性增长，N 很大时几乎不变。">随卡数线性增长</button>
+      <span class="verdict"></span>
+    </div>
   <div class="quiz"><p>Q3 · NCCL 排障第一步？</p>
-    <button class="opt" type="button">直接调 NCCL_ALGO 环境变量</button>
-    <button class="opt" data-ok="1" type="button">NCCL_DEBUG=INFO 看它实际选了哪条路径与算法</button>
-    <button class="opt" type="button">升级 CUDA 版本</button>
-    <span class="verdict"></span>
-  </div>
+      <button class="opt" data-why="不知道它选了哪条路径就改算法，是盲试。">先改 NCCL 算法变量</button>
+      <button class="opt" data-why="升级 CUDA 可能引入新变量，排障第一步不该动它。">先升级 CUDA 版本</button>
+      <button class="opt" data-ok="1" data-why="NCCL_DEBUG=INFO 会打印实际使用的网络路径与算法，先看事实。">先开 NCCL 调试日志</button>
+      <span class="verdict"></span>
+    </div>
 
   <div class="foot">
     <b>延伸阅读（上游硬核版）</b>
@@ -167,21 +167,10 @@
       }
     },420);
   });
-  document.querySelectorAll('.quiz').forEach(function(q){
-    q.addEventListener('click',function(e){
-      var b=e.target.closest('button.opt');
-      if(!b||q.dataset.done==='1')return;
-      var ok=b.dataset.ok==='1';
-      q.querySelectorAll('.opt').forEach(function(x){x.disabled=true;if(x.dataset.ok==='1')x.classList.add('right');});
-      if(!ok)b.classList.add('wrong');
-      var v=q.querySelector('.verdict');
-      v.textContent=ok?'✓ 答对了':'✗ 正确答案已标绿';
-      v.className='verdict '+(ok?'ok':'bad');
-      q.dataset.done='1';
-    });
-  });
+
 })();
 </script>
+<script src="../assets/quiz.js"></script>
 <script src="../assets/nav.js"></script>
 </body>
 </html>

@@ -61,7 +61,7 @@
   .opt{display:block;width:100%;text-align:left;margin:6px 0;padding:8px 12px}
   .opt.right{border-color:var(--green);color:var(--green)}
   .opt.wrong{border-color:var(--red);color:var(--red)}
-  .verdict{font-size:13px;margin-left:8px}
+  .verdict{display:block;margin-top:10px;font-size:13px;line-height:1.7}
   .verdict.ok{color:var(--green)} .verdict.bad{color:var(--red)}
   .foot{margin-top:36px;padding-top:14px;border-top:1px solid var(--border);font-size:13px;color:var(--muted)}
   .foot ul{margin:6px 0;padding-left:18px}
@@ -150,23 +150,23 @@
 
   <h2>五、小测验</h2>
   <div class="quiz"><p>Q1 · 强化学习区别于监督学习的根本点？</p>
-    <button class="opt" type="button">它不需要数据</button>
-    <button class="opt" data-ok="1" type="button">没有标准答案，只有环境的奖励反馈，靠试错学策略</button>
-    <button class="opt" type="button">它不用神经网络</button>
-    <span class="verdict"></span>
-  </div>
+      <button class="opt" data-ok="1" data-why="RL 靠试错：环境给奖励，模型学策略，没有监督标签。">没有答案，只靠奖励</button>
+      <button class="opt" data-why="RL 需要环境交互数据，只是没有标准答案。">它完全不需要数据</button>
+      <button class="opt" data-why="RL 可以用神经网络，也可以不用；这不是本质区别。">它不用神经网络</button>
+      <span class="verdict"></span>
+    </div>
   <div class="quiz"><p>Q2 · ε=0（完全不探索）训练会怎样？</p>
-    <button class="opt" data-ok="1" type="button">大概率学不动——没探索过的动作永远不知道好不好</button>
-    <button class="opt" type="button">学得最快最好</button>
-    <button class="opt" type="button">只影响速度不影响结果</button>
-    <span class="verdict"></span>
-  </div>
+      <button class="opt" data-why="完全不探索容易卡在局部最优，长期看更差。">学得最快，也学得最好</button>
+      <button class="opt" data-ok="1" data-why="ε=0 只利用已知动作，没试过的动作永远不知道回报。">学不动，没探索就不知好坏</button>
+      <button class="opt" data-why="探索策略直接影响最终策略质量，不只是速度。">只影响速度不影响结果</button>
+      <span class="verdict"></span>
+    </div>
   <div class="quiz"><p>Q3 · RLHF 与游戏 RL 的本质差别？</p>
-    <button class="opt" type="button">没有差别</button>
-    <button class="opt" data-ok="1" type="button">奖励来源变了：从规则得分换成（奖励模型给出的）人类偏好分</button>
-    <button class="opt" type="button">不再需要策略</button>
-    <span class="verdict"></span>
-  </div>
+      <button class="opt" data-why="奖励来源不同：游戏是规则得分，RLHF 是奖励模型给的人类偏好分。">两者没有任何差别</button>
+      <button class="opt" data-why="RLHF 仍要策略网络，只是奖励信号换了来源。">不再需要策略网络</button>
+      <button class="opt" data-ok="1" data-why="RLHF 把赢游戏换成人类更喜欢，奖励模型是学出来的人类偏好。">奖励换成人类偏好分</button>
+      <span class="verdict"></span>
+    </div>
 
   <div class="foot">
     <b>延伸阅读</b>
@@ -290,21 +290,10 @@
   eps.addEventListener('input',function(){
     document.getElementById('epsv').textContent=(+eps.value).toFixed(2);
   });
-  document.querySelectorAll('.quiz').forEach(function(q){
-    q.addEventListener('click',function(e){
-      var b=e.target.closest('button.opt');
-      if(!b||q.dataset.done==='1')return;
-      var ok=b.dataset.ok==='1';
-      q.querySelectorAll('.opt').forEach(function(x){x.disabled=true;if(x.dataset.ok==='1')x.classList.add('right');});
-      if(!ok)b.classList.add('wrong');
-      var v=q.querySelector('.verdict');
-      v.textContent=ok?'✓ 答对了':'✗ 正确答案已标绿';
-      v.className='verdict '+(ok?'ok':'bad');
-      q.dataset.done='1';
-    });
-  });
+
 })();
 </script>
+<script src="../assets/quiz.js"></script>
 <script src="../assets/nav.js"></script>
 </body>
 </html>

@@ -36,7 +36,7 @@
 .lesson .opt{display:block;width:100%;text-align:left;margin:6px 0;padding:8px 12px}
 .lesson .opt.right{border-color:var(--green);color:var(--green)}
 .lesson .opt.wrong{border-color:var(--red);color:var(--red)}
-.lesson .verdict{font-size:13px;margin-left:8px}
+.lesson .verdict{display:block;margin-top:10px;font-size:13px;line-height:1.7}
 .lesson .verdict.ok{color:var(--green)}
 .lesson .verdict.bad{color:var(--red)}
 .lesson .foot{margin-top:36px;padding-top:14px;border-top:1px solid var(--border);font-size:13px;color:var(--muted)}
@@ -86,23 +86,23 @@
 
   <h2>四、小测验</h2>
   <div class="quiz"><p>Q1 · GPUDirect RDMA 主要省掉了什么？</p>
-    <button class="opt" data-ok="1" type="button">CPU 内存中转（bounce buffer）与 CPU 拷贝开销</button>
-    <button class="opt" type="button">GPU 计算时间</button>
-    <button class="opt" type="button">网络带宽</button>
-    <span class="verdict"></span>
-  </div>
+      <button class="opt" data-ok="1" data-why="网卡先 DMA 到主机内存，再拷进显存，GPUDirect 省掉的就是这两次拷贝。">CPU 内存中转与拷贝</button>
+      <button class="opt" data-why="GPUDirect 不加速计算，它只改数据路径。">GPU 的计算时间开销</button>
+      <button class="opt" data-why="链路带宽由网卡和交换机决定，GPUDirect 不改变物理上限。">网络链路的物理带宽</button>
+      <span class="verdict"></span>
+    </div>
   <div class="quiz"><p>Q2 · 多机训练里 AllReduce 的高速通信底层通常依赖？</p>
-    <button class="opt" type="button">GPUDirect Storage</button>
-    <button class="opt" data-ok="1" type="button">GPUDirect RDMA（配合 IB/RoCE 网络）</button>
-    <button class="opt" type="button">CXL.mem</button>
-    <span class="verdict"></span>
-  </div>
+      <button class="opt" data-why="GPUDirect Storage 走的是存储路径，不是 AllReduce。">存储直通路径，不经过网络</button>
+      <button class="opt" data-ok="1" data-why="GPUDirect RDMA 让网卡直接读写 GPU 显存，配合 IB/RoCE 做集合通信。">网卡直通显存，配合 IB</button>
+      <button class="opt" data-why="CXL 是内存扩展互联，不承担多机 AllReduce。">CXL 共享内存，不走网卡</button>
+      <span class="verdict"></span>
+    </div>
   <div class="quiz"><p>Q3 · 排查"P2P 是否走了最优路径"的第一步？</p>
-    <button class="opt" type="button">重启节点</button>
-    <button class="opt" data-ok="1" type="button">nvidia-smi topo -m 看卡间拓扑亲疏</button>
-    <button class="opt" type="button">升级驱动</button>
-    <span class="verdict"></span>
-  </div>
+      <button class="opt" data-why="重启不解决路径问题，只会清空现场。">重启节点释放一下显存</button>
+      <button class="opt" data-why="升级驱动是盲试，先看清楚再动手。">先升级驱动与固件版本</button>
+      <button class="opt" data-ok="1" data-why="nvidia-smi topo -m 打印卡间链路矩阵，能看出走没走 NVLink 或 PCIe。">topo 查卡间链路</button>
+      <span class="verdict"></span>
+    </div>
 
   <div class="foot">
     <b>延伸阅读（上游硬核版）</b>
@@ -156,18 +156,6 @@
     document.getElementById('t-new').textContent='–';
     document.getElementById('res').textContent='两条路都还没发车。点「同时发送」。';
   });
-  document.querySelectorAll('.quiz').forEach(function(q){
-    q.addEventListener('click',function(e){
-      var b=e.target.closest('button.opt');
-      if(!b||q.dataset.done==='1')return;
-      var ok=b.dataset.ok==='1';
-      q.querySelectorAll('.opt').forEach(function(x){x.disabled=true;if(x.dataset.ok==='1')x.classList.add('right');});
-      if(!ok)b.classList.add('wrong');
-      var v=q.querySelector('.verdict');
-      v.textContent=ok?'✓ 答对了':'✗ 正确答案已标绿';
-      v.className='verdict '+(ok?'ok':'bad');
-      q.dataset.done='1';
-    });
-  });
+
 })();
 </script>

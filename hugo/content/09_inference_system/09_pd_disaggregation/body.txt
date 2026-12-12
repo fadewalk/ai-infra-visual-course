@@ -38,7 +38,7 @@
 .lesson .opt{display:block;width:100%;text-align:left;margin:6px 0;padding:8px 12px}
 .lesson .opt.right{border-color:var(--green);color:var(--green)}
 .lesson .opt.wrong{border-color:var(--red);color:var(--red)}
-.lesson .verdict{font-size:13px;margin-left:8px}
+.lesson .verdict{display:block;margin-top:10px;font-size:13px;line-height:1.7}
 .lesson .verdict.ok{color:var(--green)}
 .lesson .verdict.bad{color:var(--red)}
 .lesson .foot{margin-top:36px;padding-top:14px;border-top:1px solid var(--border);font-size:13px;color:var(--muted)}
@@ -112,23 +112,23 @@
 
   <h2>四、小测验</h2>
   <div class="quiz"><p>Q1 · PD 分离解决的核心矛盾是？</p>
-    <button class="opt" data-ok="1" type="button">Prefill 算力密集与 Decode 带宽密集互相干扰，资源错配</button>
-    <button class="opt" type="button">模型权重太大放不下</button>
-    <button class="opt" type="button">KV Cache 会损坏</button>
-    <span class="verdict"></span>
-  </div>
+      <button class="opt" data-ok="1" data-why="prefill 吃算力，decode 吃带宽，混在一起会互相干扰。">预填充算力密集，解码带宽密集</button>
+      <button class="opt" data-why="权重放不下靠 TP/PP 解决，不是 PD 分离的核心矛盾。">模型权重太大，单卡放不下去</button>
+      <button class="opt" data-why="KV Cache 不会凭空丢失，PD 要解决的是资源错配。">KV Cache 太大，容易丢</button>
+      <span class="verdict"></span>
+    </div>
   <div class="quiz"><p>Q2 · PD 分离后，一个请求的 KV Cache 最典型去向？</p>
-    <button class="opt" type="button">留在 P 池直到会话结束</button>
-    <button class="opt" data-ok="1" type="button">Prefill 完成后经 RDMA/共享存储转交 D 池继续解码</button>
-    <button class="opt" type="button">全部丢弃重算</button>
-    <span class="verdict"></span>
-  </div>
+      <button class="opt" data-why="留在 P 池会占着算力，失去分离的意义。">留在 P 池直到会话结束</button>
+      <button class="opt" data-ok="1" data-why="P 算完 KV，经 RDMA 或共享存储转给 D，D 继续解码。">经 RDMA 转交 D 池</button>
+      <button class="opt" data-why="丢弃重算等于把 prefill 再做一遍，完全不划算。">全部丢弃后重新计算一遍</button>
+      <span class="verdict"></span>
+    </div>
   <div class="quiz"><p>Q3 · 什么情况下 PD 分离可能不划算？</p>
-    <button class="opt" type="button">prompt 都很长时</button>
-    <button class="opt" data-ok="1" type="button">流量小且 prompt 短——KV 搬运开销与运维复杂度压过收益</button>
-    <button class="opt" type="button">任何时候都绝对划算</button>
-    <span class="verdict"></span>
-  </div>
+      <button class="opt" data-why="长 prompt 正是 PD 分离收益大的场景。">prompt 都很长时</button>
+      <button class="opt" data-why="没有绝对划算，要看流量结构。">任何时候都绝对划算吗</button>
+      <button class="opt" data-ok="1" data-why="流量小、prompt 短时，KV 搬运和运维复杂度压过收益。">流量小、prompt 短</button>
+      <span class="verdict"></span>
+    </div>
 
   <div class="foot">
     <b>延伸阅读</b>
@@ -188,18 +188,6 @@
     },900);
   });
   reset();
-  document.querySelectorAll('.quiz').forEach(function(q){
-    q.addEventListener('click',function(e){
-      var b=e.target.closest('button.opt');
-      if(!b||q.dataset.done==='1')return;
-      var ok=b.dataset.ok==='1';
-      q.querySelectorAll('.opt').forEach(function(x){x.disabled=true;if(x.dataset.ok==='1')x.classList.add('right');});
-      if(!ok)b.classList.add('wrong');
-      var v=q.querySelector('.verdict');
-      v.textContent=ok?'✓ 答对了':'✗ 正确答案已标绿';
-      v.className='verdict '+(ok?'ok':'bad');
-      q.dataset.done='1';
-    });
-  });
+
 })();
 </script>

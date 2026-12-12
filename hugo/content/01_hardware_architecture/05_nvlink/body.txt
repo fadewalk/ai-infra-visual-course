@@ -28,7 +28,7 @@
 .lesson .opt{display:block;width:100%;text-align:left;margin:6px 0;padding:8px 12px}
 .lesson .opt.right{border-color:var(--green);color:var(--green)}
 .lesson .opt.wrong{border-color:var(--red);color:var(--red)}
-.lesson .verdict{font-size:13px;margin-left:8px}
+.lesson .verdict{display:block;margin-top:10px;font-size:13px;line-height:1.7}
 .lesson .verdict.ok{color:var(--green)}
 .lesson .verdict.bad{color:var(--red)}
 .lesson .foot{margin-top:36px;padding-top:14px;border-top:1px solid var(--border);font-size:13px;color:var(--muted)}
@@ -70,23 +70,23 @@
 
   <h2>四、小测验</h2>
   <div class="quiz"><p>Q1 · NVSwitch 解决的问题是什么？</p>
-    <button class="opt" type="button">提高单卡算力</button>
-    <button class="opt" data-ok="1" type="button">让任意两卡都能全速互联，不必两两直连拉线</button>
-    <button class="opt" type="button">替代 HBM</button>
-    <span class="verdict"></span>
-  </div>
+      <button class="opt" data-ok="1" data-why="NVSwitch 是交叉开关，把任意两卡接成全速，不用两两拉线。">让任意两卡全速互联</button>
+      <button class="opt" data-why="算力由 SM 数量与频率决定，NVSwitch 只管互联。">提高单卡的算力水平</button>
+      <button class="opt" data-why="HBM 是显存，NVLink 是卡间链路，两者不是替代关系。">替代 HBM 当显存</button>
+      <span class="verdict"></span>
+    </div>
   <div class="quiz"><p>Q2 · TP（张量并行）尽量不跨机器的根本原因是？</p>
-    <button class="opt" data-ok="1" type="button">每层都要集合通信，跨机就失去 NVLink 量级的带宽</button>
-    <button class="opt" type="button">跨机不支持 CUDA</button>
-    <button class="opt" type="button">PP 更省显存</button>
-    <span class="verdict"></span>
-  </div>
+      <button class="opt" data-why="TP 每层都要 AllReduce，跨机就失去 NVLink 量级的带宽。">每层集合通信，跨机不够</button>
+      <button class="opt" data-ok="1" data-why="CUDA 可以跨机，靠 IB/RoCE，只是带宽和延迟不如 NVLink。">跨机器无法使用 CUDA</button>
+      <button class="opt" data-why="PP 省的是单卡权重，不是 TP 不跨机的原因。">PP 比 TP 更省显存</button>
+      <span class="verdict"></span>
+    </div>
   <div class="quiz"><p>Q3 · 拿到一台新 8 卡机器，查看卡间拓扑的命令是？</p>
-    <button class="opt" type="button">nvidia-smi -q</button>
-    <button class="opt" data-ok="1" type="button">nvidia-smi topo -m</button>
-    <button class="opt" type="button">lspci | grep NV</button>
-    <span class="verdict"></span>
-  </div>
+      <button class="opt" data-why="topo -m 才是拓扑矩阵，能看 GPU 之间的连接亲疏。">nvidia-smi topo -m</button>
+      <button class="opt" data-why="-q 是设备清单和状态，不告诉你卡间怎么连。">nvidia-smi -q 全量</button>
+      <button class="opt" data-ok="1" data-why="lspci 看的是 PCIe 设备树，NVLink 拓扑不在那里。">lspci 看 NVLink 设备</button>
+      <span class="verdict"></span>
+    </div>
 
   <div class="foot">
     <b>延伸阅读（上游硬核版）</b>
@@ -159,18 +159,6 @@
     this.classList.add('seg-on');document.getElementById('t-dgx').classList.remove('seg-on');drawNvl();
   });
   drawDgx();
-  document.querySelectorAll('.quiz').forEach(function(q){
-    q.addEventListener('click',function(e){
-      var b=e.target.closest('button.opt');
-      if(!b||q.dataset.done==='1')return;
-      var ok=b.dataset.ok==='1';
-      q.querySelectorAll('.opt').forEach(function(x){x.disabled=true;if(x.dataset.ok==='1')x.classList.add('right');});
-      if(!ok)b.classList.add('wrong');
-      var v=q.querySelector('.verdict');
-      v.textContent=ok?'✓ 答对了':'✗ 正确答案已标绿';
-      v.className='verdict '+(ok?'ok':'bad');
-      q.dataset.done='1';
-    });
-  });
+
 })();
 </script>

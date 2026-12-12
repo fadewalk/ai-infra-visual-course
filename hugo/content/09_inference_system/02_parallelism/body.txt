@@ -38,7 +38,7 @@
 .lesson .opt{display:block;width:100%;text-align:left;margin:6px 0;padding:8px 12px}
 .lesson .opt.right{border-color:var(--green);color:var(--green)}
 .lesson .opt.wrong{border-color:var(--red);color:var(--red)}
-.lesson .verdict{font-size:13px;margin-left:8px}
+.lesson .verdict{display:block;margin-top:10px;font-size:13px;line-height:1.7}
 .lesson .verdict.ok{color:var(--green)}
 .lesson .verdict.bad{color:var(--red)}
 .lesson .foot{margin-top:36px;padding-top:14px;border-top:1px solid var(--border);font-size:13px;color:var(--muted)}
@@ -88,23 +88,23 @@
 
   <h2>四、小测验</h2>
   <div class="quiz"><p>Q1 · 8 张 80GB 卡跑 70B（FP16 权重 140GB），只用 DP 行不行？</p>
-    <button class="opt" type="button">行，8 张卡一起跑更快</button>
-    <button class="opt" data-ok="1" type="button">不行——DP 是每张卡放完整模型，140GB > 80GB 根本装不下</button>
-    <button class="opt" type="button">行，只要 batch 调小一点</button>
-    <span class="verdict"></span>
-  </div>
+      <button class="opt" data-ok="1" data-why="DP 每卡一份完整模型，140GB 超过 80GB，根本装不下。">不行，每卡都要放完整权重</button>
+      <button class="opt" data-why="DP 不减少单卡权重；140GB 仍要完整放进每张 80GB 卡。">行，8 张卡一起跑会更快</button>
+      <button class="opt" data-why="batch 只影响激活和 KV，不影响权重占用。">行，batch 调小即可</button>
+      <span class="verdict"></span>
+    </div>
   <div class="quiz"><p>Q2 · TP（张量并行）的主要代价是什么？</p>
-    <button class="opt" type="button">显存占用最大</button>
-    <button class="opt" data-ok="1" type="button">每一层都要 AllReduce，通信最频繁，必须有 NVLink 这类高带宽互联</button>
-    <button class="opt" type="button">只能用于训练不能用于推理</button>
-    <span class="verdict"></span>
-  </div>
+      <button class="opt" data-why="TP 切分权重，单卡显存反而更小；它的代价是通信。">显存占用比 PP 大</button>
+      <button class="opt" data-ok="1" data-why="TP 每层前后都要 AllReduce，必须有 NVLink 级带宽。">每层 AllReduce</button>
+      <button class="opt" data-why="TP 训练和推理都用，推理在线服务里很常见。">只能训练，不能做推理</button>
+      <span class="verdict"></span>
+    </div>
   <div class="quiz"><p>Q3 · 为什么跨机器扩展时常用 PP 而不是 TP？</p>
-    <button class="opt" type="button">PP 精度更高</button>
-    <button class="opt" type="button">PP 不需要 GPU</button>
-    <button class="opt" data-ok="1" type="button">PP 只在相邻段之间点对点传激活，通信量小，扛得住较慢的跨机网络</button>
-    <span class="verdict"></span>
-  </div>
+      <button class="opt" data-why="精度由数据类型决定，和并行方式无关。">PP 的数值精度更高些</button>
+      <button class="opt" data-why="PP 的每一段仍在 GPU 上，只是切的是层。">PP 完全不需要 GPU</button>
+      <button class="opt" data-ok="1" data-why="PP 只在段边界点对点传激活，跨机慢网络也扛得住。">PP 段间只传激活值</button>
+      <span class="verdict"></span>
+    </div>
 
   <div class="foot">
     <b>延伸阅读</b>
@@ -182,18 +182,6 @@
   }
   msz.addEventListener('change',calc);ngpu.addEventListener('change',calc);calc();
 
-  document.querySelectorAll('.quiz').forEach(function(q){
-    q.addEventListener('click',function(e){
-      var b=e.target.closest('button.opt');
-      if(!b||q.dataset.done==='1')return;
-      var ok=b.dataset.ok==='1';
-      q.querySelectorAll('.opt').forEach(function(x){x.disabled=true;if(x.dataset.ok==='1')x.classList.add('right');});
-      if(!ok)b.classList.add('wrong');
-      var v=q.querySelector('.verdict');
-      v.textContent=ok?'✓ 答对了':'✗ 正确答案已标绿';
-      v.className='verdict '+(ok?'ok':'bad');
-      q.dataset.done='1';
-    });
-  });
+
 })();
 </script>

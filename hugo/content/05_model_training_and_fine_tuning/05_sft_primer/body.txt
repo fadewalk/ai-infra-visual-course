@@ -23,7 +23,7 @@
 .lesson .opt{display:block;width:100%;text-align:left;margin:6px 0;padding:8px 12px}
 .lesson .opt.right{border-color:var(--green);color:var(--green)}
 .lesson .opt.wrong{border-color:var(--red);color:var(--red)}
-.lesson .verdict{font-size:13px;margin-left:8px}
+.lesson .verdict{display:block;margin-top:10px;font-size:13px;line-height:1.7}
 .lesson .verdict.ok{color:var(--green)}
 .lesson .verdict.bad{color:var(--red)}
 .lesson .foot{margin-top:36px;padding-top:14px;border-top:1px solid var(--border);font-size:13px;color:var(--muted)}
@@ -79,23 +79,23 @@
 
   <h2>五、小测验</h2>
   <div class="quiz"><p>Q1 · SFT 训练时，prompt 部分参与 loss 计算吗？</p>
-    <button class="opt" type="button">参与，全部都要学</button>
-    <button class="opt" data-ok="1" type="button">不参与——loss mask 只对 answer 部分计损失</button>
-    <button class="opt" type="button">随机决定</button>
-    <span class="verdict"></span>
-  </div>
+      <button class="opt" data-why="prompt 只作为条件，不参与 loss，否则模型会学着复述问题。">参与，整段都要算</button>
+      <button class="opt" data-ok="1" data-why="loss mask 只对 answer 部分计损失，这是 SFT 的标准做法。">不参与，只算答案部分</button>
+      <button class="opt" data-why="是否计 loss 是确定规则，不随机。">随机决定哪部分参与</button>
+      <span class="verdict"></span>
+    </div>
   <div class="quiz"><p>Q2 · 全参微调后模型"忘了怎么写代码"，最可能的原因与对策？</p>
-    <button class="opt" type="button">学习率太小——调大即可</button>
-    <button class="opt" data-ok="1" type="button">灾难性遗忘——数据里混入通用数据，或改用 LoRA</button>
-    <button class="opt" type="button">GPU 太热</button>
-    <span class="verdict"></span>
-  </div>
+      <button class="opt" data-ok="1" data-why="全参微调会覆盖通用能力，数据里混通用数据或改用 LoRA。">灾难性遗忘，混通用数据</button>
+      <button class="opt" data-why="学习率小只会训得慢，不会让模型忘掉代码。">学习率太小，调大即可</button>
+      <button class="opt" data-why="过热降频影响速度，不影响知识。">GPU 太热，降频导致</button>
+      <span class="verdict"></span>
+    </div>
   <div class="quiz"><p>Q3 · 公司产品手册（每月更新）要让机器人答得准，首选？</p>
-    <button class="opt" type="button">每月重新微调一次</button>
-    <button class="opt" data-ok="1" type="button">RAG——知识外置，更新文档即生效；微调管不了的时效知识它管</button>
-    <button class="opt" type="button">把手册全文硬塞系统提示词</button>
-    <span class="verdict"></span>
-  </div>
+      <button class="opt" data-why="每月重训成本高、周期长，知识更新不该走权重。">每月重新做一次微调</button>
+      <button class="opt" data-why="全文塞提示会撑爆上下文，成本高且召回差。">把手册塞进系统提示</button>
+      <button class="opt" data-ok="1" data-why="RAG 把知识外置，更新文档重建索引即可，时效知识它管。">RAG，更新文档即生效</button>
+      <span class="verdict"></span>
+    </div>
 
   <div class="foot">
     <b>延伸阅读</b>
@@ -105,3 +105,8 @@
     </ul>
   </div>
 </div>
+<script>
+(function(){
+
+})();
+</script>

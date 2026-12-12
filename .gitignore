@@ -3,6 +3,9 @@ hugo/public/
 hugo/resources/
 hugo/.hugo_build.lock
 
+# 由 tools/migrate_to_hugo.py 从 assets/quiz.js 复制
+hugo/static/js/quiz.js
+
 # Python
 __pycache__/
 *.pyc

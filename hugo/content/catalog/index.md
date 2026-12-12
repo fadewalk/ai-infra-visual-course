@@ -48,6 +48,7 @@ toc_hide: true
 - [第 4 课 · K8s 上跑 GPU](/04_cloud_native_ai_platform/01_k8s_gpu/)　GPU Pod 六步旅程 · 整卡/时间片/MPS/MIG · SRE 概念映射表 · 故障速查
 - [实验室 · Gang 调度演示](/04_cloud_native_ai_platform/02_scheduling_demo/)　普通 vs 成组调度跑一遍 8 卡集群：训练作业为什么"要么全上要么全等"
 - [加餐 · HAMi 与 Kueue](/04_cloud_native_ai_platform/03_hami_kueue/)　显存配额与作业队列的实战拼图：配额交互 + 组件对照
+- [加餐 · GPU 调度器四选一](/04_cloud_native_ai_platform/03b_scheduler_choice/)　Kueue / Volcano / KAI / Koordinator：三层拼图 + 缺层故障模拟
 - [导读 · LWS 与 llm-d](/04_cloud_native_ai_platform/04_lws_llmd/)　K8s 上跑分布式推理的骨架
 - [导读 · AI 存储三篇](/04_cloud_native_ai_platform/05_storage/)　JuiceFS / 3FS / ICMS 一页通
 
@@ -92,6 +93,7 @@ toc_hide: true
 - [导读 · SGLang 一张图看懂](/09_inference_system/07_sglang_overview/)　源码系列入口
 - [导读 · KV Cache 分布式系统](/09_inference_system/08_kv_systems/)　LMCache / Mooncake / Tair 一页通（三方案对照）
 - [加餐 · 推理引擎三选一](/09_inference_system/11_engine_choice/)　vLLM / SGLang / TensorRT-LLM：点场景看推荐 + 共同地基
+- [加餐 · 推理控制面](/09_inference_system/12_serving_control_plane/)　一个请求的 7 跳 · llm-d / Dynamo / AIBrix / Kthena / KServe 分工
 - 参考设计 15 篇 / 部署实践 / DeepSeek 专题 —— 工程参考文档集，概念基础各课已覆盖，读原文即可
 - 手搓系列（BPE / RoPE / Attention / KV Cache / MLA） —— 百行级 numpy 从零搓机制，数字全部实测可复现——第 3 课与 KV 容量页的硬核底座
 - SOSP 2026 论文精读（九篇 + CXL 四篇） —— 学术前沿向，读原文即可

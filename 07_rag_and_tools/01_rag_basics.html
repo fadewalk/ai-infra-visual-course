@@ -56,7 +56,7 @@
   .opt{display:block;width:100%;text-align:left;margin:6px 0;padding:8px 12px}
   .opt.right{border-color:var(--green);color:var(--green)}
   .opt.wrong{border-color:var(--red);color:var(--red)}
-  .verdict{font-size:13px;margin-left:8px}
+  .verdict{display:block;margin-top:10px;font-size:13px;line-height:1.7}
   .verdict.ok{color:var(--green)} .verdict.bad{color:var(--red)}
   .foot{margin-top:36px;padding-top:14px;border-top:1px solid var(--border);font-size:13px;color:var(--muted)}
   .foot ul{margin:6px 0;padding-left:18px}
@@ -130,23 +130,23 @@
 
   <h2>四、小测验</h2>
   <div class="quiz"><p>Q1 · RAG 主要解决什么问题？</p>
-    <button class="opt" data-ok="1" type="button">知识新鲜度/私有知识 + 答案可溯源</button>
-    <button class="opt" type="button">让模型推理速度变快</button>
-    <button class="opt" type="button">替代 GPU</button>
-    <span class="verdict"></span>
-  </div>
+      <button class="opt" data-ok="1" data-why="RAG 把知识放在外部索引里，更新文档即可，还能给出引用。">补私有知识，答案可溯源</button>
+      <button class="opt" data-why="RAG 多了一次检索，通常更慢；它换的是知识新鲜度。">让模型的推理速度更快</button>
+      <button class="opt" data-why="向量检索可以用 GPU 加速，但 RAG 不是用来替代 GPU 的。">替代 GPU 做向量计算</button>
+      <span class="verdict"></span>
+    </div>
   <div class="quiz"><p>Q2 · 公司知识库每月更新，哪种方式更合适？</p>
-    <button class="opt" type="button">每次更新都重新微调</button>
-    <button class="opt" data-ok="1" type="button">RAG——知识外置，更新文档即生效</button>
-    <button class="opt" type="button">把文档全文塞进系统提示词</button>
-    <span class="verdict"></span>
-  </div>
+      <button class="opt" data-why="每月重训成本高、周期长，知识更新不该走权重。">每次更新都重新做微调</button>
+      <button class="opt" data-why="全文会撑爆上下文，成本高且召回差。">把全文塞进系统提示词</button>
+      <button class="opt" data-ok="1" data-why="知识外置，重建索引即可生效，不用动模型权重。">RAG，更新文档即生效</button>
+      <span class="verdict"></span>
+    </div>
   <div class="quiz"><p>Q3 · 检索回来的块（chunk）切得太大，最直接的坏处是？</p>
-    <button class="opt" type="button">向量算不出来</button>
-    <button class="opt" data-ok="1" type="button">噪声多、挤占上下文窗口，答案质量下降</button>
-    <button class="opt" type="button">数据库存不下</button>
-    <span class="verdict"></span>
-  </div>
+      <button class="opt" data-why="chunk 再大也能算向量，只是语义被稀释。">向量根本算不出来</button>
+      <button class="opt" data-ok="1" data-why="块太大，无关内容多，既稀释语义又占满上下文窗口。">噪声多，挤占上下文</button>
+      <button class="opt" data-why="存储不是主要问题，检索质量才是。">向量数据库存不下</button>
+      <span class="verdict"></span>
+    </div>
 
   <div class="foot">
     <b>延伸阅读（上游硬核版）</b>
@@ -213,21 +213,10 @@
     },1100);
   });
   document.getElementById('reset').addEventListener('click',function(){phase=0;clearAll();document.getElementById('say').textContent='点「走一步」，看左边知识库的命中块怎么亮起来。绿块 = 检索命中的资料。';});
-  document.querySelectorAll('.quiz').forEach(function(q){
-    q.addEventListener('click',function(e){
-      var b=e.target.closest('button.opt');
-      if(!b||q.dataset.done==='1')return;
-      var ok=b.dataset.ok==='1';
-      q.querySelectorAll('.opt').forEach(function(x){x.disabled=true;if(x.dataset.ok==='1')x.classList.add('right');});
-      if(!ok)b.classList.add('wrong');
-      var v=q.querySelector('.verdict');
-      v.textContent=ok?'✓ 答对了':'✗ 正确答案已标绿';
-      v.className='verdict '+(ok?'ok':'bad');
-      q.dataset.done='1';
-    });
-  });
+
 })();
 </script>
+<script src="../assets/quiz.js"></script>
 <script src="../assets/nav.js"></script>
 </body>
 </html>

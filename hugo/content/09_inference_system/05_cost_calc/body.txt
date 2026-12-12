@@ -35,7 +35,7 @@
 .lesson .opt{display:block;width:100%;text-align:left;margin:6px 0;padding:8px 12px}
 .lesson .opt.right{border-color:var(--green);color:var(--green)}
 .lesson .opt.wrong{border-color:var(--red);color:var(--red)}
-.lesson .verdict{font-size:13px;margin-left:8px}
+.lesson .verdict{display:block;margin-top:10px;font-size:13px;line-height:1.7}
 .lesson .verdict.ok{color:var(--green)}
 .lesson .verdict.bad{color:var(--red)}
 .lesson .foot{margin-top:36px;padding-top:14px;border-top:1px solid var(--border);font-size:13px;color:var(--muted)}
@@ -103,23 +103,23 @@
 
   <h2>四、小测验</h2>
   <div class="quiz"><p>Q1 · $/M token 成本公式的三个变量？</p>
-    <button class="opt" type="button">模型大小、batch、温度</button>
-    <button class="opt" data-ok="1" type="button">月租成本、吞吐、利用率</button>
-    <button class="opt" type="button">TTFT、TPOT、并发</button>
-    <span class="verdict"></span>
-  </div>
+      <button class="opt" data-why="模型大小和 batch 影响吞吐，但不是成本公式的三个直接变量。">模型大小、batch、温度</button>
+      <button class="opt" data-ok="1" data-why="每百万 token 成本 = 月租除以（吞吐乘利用率乘时间）。">月租成本、吞吐、利用率</button>
+      <button class="opt" data-why="TTFT/TPOT 是延迟指标，不是成本分母。">TTFT、TPOT、并发</button>
+      <span class="verdict"></span>
+    </div>
   <div class="quiz"><p>Q2 · 利用率从 30% 提到 60%，成本怎么变？</p>
-    <button class="opt" type="button">不变</button>
-    <button class="opt" data-ok="1" type="button">减半——同样的租金刚产出翻倍</button>
-    <button class="opt" type="button">翻倍</button>
-    <span class="verdict"></span>
-  </div>
+      <button class="opt" data-ok="1" data-why="利用率翻倍，同样租金产出翻倍，单位成本减半。">减半</button>
+      <button class="opt" data-why="成本不会不变，分母变了。">不变</button>
+      <button class="opt" data-why="成本不会翻倍，方向反了。">翻倍</button>
+      <span class="verdict"></span>
+    </div>
   <div class="quiz"><p>Q3 · Agent 多轮对话场景，最划算的成本优化通常是？</p>
-    <button class="opt" type="button">换更大的模型</button>
-    <button class="opt" type="button">提高温度</button>
-    <button class="opt" data-ok="1" type="button">前缀缓存（Prefix Caching）——多轮共享前缀命中率高</button>
-    <span class="verdict"></span>
-  </div>
+      <button class="opt" data-why="更大模型只会更贵。">换成更大的模型</button>
+      <button class="opt" data-why="温度影响采样，不影响账单结构。">把采样温度调高</button>
+      <button class="opt" data-ok="1" data-why="多轮对话共享前缀，前缀缓存命中后不用重复 prefill，最划算。">前缀缓存复用前缀</button>
+      <span class="verdict"></span>
+    </div>
 
   <div class="foot">
     <b>延伸阅读（上游硬核版）</b>
@@ -158,18 +158,6 @@
       document.getElementById('tuneinfo').innerHTML=TUNES[b.dataset.k];
     });
   });
-  document.querySelectorAll('.quiz').forEach(function(q){
-    q.addEventListener('click',function(e){
-      var b=e.target.closest('button.opt');
-      if(!b||q.dataset.done==='1')return;
-      var ok=b.dataset.ok==='1';
-      q.querySelectorAll('.opt').forEach(function(x){x.disabled=true;if(x.dataset.ok==='1')x.classList.add('right');});
-      if(!ok)b.classList.add('wrong');
-      var v=q.querySelector('.verdict');
-      v.textContent=ok?'✓ 答对了':'✗ 正确答案已标绿';
-      v.className='verdict '+(ok?'ok':'bad');
-      q.dataset.done='1';
-    });
-  });
+
 })();
 </script>

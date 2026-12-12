@@ -51,7 +51,7 @@
   .opt{display:block;width:100%;text-align:left;margin:6px 0;padding:8px 12px}
   .opt.right{border-color:var(--green);color:var(--green)}
   .opt.wrong{border-color:var(--red);color:var(--red)}
-  .verdict{font-size:13px;margin-left:8px}
+  .verdict{display:block;margin-top:10px;font-size:13px;line-height:1.7}
   .verdict.ok{color:var(--green)} .verdict.bad{color:var(--red)}
   .foot{margin-top:36px;padding-top:14px;border-top:1px solid var(--border);font-size:13px;color:var(--muted)}
   .foot ul{margin:6px 0;padding-left:18px}
@@ -121,23 +121,23 @@
 
   <h2>四、小测验</h2>
   <div class="quiz"><p>Q1 · 注意力机制里，"查询-钥匙配对成功"意味着什么？</p>
-    <button class="opt" type="button">两个词被合并成一个词</button>
-    <button class="opt" data-ok="1" type="button">当前词从对方那里按权重取走内容，更新自己的表示</button>
-    <button class="opt" type="button">删除不相关的词</button>
-    <span class="verdict"></span>
-  </div>
+      <button class="opt" data-ok="1" data-why="Query 和 Key 算出权重，再对 Value 加权求和，更新当前表示。">按权重取内容，更新表示</button>
+      <button class="opt" data-why="注意力是加权求和，不是把两个 token 合并。">两个词被合并成一个词</button>
+      <button class="opt" data-why="不相关只是权重低，不会被删除；Softmax 不会归零。">把不相关的词直接删除</button>
+      <span class="verdict"></span>
+    </div>
   <div class="quiz"><p>Q2 · 为什么必须加位置编码？</p>
-    <button class="opt" type="button">为了让显存占用更小</button>
-    <button class="opt" data-ok="1" type="button">注意力本身不感知词序，不加的话"狗咬人"和"人咬狗"无法区分</button>
-    <button class="opt" type="button">为了支持更多语言</button>
-    <span class="verdict"></span>
-  </div>
+      <button class="opt" data-why="位置编码反而增加少量开销，不是为省显存。">为了让显存占用更小</button>
+      <button class="opt" data-ok="1" data-why="Self-Attention 对位置不敏感，不加编码就分不清狗咬人和人咬狗。">注意力不感知词序</button>
+      <button class="opt" data-why="位置编码和语种无关，所有语言共用。">为了支持更多的语言</button>
+      <span class="verdict"></span>
+    </div>
   <div class="quiz"><p>Q3 · 模型的"知识"主要储存在哪个组件？</p>
-    <button class="opt" type="button">注意力层</button>
-    <button class="opt" data-ok="1" type="button">FFN 前馈网络（参数量占大头）</button>
-    <button class="opt" type="button">位置编码</button>
-    <span class="verdict"></span>
-  </div>
+      <button class="opt" data-why="注意力主要做路由和混合，参数占比小。">注意力层模块</button>
+      <button class="opt" data-why="位置编码只提供顺序信息，参数量可以忽略。">位置编码这一层</button>
+      <button class="opt" data-ok="1" data-why="FFN 占模型参数的大头，是事实知识的主要存储位置。">FFN 前馈网络</button>
+      <span class="verdict"></span>
+    </div>
 
   <div class="foot">
     <b>延伸阅读（上游硬核版）</b>
@@ -177,21 +177,10 @@
     phase++;
   });
   document.getElementById('reset').addEventListener('click',reset);
-  document.querySelectorAll('.quiz').forEach(function(q){
-    q.addEventListener('click',function(e){
-      var b=e.target.closest('button.opt');
-      if(!b||q.dataset.done==='1')return;
-      var ok=b.dataset.ok==='1';
-      q.querySelectorAll('.opt').forEach(function(x){x.disabled=true;if(x.dataset.ok==='1')x.classList.add('right');});
-      if(!ok)b.classList.add('wrong');
-      var v=q.querySelector('.verdict');
-      v.textContent=ok?'✓ 答对了':'✗ 正确答案已标绿';
-      v.className='verdict '+(ok?'ok':'bad');
-      q.dataset.done='1';
-    });
-  });
+
 })();
 </script>
+<script src="../assets/quiz.js"></script>
 <script src="../assets/nav.js"></script>
 </body>
 </html>

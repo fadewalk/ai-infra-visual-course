@@ -58,7 +58,7 @@
   .opt{display:block;width:100%;text-align:left;margin:6px 0;padding:8px 12px}
   .opt.right{border-color:var(--green);color:var(--green)}
   .opt.wrong{border-color:var(--red);color:var(--red)}
-  .verdict{font-size:13px;margin-left:8px}
+  .verdict{display:block;margin-top:10px;font-size:13px;line-height:1.7}
   .verdict.ok{color:var(--green)} .verdict.bad{color:var(--red)}
   .foot{margin-top:36px;padding-top:14px;border-top:1px solid var(--border);font-size:13px;color:var(--muted)}
   .foot ul{margin:6px 0;padding-left:18px}
@@ -122,23 +122,23 @@
 
   <h2>四、小测验</h2>
   <div class="quiz"><p>Q1 · 静态批最大的浪费来自？</p>
-    <button class="opt" type="button">GPU 算力不足</button>
-    <button class="opt" data-ok="1" type="button">短请求必须陪长请求跑完全程，大量时间片在等</button>
-    <button class="opt" type="button">网络抖动</button>
-    <span class="verdict"></span>
-  </div>
+      <button class="opt" data-why="算力不足会让所有请求都慢，不是静态批的结构性浪费。">GPU 的算力不足</button>
+      <button class="opt" data-ok="1" data-why="静态批按最长请求对齐，短请求跑完后时间片空转。">短请求陪长请求跑完</button>
+      <button class="opt" data-why="网络抖动是外部因素，不是批处理的浪费来源。">网络抖动很严重</button>
+      <span class="verdict"></span>
+    </div>
   <div class="quiz"><p>Q2 · PagedAttention 治理的是什么问题？</p>
-    <button class="opt" type="button">模型精度损失</button>
-    <button class="opt" data-ok="1" type="button">KV Cache 预留导致的显存碎片与浪费</button>
-    <button class="opt" type="button">Token 概率分布</button>
-    <span class="verdict"></span>
-  </div>
+      <button class="opt" data-ok="1" data-why="PagedAttention 把 KV Cache 分页，按需分配，减少预留碎片。">KV 预留造成碎片</button>
+      <button class="opt" data-why="它不改模型精度，也不改概率分布。">模型精度上的损失</button>
+      <button class="opt" data-why="Token 概率分布是模型输出，和显存管理无关。">Token 概率分布</button>
+      <span class="verdict"></span>
+    </div>
   <div class="quiz"><p>Q3 · 为什么说分页和连续批是"乘法关系"？</p>
-    <button class="opt" type="button">它们是同一个技术的两个名字</button>
-    <button class="opt" data-ok="1" type="button">一个扩大每批容量、一个加快批周转，吞吐=容量×周转</button>
-    <button class="opt" type="button">只能二选一</button>
-    <span class="verdict"></span>
-  </div>
+      <button class="opt" data-why="分页和连续批是两个不同机制，不是同一个东西。">它们只是同一技术</button>
+      <button class="opt" data-why="两者可以同时用，而且常常一起用。">两者只能二选一</button>
+      <button class="opt" data-ok="1" data-why="分页扩大每批容量，连续批加快批周转，吞吐等于容量乘周转。">容量与周转相乘</button>
+      <span class="verdict"></span>
+    </div>
 
   <div class="foot">
     <b>延伸阅读（上游硬核版）</b>
@@ -258,21 +258,10 @@
   });
   drawPages('res');
 
-  document.querySelectorAll('.quiz').forEach(function(q){
-    q.addEventListener('click',function(e){
-      var b=e.target.closest('button.opt');
-      if(!b||q.dataset.done==='1')return;
-      var ok=b.dataset.ok==='1';
-      q.querySelectorAll('.opt').forEach(function(x){x.disabled=true;if(x.dataset.ok==='1')x.classList.add('right');});
-      if(!ok)b.classList.add('wrong');
-      var v=q.querySelector('.verdict');
-      v.textContent=ok?'✓ 答对了':'✗ 正确答案已标绿';
-      v.className='verdict '+(ok?'ok':'bad');
-      q.dataset.done='1';
-    });
-  });
+
 })();
 </script>
+<script src="../assets/quiz.js"></script>
 <script src="../assets/nav.js"></script>
 </body>
 </html>

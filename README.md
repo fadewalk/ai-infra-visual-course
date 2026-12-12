@@ -23,6 +23,7 @@
 | 11 | **对齐算法是怎么回事** —— 亲手标注偏好对、PPO/DPO/GRPO 显存对比、β 旋钮 | [05_model_training_and_fine_tuning/04_alignment](https://fadewalk.github.io/ai-infra-visual-course/05_model_training_and_fine_tuning/04_alignment/) |
 | 12-14 | **机器学习基础模块**：AI/ML/DL/RL 关系图 · 神经网络与过拟合实验 · 浏览器真跑 Q-learning | [ml_basics/01_ml_map](https://fadewalk.github.io/ai-infra-visual-course/ml_basics/01_ml_map/) · [02_neural_network](https://fadewalk.github.io/ai-infra-visual-course/ml_basics/02_neural_network/) · [03_rl_basics](https://fadewalk.github.io/ai-infra-visual-course/ml_basics/03_rl_basics/) |
 | 实验室 | **KV 容量计算器** · **训练显存对比（全参 vs LoRA）** · **Gang 调度演示** | [09_inference_system/03_kv_capacity_calc](https://fadewalk.github.io/ai-infra-visual-course/09_inference_system/03_kv_capacity_calc/) · [05_model_training_and_fine_tuning/02_memory_calc](https://fadewalk.github.io/ai-infra-visual-course/05_model_training_and_fine_tuning/02_memory_calc/) · [04_cloud_native_ai_platform/02_scheduling_demo](https://fadewalk.github.io/ai-infra-visual-course/04_cloud_native_ai_platform/02_scheduling_demo/) |
+| 加餐 | **GPU 调度器四选一** —— Kueue/Volcano/KAI/Koordinator 三层拼图 + 缺层故障模拟 | [04_cloud_native_ai_platform/03b_scheduler_choice](https://fadewalk.github.io/ai-infra-visual-course/04_cloud_native_ai_platform/03b_scheduler_choice/) |
 | 加餐 | **硬件与网络四页**：PCIe/CXL · GPUDirect · NVLink · IB/RDMA · **NCCL 导读** | [01_hardware_architecture/03_pcie_cxl](https://fadewalk.github.io/ai-infra-visual-course/01_hardware_architecture/03_pcie_cxl/) 等同目录 |
 | 加餐 | **推理深入**：Batching/PagedAttention · $/token 成本速算 · 引擎与 KV 系统导读 | [09_inference_system/04_batching_attention](https://fadewalk.github.io/ai-infra-visual-course/09_inference_system/04_batching_attention/) 等 |
 | 加餐 | **其余**：芯片三路线对比 · LWS/llm-d · 存储三篇 · 70B 复盘 · NPU 对照 · 各章导读 | [index](https://fadewalk.github.io/ai-infra-visual-course/) 完整目录 |
@@ -33,9 +34,10 @@
 | 面试 | **2026 趋势速览** —— Agent 负载/线性注意力/CSA/HCA/HBF/昇腾，每条配"面试怎么聊" | [interview/02_trends_2026](https://fadewalk.github.io/ai-infra-visual-course/interview/02_trends_2026/) |
 | 路线 | **岗位全覆盖学习路线** —— 14 岗 × 5 条线就绪度矩阵与投递建议 | [interview/05_career_paths](https://fadewalk.github.io/ai-infra-visual-course/interview/05_career_paths/) |
 | 加餐 | **CUDA 算子开发入门** —— 第一个 Kernel + 线程编号交互 + 五周路线（算子线） | [02_gpu_programming/01_cuda_primer](https://fadewalk.github.io/ai-infra-visual-course/02_gpu_programming/01_cuda_primer/) |
-| 加餐 | **训练框架地图** —— DDP/FSDP/DeepSpeed/Megatron + ZeRO 三档交互（框架线） | [05_model_training_and_fine_tuning/06_framework_map](https://fadewalk.github.io/ai-infra-visual-course/05_model_training_and_fine_tuning/06_framework_map/) |
+| 加餐 | **训练框架地图** —— DDP/FSDP/DeepSpeed/Megatron + ZeRO 三档交互 + 编排层三选一（框架线） | [05_model_training_and_fine_tuning/06_framework_map](https://fadewalk.github.io/ai-infra-visual-course/05_model_training_and_fine_tuning/06_framework_map/) |
 | 面试 | **招聘 JD 对照表** —— 2026 真实岗位要求 vs 课程逐条映射 + Slurm 速补 + 投递策略 | [interview/04_jd_mapping](https://fadewalk.github.io/ai-infra-visual-course/interview/04_jd_mapping/) |
 | 加餐 | **推理引擎三选一** —— vLLM/SGLang/TensorRT-LLM 场景化推荐（JD 高频） | [09_inference_system/11_engine_choice](https://fadewalk.github.io/ai-infra-visual-course/09_inference_system/11_engine_choice/) |
+| 加餐 | **推理控制面** —— 一个请求的 7 跳 · llm-d/Dynamo/AIBrix/Kthena/KServe 分工 | [09_inference_system/12_serving_control_plane](https://fadewalk.github.io/ai-infra-visual-course/09_inference_system/12_serving_control_plane/) |
 | 面试 | **生产指标体系** —— 四层健康账本（$/token→SLO→MFU→SM Active），含 P99 陷阱与质量漂移 | [interview/03_metrics](https://fadewalk.github.io/ai-infra-visual-course/interview/03_metrics/) |
 | 加餐 | **PD 分离小白版** · **投机解码与量化小白版**（面试高频） | [09_inference_system/09_pd_disaggregation](https://fadewalk.github.io/ai-infra-visual-course/09_inference_system/09_pd_disaggregation/) · [09_inference_system/10_spec_quant](https://fadewalk.github.io/ai-infra-visual-course/09_inference_system/10_spec_quant/) |
 | 参考 | **术语图鉴** —— 60+ 个黑话的一句话解释 + SRE 类比，可搜索、带思维导图 | [glossary](https://fadewalk.github.io/ai-infra-visual-course/glossary/) |
@@ -57,9 +59,14 @@
 ```
 *.html                 课程页源文件：自包含单文件（内联样式 + 内联 JS），改内容改这里
 assets/nav.js          站点地图唯一数据源：CH 章节目录 + STAGES 学习路径
+assets/quiz.js         全站测验共用处理器（migrate 复制到 hugo/static/js/，页面不再内联）
 tools/lesson_page.py   课程页 → Hugo 片段的转换库（样式作用域化、链接改写）
 tools/migrate_to_hugo.py   生成 hugo/content/<章节>/<页>/{index.md,body.txt}
 tools/gen_changelog.py     生成 hugo/content/changelog/{index.md,body.txt}
+tools/check_quizzes.py     测验体检：选项长度、正确项位置、data-why 覆盖率（--core 只查 14 节核心课）
+tools/build_review_bank.py 把全站测验抽成 review.html 的内嵌题库（--check 供 CI）
+QUIZ-STYLE.md              测验设计规范（选项等长、位置轮换、每题一句解释）
+review.html                间隔复习：114 题按 10 分钟→30 天抽题，跨章节混排
 hugo/                  Hugo 源站：hugo.yaml、layouts、assets/css/project.css、data/home/zh.yaml
 ```
 
@@ -68,6 +75,7 @@ hugo/                  Hugo 源站：hugo.yaml、layouts、assets/css/project.cs
 ## 本地构建
 
 ```bash
+python3 tools/build_review_bank.py        # 课程页测验 → review.html 题库（改题后必跑）
 python3 tools/migrate_to_hugo.py          # 课程页 → Hugo 内容包（可重复执行）
 python3 tools/gen_changelog.py            # 更新日志（可选 --upstream /tmp/upstream）
 hugo server --source hugo --port 1313 --baseURL http://localhost:1313/ai-infra-visual-course/

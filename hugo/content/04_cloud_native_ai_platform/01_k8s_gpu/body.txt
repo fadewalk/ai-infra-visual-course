@@ -51,7 +51,7 @@
 .lesson .opt{display:block;width:100%;text-align:left;margin:6px 0;padding:8px 12px}
 .lesson .opt.right{border-color:var(--green);color:var(--green)}
 .lesson .opt.wrong{border-color:var(--red);color:var(--red)}
-.lesson .verdict{font-size:13px;margin-left:8px}
+.lesson .verdict{display:block;margin-top:10px;font-size:13px;line-height:1.7}
 .lesson .verdict.ok{color:var(--green)}
 .lesson .verdict.bad{color:var(--red)}
 .lesson .foot{margin-top:36px;padding-top:14px;border-top:1px solid var(--border);font-size:13px;color:var(--muted)}
@@ -119,23 +119,23 @@
 
   <h2>五、小测验</h2>
   <div class="quiz"><p>Q1 · Pod 里的 <code>nvidia.com/gpu: 1</code> 这个资源，是谁上报给 K8s 的？</p>
-    <button class="opt" type="button">kubelet 内置功能</button>
-    <button class="opt" data-ok="1" type="button">节点上的 NVIDIA Device Plugin（gRPC 向 kubelet 上报扩展资源）</button>
-    <button class="opt" type="button">GPU 驱动自己</button>
-    <span class="verdict"></span>
-  </div>
+      <button class="opt" data-why="kubelet 只调用 Device Plugin 的 gRPC 接口，自己不识别 GPU。">kubelet 自带的功能模块</button>
+      <button class="opt" data-ok="1" data-why="Device Plugin 通过 gRPC 向 kubelet 上报 nvidia.com/gpu 这种扩展资源。">Device Plugin 上报</button>
+      <button class="opt" data-why="驱动只暴露设备；把它变成 K8s 资源的是 Device Plugin。">GPU 驱动自己上报扩展资源</button>
+      <span class="verdict"></span>
+    </div>
   <div class="quiz"><p>Q2 · 8 卡训练作业为什么需要 Gang Scheduling？</p>
-    <button class="opt" data-ok="1" type="button">分布式训练必须全员同时在线，部分调度会让先启动的卡空等烧钱</button>
-    <button class="opt" type="button">为了提高调度器吞吐</button>
-    <button class="opt" type="button">因为 K8s 不支持多容器 Pod</button>
-    <span class="verdict"></span>
-  </div>
+      <button class="opt" data-ok="1" data-why="8 卡是一个整体，部分启动会让先起的卡空等，烧钱不出活。">训练要全员在线，否则空等</button>
+      <button class="opt" data-why="gang 反而降低吞吐：它宁可让队列等，也不让作业半启动。">为了提高调度器的整体吞吐</button>
+      <button class="opt" data-why="K8s 支持多容器 Pod；gang 解决的是多 Pod 之间同时放置。">因为 K8s 不支持多容器</button>
+      <span class="verdict"></span>
+    </div>
   <div class="quiz"><p>Q3 · 整卡 / 时间切片 / MPS / MIG 四种共享方式里，隔离性最强的是？</p>
-    <button class="opt" type="button">时间切片</button>
-    <button class="opt" type="button">MPS</button>
-    <button class="opt" data-ok="1" type="button">MIG——硬件级切分，SM 和显存物理隔离</button>
-    <span class="verdict"></span>
-  </div>
+      <button class="opt" data-why="时间切片是分时复用，显存和 SM 没有物理隔离，会互相干扰。">时间切片，按时间轮转</button>
+      <button class="opt" data-why="MPS 共享 CUDA 上下文，隔离性弱于 MIG，一个进程崩了可能影响别人。">MPS，按进程共享</button>
+      <button class="opt" data-ok="1" data-why="MIG 把 GPU 切成独立实例，SM 和显存物理隔离，隔离性最强。">MIG，硬件级物理隔离</button>
+      <span class="verdict"></span>
+    </div>
 
   <div class="foot">
     <b>延伸阅读（本仓库硬核版）</b>
@@ -227,20 +227,6 @@
   setMode('full');
 
   /* ---------- 测验 ---------- */
-  document.querySelectorAll('.quiz').forEach(function(q){
-    q.addEventListener('click',function(e){
-      var b=e.target.closest('button.opt');
-      if(!b||q.dataset.done==='1')return;
-      var ok=b.dataset.ok==='1';
-      q.querySelectorAll('.opt').forEach(function(x){
-        x.disabled=true; if(x.dataset.ok==='1')x.classList.add('right');
-      });
-      if(!ok)b.classList.add('wrong');
-      var v=q.querySelector('.verdict');
-      v.textContent=ok?'✓ 答对了':'✗ 正确答案已标绿';
-      v.className='verdict '+(ok?'ok':'bad');
-      q.dataset.done='1';
-    });
-  });
+
 })();
 </script>

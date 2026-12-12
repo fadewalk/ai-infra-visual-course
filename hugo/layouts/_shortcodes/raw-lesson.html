@@ -1,8 +1,59 @@
 {{- /* 交互页正文：直接注入 body.txt，绕过 Markdown 解析，保留原有 JS 交互。
        外面套 .lesson 让页面自带的组件样式只在本页生效（CSS 已统一加上 .lesson 前缀），
-       再挂 .td-content 让正文沿用主题的排版尺度。 */ -}}
+       再挂 .td-content 让正文沿用主题的排版尺度。
+
+       教学脚手架（可选，来自 hugo/data/teach.yaml，键为页面所在目录）：
+         goals   -> 顶部「这一页学会什么」
+         diagram -> 交互图解 iframe（archify 生成的独立 HTML，放在 static/diagrams/）
+         quiz    -> 文末检索练习，答案折叠
+       数据文件按页面目录取，重跑迁移脚本也不会覆盖。 */ -}}
 {{- $r := .Page.Resources.GetMatch "body.txt" -}}
 {{- if not $r -}}
   {{- errorf "raw-lesson: %s 缺少 body.txt" .Page.Path -}}
 {{- end -}}
+{{- $key := path.Dir .Page.File.Path -}}
+{{- $teach := index hugo.Data.teach $key -}}
+
+{{- with $teach.goals }}
+<aside class="lesson-goals" aria-label="本页学习目标">
+  <p class="lesson-goals__kicker">这一页学会什么</p>
+  <ul>
+    {{- range . }}
+    <li>{{ . }}</li>
+    {{- end }}
+  </ul>
+</aside>
+{{- end }}
+
+{{- with $teach.diagram }}
+<figure class="lesson-diagram">
+  <iframe src="{{ printf "diagrams/%s.html" .file | relURL }}" title="{{ .title }}" loading="lazy" height="{{ .height | default 900 }}" allowfullscreen></iframe>
+  <a class="lesson-diagram__mobile" href="{{ printf "diagrams/%s.html" .file | relURL }}" target="_blank" rel="noopener">
+    <strong>{{ .title }}</strong>
+    <span>屏幕太窄，图会糊——点开全屏交互图解 ↗</span>
+  </a>
+  <figcaption>
+    <span>{{ .caption }}</span>
+    <a href="{{ printf "diagrams/%s.html" .file | relURL }}" target="_blank" rel="noopener">新窗口打开 ↗</a>
+  </figcaption>
+</figure>
+{{- end }}
+
 <div class="lesson td-content">{{ $r.Content | safeHTML }}</div>
+
+{{- with $teach.quiz }}
+<section class="lesson-quiz" aria-label="学完自测">
+  <p class="lesson-quiz__kicker">学完自测 · 先自己答，再看答案</p>
+  <ol>
+    {{- range . }}
+    <li>
+      <p class="lesson-quiz__q">{{ .q }}</p>
+      <details>
+        <summary>看答案</summary>
+        <p>{{ .a }}</p>
+      </details>
+    </li>
+    {{- end }}
+  </ol>
+</section>
+{{- end }}

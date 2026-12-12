@@ -1,0 +1,37 @@
+# 教学脚手架：按页面目录配置「学习目标 / 交互图解」。
+# 键 = hugo/content 下的页面目录；raw-lesson shortcode 按 path.Dir(File.Path) 取。
+# 之所以放在 data 里而不是 front matter：migrate_to_hugo.py 每次重建 content，
+# front matter 会被覆盖，这里的内容不会。
+
+01_hardware_architecture/01_gpu_vs_cpu:
+  diagram:
+    file: gpu-card
+    title: 一张 GPU 里有什么
+    height: 1010
+    caption: 拖一拖看图：SM 负责算，HBM 负责喂，PCIe 是最窄的一段路
+  goals:
+    - 用一句话说清 CPU 和 GPU 的分工：一个换延迟，一个换吞吐
+    - 记住三个数——显存 80 GB、HBM 3.3 TB/s、PCIe 64 GB/s——并知道各自卡住什么
+    - 能解释「GPU-Util 低」为什么不等于「没在干活」
+
+09_inference_system/01_inference_pipeline:
+  diagram:
+    file: inference-flow
+    title: 一次推理请求怎么走完
+    height: 880
+    caption: 点节点看说明：Prefill 吃算力，Decode 吃带宽
+  goals:
+    - 分清 Prefill 和 Decode 各自在算什么、瓶颈在哪
+    - 说清 KV Cache 为什么会随上下文和并发一起吃掉显存
+    - 拿到一条「首 token 慢 / 吐字慢」的现场描述，能判断卡在哪一段
+
+04_cloud_native_ai_platform/01_k8s_gpu:
+  diagram:
+    file: gpu-pod
+    title: 一个 GPU Pod 的六步旅程
+    height: 830
+    caption: 从 kubectl apply 到 /dev/nvidia0，卡是走完这条路才到容器里的
+  goals:
+    - 把 Pending / ContainerCreating / Running 三种状态各自对应到流程里的具体一步
+    - 知道 GPU 是 device plugin 上报、kubelet 分配，不是调度器直接发卡
+    - 遇到「Pod 起不来」先看事件，而不是先怀疑驱动

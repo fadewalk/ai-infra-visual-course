@@ -9,3 +9,6 @@ __pycache__/
 
 # 系统
 .DS_Store
+
+# archify 生成过程的候选与回执
+.archify/

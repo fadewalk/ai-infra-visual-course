@@ -71,3 +71,113 @@
   gap: 0.75rem 1.5rem;
   margin-top: 1.5rem;
 }
+
+/* ---------- 教学脚手架：学习目标 / 交互图解 / 自测 ---------- */
+.lesson-goals {
+  margin: 0.5rem 0 1.75rem;
+  padding: 1rem 1.15rem 1rem 1.25rem;
+  border-left: 3px solid var(--td-accent);
+  border-radius: 0 0.5rem 0.5rem 0;
+  background: color-mix(in srgb, var(--td-accent) 5%, var(--bs-body-bg));
+}
+.lesson-goals__kicker {
+  margin: 0 0 0.5rem;
+  font-size: 0.78rem;
+  letter-spacing: 0.08em;
+  color: var(--bs-secondary-color);
+}
+.lesson-goals ul {
+  margin: 0;
+  padding-left: 1.1rem;
+}
+.lesson-goals li {
+  margin: 0.25rem 0;
+  line-height: 1.7;
+}
+
+.lesson-diagram {
+  margin: 1.5rem 0 2rem;
+}
+.lesson-diagram iframe {
+  display: block;
+  width: 100%;
+  border: 1px solid var(--bs-border-color);
+  border-radius: 0.6rem;
+  background: var(--bs-body-bg);
+}
+.lesson-diagram figcaption {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem 1rem;
+  justify-content: space-between;
+  margin-top: 0.5rem;
+  font-size: 0.85rem;
+  color: var(--bs-secondary-color);
+}
+.lesson-diagram figcaption a {
+  white-space: nowrap;
+}
+
+.lesson-quiz {
+  margin: 2.5rem 0 0;
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--bs-border-color);
+}
+.lesson-quiz__kicker {
+  margin: 0 0 0.75rem;
+  font-size: 0.78rem;
+  letter-spacing: 0.08em;
+  color: var(--bs-secondary-color);
+}
+.lesson-quiz ol {
+  padding-left: 1.3rem;
+  margin: 0;
+}
+.lesson-quiz li {
+  margin: 0.9rem 0;
+}
+.lesson-quiz__q {
+  margin: 0 0 0.35rem;
+  font-weight: 600;
+}
+.lesson-quiz details {
+  font-size: 0.95rem;
+}
+.lesson-quiz summary {
+  cursor: pointer;
+  color: var(--td-accent);
+  width: fit-content;
+}
+.lesson-quiz details p {
+  margin: 0.5rem 0 0;
+  color: var(--bs-secondary-color);
+  line-height: 1.7;
+}
+
+.lesson-diagram__mobile {
+  display: none;
+  flex-direction: column;
+  gap: 0.25rem;
+  padding: 1rem 1.15rem;
+  border: 1px solid var(--bs-border-color);
+  border-radius: 0.6rem;
+  text-decoration: none;
+}
+.lesson-diagram__mobile strong {
+  font-size: 1rem;
+}
+.lesson-diagram__mobile span {
+  font-size: 0.85rem;
+  color: var(--bs-secondary-color);
+}
+@media (max-width: 640px) {
+  .lesson-diagram iframe {
+    display: none;
+  }
+  .lesson-diagram__mobile {
+    display: flex;
+  }
+  .lesson-diagram figcaption {
+    display: none;
+  }
+}

@@ -63,3 +63,57 @@
     - 按顺序说出一个 step 的四段：取数 → 前向 → 反向 → 同步更新
     - 算清训练显存四件套（权重 / 梯度 / 优化器状态 / 激活），知道为什么比推理多吃三份
     - 训练慢或炸显存时，能先定位到通信、micro-batch 还是学习率
+
+01_hardware_architecture/02_latency_pyramid:
+  goals:
+    - 记住七层访存里最快和最慢差几个数量级（ns → ms），并能按顺序排出来
+    - 拿到一句「模型很慢」，能先判断是算不动、搬不动还是送不到
+    - 知道为什么显存只差一级，性能就差一个台阶
+
+06_llm_theory_and_fundamentals/01_llm_basics:
+  goals:
+    - 说清「文字接龙」到底在算什么：下一个 token 的概率分布
+    - 会调温度：低温更稳、高温更飘，并能说出它和 top-p 的分工
+    - 知道 token / embedding / attention 各自在链路里的位置
+
+07_rag_and_tools/01_rag_basics:
+  goals:
+    - 画出 RAG 的五步：切分 → 向量化 → 检索 → 拼上下文 → 生成
+    - 判断一个需求该微调还是该上 RAG：看知识更新速度与要的是格式还是事实
+    - 检索效果差时，先修切分与召回，而不是先换模型
+
+08_agentic_system/01_agent_basics:
+  goals:
+    - 说清 Agent 与「一次问答」的差别：下一步做什么由它自己决定
+    - 顺着 ReAct 循环讲完一次工具调用的回合：想 → 做 → 看结果
+    - 知道上下文工程与 MCP 各自解决什么问题
+
+06_llm_theory_and_fundamentals/02_transformer:
+  goals:
+    - 跟着一个 token 走完一层：Q/K/V → 注意力 → FFN → 残差
+    - 解释位置编码为什么必须有，RoPE 到底在旋转什么
+    - 指出 KV Cache 是从哪一步省出来的（接第 3 课）
+
+05_model_training_and_fine_tuning/04_alignment:
+  goals:
+    - 说清对齐在优化什么：符合人类偏好，而不只是「更准」
+    - 分清 PPO / DPO / GRPO 各要几个模型、显存差在哪
+    - 会调 β：太大不敢学，太小容易跑偏
+
+ml_basics/01_ml_map:
+  goals:
+    - 说清 AI / ML / DL / RL 的包含关系，不再混着用
+    - 分清监督、无监督、强化学习各自的数据长什么样
+    - 知道泛化是什么，以及训练集 / 验证集 / 测试集为什么要三分
+
+ml_basics/02_neural_network:
+  goals:
+    - 亲手调出过拟合，并说清它的样子：训练 loss 降、验证 loss 升
+    - 知道「深」换来了什么表达能力，代价是什么
+    - 说清 CNN / RNN / Transformer 各自为解决什么问题被发明出来
+
+ml_basics/03_rl_basics:
+  goals:
+    - 说清强化学习与监督学习的根本差别：没有标准答案，只有奖励
+    - 解释探索与利用的取舍，知道 ε-greedy 在干什么
+    - 知道从 Q-learning 到 GRPO 这条线一直在解决什么问题

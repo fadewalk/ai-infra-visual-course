@@ -41,3 +41,25 @@
     - 会算一段视频的 token 数，并说清它为什么是注意力成本的分母
     - 分清扩散（SDE，路径弯、步数多）与流匹配（ODE，可整流拉直、少步采样）
     - 拿到「视频太慢」，能按缓存 / 量化 / 并行三条线给出对策而不是只砍步数
+
+09_inference_system/02_parallelism:
+  diagram:
+    file: parallel-strategy
+    title: 70B 怎么切给 8 张卡
+    height: 1080
+    caption: 点节点看四种切法：切的是不同维度，代价都落在通信上
+  goals:
+    - 拿到「70B 塞不进 8 张卡」，先算权重占用（fp16 140 GB），再决定切哪个维度
+    - 说清 DP / TP / PP / EP 各切什么，以及各自的通信代价落在哪
+    - 能解释「机内优先 TP、跨机用 PP」这条经验规则是怎么来的
+
+05_model_training_and_fine_tuning/01_training_loop:
+  diagram:
+    file: train-loop
+    title: 一个训练 step 里发生了什么
+    height: 800
+    caption: 鼠标停在节点上看说明：四段各有各的瓶颈
+  goals:
+    - 按顺序说出一个 step 的四段：取数 → 前向 → 反向 → 同步更新
+    - 算清训练显存四件套（权重 / 梯度 / 优化器状态 / 激活），知道为什么比推理多吃三份
+    - 训练慢或炸显存时，能先定位到通信、micro-batch 还是学习率

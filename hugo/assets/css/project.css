@@ -181,3 +181,9 @@
     display: none;
   }
 }
+
+/* 交互图解：iframe 固定宽渲染、等比缩放，避免栏宽变化时被裁底 */
+.lesson-diagram__frame{position:relative;overflow:hidden;border-radius:12px}
+.lesson-diagram__frame iframe{display:block;width:1100px;border:0;transform-origin:top left}
+/* 嵌入的交互图：宽度跟栏宽，高度由脚本按内容撑开 */
+.lesson-diagram__frame iframe{width:100%!important;transform:none!important}

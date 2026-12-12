@@ -126,7 +126,7 @@
     <ul>
       <li><a href="https://github.com/ForceInjection/AI-fundamentals/blob/main/09_inference_system/cost_analysis/llm_api_pricing_analysis.md">推理成本分析（OpenRouter 数据）</a></li>
       <li><a href="https://github.com/ForceInjection/AI-fundamentals/blob/main/09_inference_system/cost_analysis/deepseek_inference_cluster_unit_economics.md">DeepSeek 推理集群单卡经济学</a>——真实生产口径的算账范本</li>
-      <li><a href="https://github.com/ForceInjection/AI-fundamentals/blob/main/99_misc/token_factory_talk/talk-illustrated.md">Token Factory 图文讲解</a>——成本革命的完整叙事</li>
+      <li><a href="https://github.com/ForceInjection/AI-fundamentals/blob/main/99_misc/token_factory_talk/talk-illustrated-1.0.md">Token Factory 图文讲解</a>——成本革命的完整叙事</li>
     </ul>
   </div>
 </div>

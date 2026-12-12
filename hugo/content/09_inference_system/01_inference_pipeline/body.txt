@@ -130,9 +130,9 @@
     <b>延伸阅读（本仓库硬核版）</b>
     <ul>
       <li><a href="https://github.com/ForceInjection/AI-fundamentals/blob/main/09_inference_system/prefill_decode/prefill_decode_visual.html">Prefill 与 Decode 交互可视化（官方版）</a> — 每步矩阵形状与计算量推导</li>
-      <li><a href="https://github.com/ForceInjection/AI-fundamentals/blob/main/09_inference_system/kv_cache/01_concepts/basic/kv_cache_basics.md">KV Cache 原理简介</a></li>
+      <li><a href="https://github.com/ForceInjection/AI-fundamentals/blob/main/09_inference_system/kv_cache/01_concepts/01_basic/01_kv_cache_basics.md">KV Cache 原理简介</a></li>
       <li><a href="https://github.com/ForceInjection/AI-fundamentals/blob/main/09_inference_system/prefill_decode/continuous_batching.md">Continuous Batching 深度解析</a></li>
-      <li><a href="https://github.com/ForceInjection/AI-fundamentals/blob/main/09_inference_system/kv_cache/01_concepts/capacity_planning/hbm_kv_pool_concurrency.md">L1 KV Pool 与系统并发上限</a> — 把本课的"容量红线"变成生产公式</li>
+      <li><a href="https://github.com/ForceInjection/AI-fundamentals/blob/main/09_inference_system/kv_cache/01_concepts/10_capacity_planning/01_hbm_kv_pool_concurrency.md">L1 KV Pool 与系统并发上限</a> — 把本课的"容量红线"变成生产公式</li>
     </ul>
   </div>
 </div>

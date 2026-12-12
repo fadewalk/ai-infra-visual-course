@@ -78,7 +78,7 @@
     </div>
     <div class="warn" id="warn" hidden></div>
     <div class="formula" id="formula"></div>
-    <p class="note">口径说明：KV 每 token = 2 × 层数 × KV头数×头维 × 精度字节；预设值按 Llama 系公开结构估算（MHA/GQA 差别巨大——这就是 GQA 存在的意义）。未计激活值与框架碎片，生产规划请再打 7–8 折。对应上游文章：<a href="https://github.com/ForceInjection/AI-fundamentals/blob/main/09_inference_system/kv_cache/01_concepts/capacity_planning/hbm_kv_pool_concurrency.md">L1 KV Pool 与系统并发上限</a>。</p>
+    <p class="note">口径说明：KV 每 token = 2 × 层数 × KV头数×头维 × 精度字节；预设值按 Llama 系公开结构估算（MHA/GQA 差别巨大——这就是 GQA 存在的意义）。未计激活值与框架碎片，生产规划请再打 7–8 折。对应上游文章：<a href="https://github.com/ForceInjection/AI-fundamentals/blob/main/09_inference_system/kv_cache/01_concepts/10_capacity_planning/01_hbm_kv_pool_concurrency.md">L1 KV Pool 与系统并发上限</a>。</p>
   </div>
 
   <div class="foot">

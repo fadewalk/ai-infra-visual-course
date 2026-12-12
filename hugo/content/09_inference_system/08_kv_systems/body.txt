@@ -62,10 +62,10 @@
   <div class="stage">
     <ol style="font-size:13px;margin:0;padding-left:20px">
       <li><a href="https://github.com/ForceInjection/AI-fundamentals/blob/main/09_inference_system/kv_cache/README.md">KV Cache 技术体系总览</a></li>
-      <li><a href="https://github.com/ForceInjection/AI-fundamentals/blob/main/09_inference_system/kv_cache/01_concepts/offloading/01_kv_offloading.md">vLLM Offloading vs LMCache 对比</a> —— 两条路线的分水岭</li>
-      <li><a href="https://github.com/ForceInjection/AI-fundamentals/blob/main/09_inference_system/kv_cache/02_systems/lmcache/lmcache_overview.md">LMCache 架构概览</a>（系列很长，按兴趣选后端源码篇）</li>
-      <li><a href="https://github.com/ForceInjection/AI-fundamentals/blob/main/09_inference_system/kv_cache/02_systems/mooncake/mooncake_architecture.md">Mooncake 架构详解</a></li>
-      <li><a href="https://github.com/ForceInjection/AI-fundamentals/blob/main/09_inference_system/kv_cache/02_systems/tair_kvcache/tair-kvcache-architecture-design.md">Tair KVCache 深度分析</a></li>
+      <li><a href="https://github.com/ForceInjection/AI-fundamentals/blob/main/09_inference_system/kv_cache/01_concepts/07_offloading/01_kv_offloading.md">vLLM Offloading vs LMCache 对比</a> —— 两条路线的分水岭</li>
+      <li><a href="https://github.com/ForceInjection/AI-fundamentals/blob/main/09_inference_system/kv_cache/02_systems/01_lmcache/01_lmcache_overview.md">LMCache 架构概览</a>（系列很长，按兴趣选后端源码篇）</li>
+      <li><a href="https://github.com/ForceInjection/AI-fundamentals/blob/main/09_inference_system/kv_cache/02_systems/04_mooncake/01_mooncake_architecture.md">Mooncake 架构详解</a></li>
+      <li><a href="https://github.com/ForceInjection/AI-fundamentals/blob/main/09_inference_system/kv_cache/02_systems/02_tair_kvcache/01_tair-kvcache-architecture-design.md">Tair KVCache 深度分析</a></li>
     </ol>
   </div>
 

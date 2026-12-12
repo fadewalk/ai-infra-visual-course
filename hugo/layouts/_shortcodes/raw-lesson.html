@@ -27,7 +27,9 @@
 
 {{- with $teach.diagram }}
 <figure class="lesson-diagram">
-  <iframe src="{{ printf "diagrams/%s.html" .file | relURL }}" title="{{ .title }}" loading="lazy" height="{{ .height | default 900 }}" allowfullscreen></iframe>
+  <div class="lesson-diagram__frame">
+    <iframe src="{{ printf "diagrams/%s.html" .file | relURL }}" title="{{ .title }}" loading="lazy" height="{{ .height | default 900 }}" allowfullscreen></iframe>
+  </div>
   <a class="lesson-diagram__mobile" href="{{ printf "diagrams/%s.html" .file | relURL }}" target="_blank" rel="noopener">
     <strong>{{ .title }}</strong>
     <span>屏幕太窄，图会糊——点开全屏交互图解 ↗</span>
@@ -37,6 +39,43 @@
     <a href="{{ printf "diagrams/%s.html" .file | relURL }}" target="_blank" rel="noopener">新窗口打开 ↗</a>
   </figcaption>
 </figure>
+<script>
+/* 图是独立 HTML：栏宽变窄时它会重排变高，固定 height 会裁底。
+   同源读真实高度再撑开 iframe；图内的说明卡在全屏版里看，嵌入时隐藏，避免二次占高。 */
+(function () {
+  var s = document.currentScript, fig = s && (s.closest('figure') || s.previousElementSibling);
+  if (!fig) return;
+  var f = fig.querySelector('iframe');
+  if (!f) return;
+  function fit() {
+    try {
+      var d = f.contentDocument;
+      if (!d || !d.documentElement) return;
+      /* scrollHeight 会被 min-height:100vh 撑满，改为量最后一个可见块的底边 */
+      var bottom = 0;
+      for (var i = 0; i < d.body.children.length; i++) {
+        var el = d.body.children[i];
+        if (el.tagName === 'SCRIPT' || el.tagName === 'STYLE') continue;
+        var r = el.getBoundingClientRect();
+        if (r.height > 0) bottom = Math.max(bottom, r.bottom + (d.defaultView.scrollY || 0));
+      }
+      var h = bottom > 300 ? Math.ceil(bottom) + 8 : d.documentElement.scrollHeight;
+      if (Math.abs(h - f.clientHeight) > 4) f.style.height = h + 'px';
+    } catch (e) {}
+  }
+  f.addEventListener('load', function () {
+    try {
+      var d = f.contentDocument;
+      var st = d.createElement('style');
+      st.textContent = '.cards{display:none!important}';
+      d.head.appendChild(st);
+    } catch (e) {}
+    fit(); setTimeout(fit, 500);
+  });
+  var t;
+  window.addEventListener('resize', function () { clearTimeout(t); t = setTimeout(fit, 150); });
+})();
+</script>
 {{- end }}
 
 <div class="lesson td-content">{{ $r.Content | safeHTML }}</div>

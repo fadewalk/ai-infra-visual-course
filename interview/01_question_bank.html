@@ -130,7 +130,7 @@
     {c:'cost',cat:'成本与容量',cc:'var(--red)',q:[
       {t:'$/M token 的成本公式？三个杠杆各对应什么优化？',d:2,a:['成本=月租÷(吞吐×利用率)','量化/批处理→提吞吐；错峰+前缀缓存→提利用率；PD 分离按需配比→降月租','把"SM 低/浪费"翻译成"每月多烧 $X"是推动立项的语言'],ref:'$/token 速算 · '+S+'09_inference_system/05_cost_calc.html'},
       {t:'业务方说"要支持 1 万并发用户"，你怎么做容量规划？',d:3,a:['先问清：并发是"同时在打字"还是"同时会话"？会话长度分布？','会话口径：并发=同时活跃会话数，受 KV 显存硬约束（KV 计算器）；吞吐口径：token/s 需求÷单机吞吐=机器数','留 20-30% 余量，TTFT P99 单独验证'],ref:'KV 计算器 + 第 3 课'},
-      {t:'为什么说"一切 AI Infra 优化的终点是降低每 token 成本"？',d:2,a:['四年 token 价格降约百倍=架构(MLA/MoE)×硬件(FP4/HBM)×引擎(批处理/投机解码)×系统(PD分离/缓存)四层杠杆相乘','SRE 的每个决策最终都落在这个公式上'],ref:'Token Factory 叙事 · '+B+'99_misc/token_factory_talk/talk-illustrated.md'}
+      {t:'为什么说"一切 AI Infra 优化的终点是降低每 token 成本"？',d:2,a:['四年 token 价格降约百倍=架构(MLA/MoE)×硬件(FP4/HBM)×引擎(批处理/投机解码)×系统(PD分离/缓存)四层杠杆相乘','SRE 的每个决策最终都落在这个公式上'],ref:'Token Factory 叙事 · '+B+'99_misc/token_factory_talk/talk-illustrated-1.0.md'}
     ]}
   ];
   var SYS=[

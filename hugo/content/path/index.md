@@ -60,6 +60,7 @@ toc_hide: true
 5. [加餐 · GPU 调度器四选一](/04_cloud_native_ai_platform/03b_scheduler_choice/)
 6. [导读 · LWS 与 llm-d](/04_cloud_native_ai_platform/04_lws_llmd/)
 7. [导读 · AI 存储三篇](/04_cloud_native_ai_platform/05_storage/)
+8. [加餐 · GitOps 与 Argo CD](/04_cloud_native_ai_platform/06_gitops_argocd/)
 
 ## 第 4 段 · 训练
 

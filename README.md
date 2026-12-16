@@ -26,7 +26,7 @@
 | 加餐 | **GPU 调度器四选一** —— Kueue/Volcano/KAI/Koordinator 三层拼图 + 缺层故障模拟 | [04_cloud_native_ai_platform/03b_scheduler_choice](https://fadewalk.github.io/ai-infra-visual-course/04_cloud_native_ai_platform/03b_scheduler_choice/) |
 | 加餐 | **硬件与网络四页**：PCIe/CXL · GPUDirect · NVLink · IB/RDMA · **NCCL 导读** | [01_hardware_architecture/03_pcie_cxl](https://fadewalk.github.io/ai-infra-visual-course/01_hardware_architecture/03_pcie_cxl/) 等同目录 |
 | 加餐 | **推理深入**：Batching/PagedAttention · $/token 成本速算 · 引擎与 KV 系统导读 | [09_inference_system/04_batching_attention](https://fadewalk.github.io/ai-infra-visual-course/09_inference_system/04_batching_attention/) 等 |
-| 加餐 | **其余**：芯片三路线对比 · LWS/llm-d · 存储三篇 · 70B 复盘 · NPU 对照 · 各章导读 | [index](https://fadewalk.github.io/ai-infra-visual-course/) 完整目录 |
+| 加餐 | **其余**：芯片三路线对比 · LWS/llm-d · 存储三篇 · **GitOps 与 Argo CD** · 70B 复盘 · NPU 对照 · 各章导读 | [index](https://fadewalk.github.io/ai-infra-visual-course/) 完整目录 |
 | 加餐 | **视频是怎么生成的** —— 3D token 暴涨计算器 · 去噪/整流采样动画 · 缓存/量化/并行三块成本 | [12_video_generation/01_video_map](https://fadewalk.github.io/ai-infra-visual-course/12_video_generation/01_video_map/) |
 | 新课 | **AI 编译器是怎么回事** —— 算子融合动画（吸收 ZOMI/微软课程） | [10_ai_related_course/03_ai_compiler](https://fadewalk.github.io/ai-infra-visual-course/10_ai_related_course/03_ai_compiler/) |
 | 导读 | **外部优质教程地图** —— Datawhale/ZOMI/微软课程的价值判断与接入时机 | [10_ai_related_course/02_external_courses](https://fadewalk.github.io/ai-infra-visual-course/10_ai_related_course/02_external_courses/) |
@@ -66,7 +66,7 @@ tools/gen_changelog.py     生成 hugo/content/changelog/{index.md,body.txt}
 tools/check_quizzes.py     测验体检：选项长度、正确项位置、data-why 覆盖率（--core 只查 14 节核心课）
 tools/build_review_bank.py 把全站测验抽成 review.html 的内嵌题库（--check 供 CI）
 QUIZ-STYLE.md              测验设计规范（选项等长、位置轮换、每题一句解释）
-review.html                间隔复习：114 题按 10 分钟→30 天抽题，跨章节混排
+review.html                间隔复习：117 题按 10 分钟→30 天抽题，跨章节混排
 hugo/                  Hugo 源站：hugo.yaml、layouts、assets/css/project.css、data/home/zh.yaml
 ```
 

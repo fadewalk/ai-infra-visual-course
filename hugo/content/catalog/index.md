@@ -51,6 +51,7 @@ toc_hide: true
 - [加餐 · GPU 调度器四选一](/04_cloud_native_ai_platform/03b_scheduler_choice/)　Kueue / Volcano / KAI / Koordinator：三层拼图 + 缺层故障模拟
 - [导读 · LWS 与 llm-d](/04_cloud_native_ai_platform/04_lws_llmd/)　K8s 上跑分布式推理的骨架
 - [导读 · AI 存储三篇](/04_cloud_native_ai_platform/05_storage/)　JuiceFS / 3FS / ICMS 一页通
+- [加餐 · GitOps 与 Argo CD](/04_cloud_native_ai_platform/06_gitops_argocd/)　对账回路交互 · Auto-Sync / Self-Heal · Flux 与 Argo Rollouts 选型
 
 ## 05 · 模型训练与微调
 

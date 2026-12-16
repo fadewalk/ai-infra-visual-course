@@ -1,0 +1,441 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>加餐 · GitOps 与 Argo CD —— 让集群永远长成 Git 里写的样子</title>
+<style>
+  :root{
+    --bg:#f6f7f9; --fg:#1a1d23; --muted:#5c6470; --card:#ffffff; --border:#e2e5ea;
+    --blue:#2563eb; --green:#059669; --orange:#d97706; --red:#dc2626; --purple:#7c3aed; --chip:#eef1f5;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{ --bg:#1b212b; --fg:#dce2ea; --muted:#9aa5b1; --card:#242c38; --border:#3b4654; --chip:#2b3440; }
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--fg);font-family:system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;line-height:1.7}
+  .wrap{max-width:1020px;margin:0 auto;padding:20px 16px 72px}
+  a{color:var(--blue)}
+  .crumbs{font-size:13px;color:var(--muted);margin-bottom:14px}
+  .crumbs a{color:var(--muted)}
+  h1{font-size:26px;margin:6px 0 4px}
+  .subtitle{color:var(--muted);margin:0 0 24px}
+  h2{font-size:19px;margin:36px 0 12px;border-left:4px solid var(--orange);padding-left:10px}
+  h3{font-size:15px;margin:0 0 8px}
+  .stage{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:18px;margin:12px 0}
+  .ctl{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+  button{font:inherit;cursor:pointer;border:1px solid var(--border);background:var(--card);color:var(--fg);border-radius:8px;padding:6px 14px}
+  button:hover{border-color:var(--blue)}
+  button.primary{background:var(--blue);border-color:var(--blue);color:#fff}
+  button:disabled{opacity:.45;cursor:not-allowed}
+  .switch{display:inline-flex;align-items:center;gap:5px;font-size:12.5px;border:1px solid var(--border);border-radius:8px;padding:5px 10px;background:var(--chip);cursor:pointer}
+  .track{display:grid;grid-template-columns:1fr 34px 1fr 34px 1fr;gap:6px;align-items:stretch;margin:6px 0 12px}
+  .node{border:1px solid var(--border);border-radius:10px;padding:12px;background:var(--chip);min-width:0}
+  .node .tag{font-size:11px;color:var(--muted);letter-spacing:.04em;text-transform:uppercase}
+  .node b{display:block;font-size:14px;margin:2px 0 6px}
+  .node .state{font-size:12.5px;line-height:1.9}
+  .node .state span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .node.git{border-top:3px solid var(--purple)}
+  .node.ctrl{border-top:3px solid var(--blue);text-align:center}
+  .node.cls{border-top:3px solid var(--green)}
+  .conn{display:flex;flex-direction:column;justify-content:center;align-items:center;font-size:10px;color:var(--muted);text-align:center;line-height:1.4}
+  .conn .line{font-size:18px;line-height:1}
+  .badge{display:inline-block;font-size:12px;font-weight:600;border-radius:999px;padding:2px 12px;margin:2px 0 4px;background:var(--chip);border:1px solid var(--border)}
+  .badge.ok{color:var(--green);border-color:var(--green)}
+  .badge.warn{color:var(--orange);border-color:var(--orange)}
+  .console{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12.5px;background:var(--chip);border:1px solid var(--border);border-radius:8px;padding:10px 12px;min-height:74px;white-space:pre-wrap;line-height:1.75}
+  .console .ok{color:var(--green)}
+  .console .warn{color:var(--orange)}
+  .flow{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:13px;margin:8px 0}
+  .flow .n{border:1px solid var(--border);background:var(--chip);border-radius:8px;padding:6px 10px}
+  .flow .n b{display:block;font-size:12.5px}
+  .flow .n span{font-size:11px;color:var(--muted)}
+  .flow .s{color:var(--muted);font-size:12px}
+  .steps{display:grid;gap:10px;grid-template-columns:1fr}
+  @media(min-width:760px){.steps.c4{grid-template-columns:repeat(4,1fr)}}
+  .step{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:12px 14px}
+  .step .no{font-size:11px;color:var(--orange);font-weight:700;letter-spacing:.06em}
+  .step b{display:block;font-size:14px;margin:2px 0 4px}
+  .step p{margin:0;font-size:12.5px;color:var(--muted)}
+  .grid{display:grid;gap:12px;grid-template-columns:1fr}
+  @media(min-width:700px){.grid.c2{grid-template-columns:repeat(2,1fr)}}
+  .kcard{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:12px 14px}
+  .kcard h4{margin:0 0 6px;font-size:14px;color:var(--orange)}
+  .kcard p{margin:0 0 6px;font-size:13px}
+  .kcard .ana{font-size:12px;color:var(--muted);border-top:1px dashed var(--border);padding-top:6px;margin:0}
+  .code{background:var(--chip);border:1px solid var(--border);border-radius:10px;padding:12px 14px;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12.5px;line-height:1.6;overflow:auto;margin:10px 0;white-space:pre}
+  .code .c{color:var(--muted)}
+  table{width:100%;border-collapse:collapse;font-size:13px}
+  th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--border);vertical-align:top}
+  th{color:var(--muted);font-weight:500;font-size:12px}
+  .two{display:grid;grid-template-columns:1fr;gap:12px}
+  @media(min-width:700px){.two{grid-template-columns:repeat(2,1fr)}}
+  .verdictbox{border:1px solid var(--border);border-left:4px solid var(--blue);border-radius:10px;padding:12px 14px;background:var(--card);font-size:13px}
+  .verdictbox b{color:var(--blue)}
+  .quiz{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:14px 16px;margin:10px 0}
+  .quiz p{margin:0 0 10px;font-size:14px}
+  .opt{display:block;width:100%;text-align:left;margin:6px 0;padding:8px 12px}
+  .opt.right{border-color:var(--green);color:var(--green)}
+  .opt.wrong{border-color:var(--red);color:var(--red)}
+  .verdict{display:block;margin-top:10px;font-size:13px;line-height:1.7}
+  .verdict.ok{color:var(--green)} .verdict.bad{color:var(--red)}
+  .must{margin:0;padding-left:20px;font-size:13.5px}
+  .must li{margin:8px 0}
+  .must b{color:var(--fg)}
+  .note{font-size:12px;color:var(--muted)}
+  .foot{margin-top:36px;padding-top:14px;border-top:1px solid var(--border);font-size:13px;color:var(--muted)}
+  .foot ul{margin:6px 0;padding-left:18px}
+  .nav{display:flex;justify-content:space-between;gap:12px;margin-top:24px}
+
+  /* ---- 移动端适配 ---- */
+  @media(max-width:720px){
+    .wrap{padding:14px 12px 56px}
+    h1{font-size:22px}
+    h2{font-size:17px}
+    .track{grid-template-columns:1fr;gap:6px}
+    .conn{flex-direction:row;gap:6px;padding:2px 0}
+    .conn .line{transform:rotate(90deg)}
+    .stage{overflow-x:auto}
+    .ctl{gap:6px}
+    button{padding:7px 12px}
+    table{font-size:12px}
+    th,td{padding:6px 8px}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="crumbs"><a href="../index.html">← 返回课程目录</a> · 加餐 · 云原生 AI 平台</div>
+  <h1>GitOps 与 Argo CD</h1>
+  <p class="subtitle">CI 把代码送进 Git，GitOps 让 Kubernetes 永远长成 Git 里写的样子。一条「对账回路」，回答两个问题：谁改过线上？出问题怎么回滚？</p>
+
+  <h2>一、先动手：看一条对账回路</h2>
+  <p class="note" style="margin-top:-4px">Git 里是<b>期望状态</b>（Desired State），集群里是<b>实际状态</b>（Live State），Argo CD 是夹在中间不停对账的控制器。点按钮亲手制造「漂移」和「发布」：</p>
+  <div class="stage">
+    <div class="ctl">
+      <button class="primary" id="btnGit">① Git 提交新版本 v2</button>
+      <button id="btnDrift">② 有人 kubectl 改副本成 5</button>
+      <button id="btnSync">手动 Sync</button>
+      <label class="switch"><input type="checkbox" id="autoSync" checked> Auto-Sync</label>
+      <label class="switch"><input type="checkbox" id="selfHeal" checked> Self-Heal</label>
+      <button id="btnReset">重置</button>
+    </div>
+    <div class="track">
+      <div class="node git">
+        <div class="tag">Git 仓库 · 期望状态</div>
+        <b>部署清单</b>
+        <div class="state" id="gitState"></div>
+      </div>
+      <div class="conn"><span class="line">⇄</span><span>拉取 / 比较</span></div>
+      <div class="node ctrl">
+        <div class="tag">Argo CD · 控制面</div>
+        <b>Reconcile Loop</b>
+        <div id="syncStatus" class="badge ok">Synced</div>
+        <div class="note" id="ctrlHint">期望 = 实际</div>
+      </div>
+      <div class="conn"><span class="line">→</span><span>Sync 下发</span></div>
+      <div class="node cls">
+        <div class="tag">Kubernetes · 实际状态</div>
+        <b>运行中的负载</b>
+        <div class="state" id="liveState"></div>
+      </div>
+    </div>
+    <div class="console" id="demoLog"></div>
+    <p class="note" style="margin:8px 0 0">🧠 记住两个开关的分工：<b>Auto-Sync</b> 管「Git 变了，自动发布」；<b>Self-Heal</b> 管「有人手改了集群，自动拉回」。自愈不是银弹——它依赖你信任 Git，所以 Git 的改动必须走 PR 审阅。</p>
+  </div>
+
+  <h2>二、四句话记住 GitOps</h2>
+  <div class="steps c4">
+    <div class="step"><div class="no">01 · 声明式</div><b>写「要什么」</b><p>YAML 描述期望状态，不写「怎么一步步做」的脚本。</p></div>
+    <div class="step"><div class="no">02 · 版本化</div><b>Git 是唯一事实源</b><p>改配置 = 提 PR；审计看 git log；回滚看 git revert。</p></div>
+    <div class="step"><div class="no">03 · 拉取式</div><b>集群主动来拉</b><p>Agent 跑在集群里，CI 不持有集群管理员凭据。</p></div>
+    <div class="step"><div class="no">04 · 持续对账</div><b>不一致就拉回</b><p>不是一次性部署，而是每几十秒比较一次并自愈。</p></div>
+  </div>
+  <div class="stage" style="margin-top:12px">
+    <h3>传统 Push CI/CD vs Pull GitOps：钥匙在谁手里</h3>
+    <div class="flow">
+      <div class="n"><b>CI 流水线</b><span>build + 持 kubeconfig</span></div><span class="s">→ kubectl apply →</span>
+      <div class="n"><b>集群</b><span>被动接收变更</span></div>
+      <span class="s" style="margin-left:auto">❌ 每个 CI 都要有集群钥匙，泄露面大</span>
+    </div>
+    <div class="flow" style="margin-bottom:0">
+      <div class="n"><b>CI 流水线</b><span>build + 只写 Git</span></div><span class="s">→ 提交 YAML →</span>
+      <div class="n"><b>Git 仓库</b><span>期望状态 + 审阅记录</span></div><span class="s">← 拉取 ←</span>
+      <div class="n"><b>集群内 Agent</b><span>Argo CD / Flux</span></div>
+      <span class="s" style="margin-left:auto">✅ 集群凭据不出集群</span>
+    </div>
+  </div>
+
+  <h2>三、Argo CD：必须认识的六个概念</h2>
+  <div class="grid c2">
+    <div class="kcard"><h4>Application（CRD）</h4><p>一条「把哪个 Git 路径，同步到哪个集群的哪个 namespace」的绑定关系。</p><p class="ana">🧠 类比：一份带自动对账的发布单。</p></div>
+    <div class="kcard"><h4>Sync Status × Health Status</h4><p>两个互相独立的维度：Sync 看「像不像 Git」，Health 看「跑得好不好」。</p><p class="ana">🧠 像不像 ≠ 活没活。</p></div>
+    <div class="kcard"><h4>Sync Waves 与 Hooks</h4><p>用注解 <code>argocd.argoproj.io/sync-wave</code> 分批下发：先 Namespace / CRD，再 Operator，最后业务。</p><p class="ana">🧠 PreSync → Sync → PostSync，像上线步骤单。</p></div>
+    <div class="kcard"><h4>Auto-Sync / Self-Heal / Prune</h4><p>Auto-Sync 自动应用 Git 变更；Self-Heal 拉回人工漂移；Prune 删除 Git 里已删掉的资源。</p><p class="ana">🧠 Prune 要谨慎：删错一行 YAML 可能下线服务。</p></div>
+    <div class="kcard"><h4>ApplicationSet</h4><p>用一个模板按集群、Git 目录或 PR 批量生成 Application，适合多集群/多团队。</p><p class="ana">🧠 一个模板，N 个环境。</p></div>
+    <div class="kcard"><h4>Projects 与 RBAC</h4><p>AppProject 限定可用的 Git 仓库、目标集群和 namespace，给多团队做隔离。</p><p class="ana">🧠 谁能改哪片集群，写进策略里。</p></div>
+  </div>
+
+  <div class="two" style="margin-top:12px">
+    <div class="verdictbox">
+      <b>组合一：OutOfSync + Healthy</b><br>
+      集群跑得好好的（旧版 v1），但 Git 已经写了 v2，还没同步。这是<b>正常的待发布状态</b>。
+    </div>
+    <div class="verdictbox" style="border-left-color:var(--orange)">
+      <b style="color:var(--orange)">组合二：Synced + Degraded</b><br>
+      清单已经和 Git 完全一致，但 Pod CrashLoopBackOff / 探针失败。<b>同步成功 ≠ 上线成功</b>。
+    </div>
+  </div>
+
+  <h3 style="margin-top:18px">一个最小可用的 Application</h3>
+  <div class="code">apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: vllm-serving
+  namespace: argocd
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/acme/ai-platform.git
+    targetRevision: main
+    path: apps/inference/vllm        <span class="c"># Git 里的期望状态目录</span>
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: inference
+  syncPolicy:
+    automated:
+      prune: true                   <span class="c"># Git 删掉的资源，集群也删</span>
+      selfHeal: true                <span class="c"># 集群被人手改，自动拉回</span>
+    syncOptions:
+      - CreateNamespace=true
+    retry:
+      limit: 3
+      backoff: {duration: 10s, factor: 2}</div>
+  <p class="note">💡 进阶：Argo CD 还能用 Kustomize / Helm 渲染 Git 里的清单；Sync Wave 用注解排序，例如 <code>metadata.annotations["argocd.argoproj.io/sync-wave"]: "-1"</code> 让 CRD 先于业务部署。</p>
+
+  <h2>四、Flux CD、Argo Rollouts 与选型</h2>
+  <div class="two">
+    <div class="kcard">
+      <h4>Flux CD：GitOps Toolkit 路线</h4>
+      <p>把能力拆成一组控制器：<b>source-controller</b> 拉 Git/Helm/OCI 源，<b>kustomize-controller</b> 渲染并对账，<b>helm-controller</b> 管 HelmRelease，<b>notification-controller</b> 发通知。</p>
+      <p class="ana">🧠 特点：轻量、CRD 原生、没有中心 UI，适合「GitOps 就是平台底座」的工程团队。</p>
+    </div>
+    <div class="kcard">
+      <h4>Argo Rollouts：把发布做成实验</h4>
+      <p>替代 Deployment 做渐进式发布：金丝雀按 10% → 25% → 50% → 100% 放量，每一步可 pause，并跑 <b>AnalysisRun</b> 查 Prometheus 指标，不达标自动回滚。</p>
+      <p class="ana">🧠 Deployment 只会滚动重启；Rollouts 会看指标、敢暂停、能回滚。</p>
+    </div>
+  </div>
+
+  <div class="stage" style="padding:0;overflow:auto;margin-top:12px">
+    <table>
+      <thead><tr><th>对比项</th><th>Argo CD</th><th>Flux CD</th></tr></thead>
+      <tbody>
+        <tr><td><b>架构</b></td><td>中心化控制面 + API Server + Web UI</td><td>一组独立控制器，组合成 GitOps Toolkit</td></tr>
+        <tr><td><b>配置方式</b></td><td>Application / ApplicationSet YAML + UI</td><td>GitRepository / Kustomization / HelmRelease CRD</td></tr>
+        <tr><td><b>多租户 / 权限</b></td><td>AppProject + RBAC，UI 上可审阅和手动 Sync</td><td>依赖 Kubernetes RBAC 与 Git 仓库权限，无内置 UI</td></tr>
+        <tr><td><b>渐进发布</b></td><td>配合 Argo Rollouts 做金丝雀 / 蓝绿</td><td>配合 Flagger 做金丝雀 / 蓝绿</td></tr>
+        <tr><td><b>适合场景</b></td><td>多团队共享集群、需要可视化与人工审批门</td><td>平台工程团队、追求轻量 CRD 化和 IaC 一致体验</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <h3 style="margin-top:14px">Argo Rollouts 的金丝雀步骤（示意）</h3>
+  <div class="code">strategy:
+  canary:
+    steps:
+      - setWeight: 10
+      - pause: {duration: 2m}
+      - setWeight: 50
+      - pause: {}                <span class="c"># 无限暂停，等人点「继续」</span>
+    analysis:
+      templates:
+        - templateName: success-rate
+      args:
+        - name: service-name
+          value: vllm-serving</div>
+
+  <h2>五、放到 AI Infra：什么进 Git，什么不进</h2>
+  <div class="stage" style="padding:0;overflow:auto">
+    <table>
+      <thead><tr><th>该进 Git（期望状态）</th><th>不进 Git（数据 / 运行时）</th></tr></thead>
+      <tbody>
+        <tr><td>GPU Operator / device-plugin / DCGM / HAMi / Kueue 配置</td><td>模型权重（放对象存储 / 模型仓库，如 S3、OCI Registry）</td></tr>
+        <tr><td>训练作业模板：RayJob / PyTorchJob、队列与优先级</td><td>训练数据集、checkpoint、日志、实验产物（PVC / 对象存储）</td></tr>
+        <tr><td>推理部署：vLLM / SGLang Deployment、Service、Ingress、HPA</td><td>KV Cache、请求缓存等运行时状态</td></tr>
+        <tr><td>llm-d / 推理网关路由、模型网关策略、限流规则</td><td>明文 Secret（用 Sealed Secrets / SOPS / External Secrets）</td></tr>
+        <tr><td>配额与告警：ResourceQuota、ClusterQueue、Prometheus Rule</td><td>纳管前已存在的集群外资源（要显式标注归类）</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="code">ai-platform/                      <span class="c"># 一个仓库按「集群 / 应用 / 基础设施」分层</span>
+├── clusters/prod/                <span class="c"># 环境入口：引用哪些 app、什么版本</span>
+├── infrastructure/
+│   ├── gpu-operator/
+│   ├── kueue/
+│   └── monitoring/
+├── apps/
+│   ├── inference/vllm/
+│   ├── inference/llm-d/
+│   └── training/ray/
+└── teams/team-a/quotas.yaml</div>
+  <div class="grid c2">
+    <div class="kcard"><h4>坑 1 · 顺序错了</h4><p>CRD 还没装完，业务清单就先下发，结果报错。用 Sync Wave 把基础设施排在前面，或拆成多个 Application。</p></div>
+    <div class="kcard"><h4>坑 2 · Prune 误删</h4><p>开启自动 Prune 后，Git 删掉一个文件，集群就会删对应资源。生产建议先开 Auto-Sync、缓开 Prune，并配好备份。</p></div>
+    <div class="kcard"><h4>坑 3 · 密钥进 Git</h4><p>Secret 明文提交等于公开密码。用 Sealed Secrets / SOPS / External Secrets 把密文或引用提交进 Git。</p></div>
+    <div class="kcard"><h4>坑 4 · Git 和集群互相漂</h4><p>Self-Heal 开着的时候，不要再用 <code>kubectl edit</code> 救火——先改 Git 提 PR，再 Sync；否则你的改动会被悄悄拉回。</p></div>
+  </div>
+
+  <h2>六、常问 · 必须掌握</h2>
+  <div class="stage">
+    <ul class="must">
+      <li><b>GitOps 和普通 CI/CD 的区别？</b>普通 CD 是 CI 推送（push）到集群；GitOps 以 Git 为唯一事实源，由集群内 Agent 拉取（pull）并持续对账，CI 不接触集群凭据。</li>
+      <li><b>OutOfSync 一定说明服务坏了吗？</b>不一定。OutOfSync 只说明「集群和 Git 不一致」，可能是新版本还没 Sync；反过来 Synced 也可能 Degraded，要分开看 Sync 与 Health。</li>
+      <li><b>Auto-Sync 与 Self-Heal 的区别？</b>Auto-Sync 响应 Git 变更自动发布；Self-Heal 负责发现集群被人工改动后自动拉回期望状态，两者独立开关。</li>
+      <li><b>Argo CD 和 Flux 怎么选？</b>要可视化、多团队 RBAC、ApplicationSet 批量管理和人工 Sync 门禁选 Argo CD；喜欢轻量 CRD 组合、无中心 UI、贴近 IaC 工作流选 Flux。</li>
+      <li><b>Argo Rollouts 解决什么问题？</b>把发布从「一次性替换」变成可控实验：按比例放量、每步暂停、自动跑指标分析，异常自动回滚；常与 Argo CD 配合使用。</li>
+    </ul>
+  </div>
+
+  <h2>七、三道自测</h2>
+  <div class="quiz"><p>Q1 · GitOps 采用拉取式（Pull）对账，主要好处是什么？</p>
+    <button class="opt" type="button" data-why="角色正好相反：拉取式的 CI 只写 Git，不持有集群凭据。">CI 持有集群管理员凭据，直接推送到集群中</button>
+    <button class="opt" type="button" data-ok="1" data-why="Agent 在集群内向外拉 Git，CI 只写仓库，凭据不出集群。">集群内 Agent 拉 Git，CI 无凭据</button>
+    <button class="opt" type="button" data-why="期望状态依然保存在 Git，只是下发方向变成拉取。">Git 只存业务代码，不再保存期望状态清单</button>
+    <span class="verdict"></span>
+  </div>
+  <div class="quiz"><p>Q2 · Argo CD 显示 Synced 但 Health 是 Degraded，说明什么？</p>
+    <button class="opt" type="button" data-why="Synced 已说明清单和 Git 一致，问题不在同步。">Git 与集群清单不一致，需要 Sync</button>
+    <button class="opt" type="button" data-why="如果是清单写错，往往应用根本不同步，更谈不上 Synced。">Git 的 YAML 写错，控制器解析失败</button>
+    <button class="opt" type="button" data-ok="1" data-why="同步成功只代表已下发，Pod 运行异常属于健康状态。">清单已按 Git 下发，但负载运行异常</button>
+    <span class="verdict"></span>
+  </div>
+  <div class="quiz"><p>Q3 · 开 Auto-Sync、关 Self-Heal 时，有人手改副本数会怎样？</p>
+    <button class="opt" type="button" data-ok="1" data-why="Auto-Sync 响应 Git 变更，不会自动拉回集群的人工漂移。">状态变 OutOfSync，人工改动保留</button>
+    <button class="opt" type="button" data-why="自动拉回人工漂移是 Self-Heal 的职责，它现在关闭。">自动把副本拉回期望值，显示 Synced</button>
+    <button class="opt" type="button" data-why="Git 历史不会因集群漂移自动变化，也不会触发新发布。">自动改 Git 提交记录，再重新发布</button>
+    <span class="verdict"></span>
+  </div>
+
+  <div class="foot">
+    <b>延伸阅读</b>
+    <ul>
+      <li>本站：<a href="01_k8s_gpu.html">第 4 课 · K8s 上跑 GPU</a> · <a href="03b_scheduler_choice.html">GPU 调度器四选一</a> · <a href="04_lws_llmd.html">LWS 与 llm-d</a> · <a href="https://fadewalk.github.io/ai-infra-atlas/">AI Infra Atlas（看 GitOps 交付层）</a></li>
+      <li>手册：<a href="https://fadewalk.github.io/AI-fundamentals/docs/04_cloud_native_ai_platform/k8s/15_gitops_argocd/">GitOps 与 Argo CD：声明式交付、漂移修正与渐进发布</a></li>
+      <li>上游：<a href="https://github.com/ForceInjection/AI-fundamentals/blob/main/04_cloud_native_ai_platform/k8s/15_gitops_argocd.md">15_gitops_argocd.md</a></li>
+      <li>官方：<a href="https://argo-cd.readthedocs.io/">Argo CD</a> · <a href="https://fluxcd.io/">Flux CD</a> · <a href="https://argo-rollouts.readthedocs.io/">Argo Rollouts</a></li>
+    </ul>
+    <div class="nav"><a href="05_storage.html">← 上一页：AI 存储三篇</a><a href="../05_model_training_and_fine_tuning/03_70b_lessons.html">下一页：70B 训练复盘导读 →</a></div>
+  </div>
+</div>
+<script>
+(function(){
+  var git={ver:1,rep:3}, live={ver:1,rep:3};
+  var autoSync=true, selfHeal=true;
+  var gitState=document.getElementById('gitState'), liveState=document.getElementById('liveState');
+  var statusEl=document.getElementById('syncStatus'), hintEl=document.getElementById('ctrlHint');
+  var logEl=document.getElementById('demoLog');
+  var btnSync=document.getElementById('btnSync');
+  var autoEl=document.getElementById('autoSync'), healEl=document.getElementById('selfHeal');
+  var logs=[];
+
+  function same(){ return git.ver===live.ver && git.rep===live.rep; }
+  function render(){
+    gitState.innerHTML='<span>镜像：v'+git.ver+'</span><span>副本：'+git.rep+'</span>';
+    liveState.innerHTML='<span>镜像：v'+live.ver+'</span><span>副本：'+live.rep+'</span>';
+    var synced=same();
+    statusEl.className='badge '+(synced?'ok':'warn');
+    statusEl.textContent=synced?'Synced':'OutOfSync';
+    hintEl.textContent=synced?'期望 = 实际':'期望 ≠ 实际，等待 Sync';
+    btnSync.disabled=synced;
+    logEl.innerHTML=logs.slice(-4).join('\n');
+  }
+  function log(msg,cls){
+    logs.push('<span class="'+(cls||'')+'">'+msg+'</span>');
+    if(logs.length>12) logs=logs.slice(-8);
+  }
+  function reconcile(fromAuto){
+    if(same()){ log('✓ 对账通过：期望状态 = 实际状态，保持 Synced','ok'); render(); return; }
+    if(fromAuto && !autoSync){
+      log('⚠ Auto-Sync 关闭：检测到 Git 变更 → OutOfSync，等你手动 Sync','warn'); render(); return;
+    }
+    if(fromAuto && autoSync){
+      live.ver=git.ver; live.rep=git.rep;
+      log('⟳ Auto-Sync 触发：Argo CD 把 Git 期望下发到集群 → Synced','ok'); render(); return;
+    }
+    // manual or drift
+    if(!same()){
+      if(live.ver===git.ver && live.rep!==git.rep && autoSync && selfHeal){
+        live.rep=git.rep;
+        log('⟳ Self-Heal 触发：检测到人工漂移，把副本从 '+git.rep+' 拉回期望值 → Synced','ok');
+      } else if(live.ver===git.ver && live.rep!==git.rep){
+        log('⚠ 检测到人工漂移 → OutOfSync'+(selfHeal?'':'，Self-Heal 关闭，改动保留'),'warn');
+      }
+    }
+    render();
+  }
+  document.getElementById('btnGit').addEventListener('click',function(){
+    git.ver=2;
+    log('● Git 提交：期望镜像从 v1 改为 v2');
+    if(autoSync){
+      live.ver=2; live.rep=git.rep;
+      log('⟳ Auto-Sync 接管：集群镜像更新为 v2 → Synced','ok');
+    } else {
+      log('⚠ Auto-Sync 关闭：集群仍是 v1 → OutOfSync','warn');
+    }
+    render();
+  });
+  document.getElementById('btnDrift').addEventListener('click',function(){
+    live.rep=5;
+    log('● 有人 kubectl edit：把集群副本数改成 5（期望仍是 '+git.rep+'）');
+    if(autoSync && selfHeal){
+      live.rep=git.rep;
+      log('⟳ Self-Heal 接管：Argo CD 把副本拉回 '+git.rep+' → Synced','ok');
+    } else {
+      log('⚠ 漂移留存：OutOfSync'+(selfHeal?'，Auto-Sync 关闭不会自愈':'，Self-Heal 关闭不会拉回'),'warn');
+    }
+    render();
+  });
+  btnSync.addEventListener('click',function(){
+    var before=JSON.stringify(live);
+    if(before===JSON.stringify(git)) return;
+    live.ver=git.ver; live.rep=git.rep;
+    log('→ 手动 Sync：集群对齐到 Git 期望状态 → Synced','ok');
+    render();
+  });
+  autoEl.addEventListener('change',function(){
+    autoSync=autoEl.checked;
+    log('⚙ Auto-Sync '+(autoSync?'开启':'关闭'));
+    if(autoSync && git.ver!==live.ver){
+      live.ver=git.ver; live.rep=git.rep;
+      log('⟳ Auto-Sync 生效：集群对齐到 Git 最新版本 → Synced','ok');
+    } else if(autoSync && selfHeal && live.ver===git.ver && live.rep!==git.rep){
+      live.rep=git.rep;
+      log('⟳ Self-Heal 生效：人工漂移被拉回期望值 → Synced','ok');
+    }
+    render();
+  });
+  healEl.addEventListener('change',function(){
+    selfHeal=healEl.checked;
+    log('⚙ Self-Heal '+(selfHeal?'开启':'关闭'));
+    if(selfHeal && autoSync && live.ver===git.ver && live.rep!==git.rep){
+      live.rep=git.rep;
+      log('⟳ Self-Heal 生效：人工漂移被拉回 → Synced','ok');
+    }
+    render();
+  });
+  document.getElementById('btnReset').addEventListener('click',function(){
+    git={ver:1,rep:3}; live={ver:1,rep:3};
+    autoSync=true; selfHeal=true;
+    autoEl.checked=true; healEl.checked=true;
+    logs=['就绪：Git 与集群都是 v1 / 3 副本，状态 Synced。试试点上面的按钮制造变更。'];
+    render();
+  });
+  logs=['就绪：Git 与集群都是 v1 / 3 副本，状态 Synced。试试点上面的按钮制造变更。'];
+  render();
+})();
+</script>
+<script src="../assets/quiz.js"></script>
+<script src="../assets/nav.js"></script>
+</body>
+</html>

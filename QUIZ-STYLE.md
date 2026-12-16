@@ -34,13 +34,13 @@ python3 tools/check_quizzes.py --page 09_inference_system/01_inference_pipeline.
 
 通过线：单题选项最大差 ≤ 2 字，平均长度比 ≤ 1.5，单一位置占比 ≤ 60%，每题都有 `data-why`。
 
-## 当前状态（2026-12-12）
+## 当前状态（2026-12-16）
 
-- 全站 **114 题（38 个页面）**：平均长度比 **1.04**，0 题正确项明显更长，正确项位置 **38/38/38**，114 题全部带 `data-why`，单题选项最大差 **2 字**。
+- 全站 **117 题（39 个页面）**：平均长度比 **1.04**，0 题正确项明显更长，正确项位置 **39/39/39**，117 题全部带 `data-why`，单题选项最大差 **2 字**。
 - `--strict` 已全站通过，可直接接 CI。
-- 38 个测验页面全部统一为 `data-ok` / `data-why` 格式，无例外；答题反馈统一由 `assets/quiz.js` 处理。
+- 39 个测验页面全部统一为 `data-ok` / `data-why` 格式，无例外；答题反馈统一由 `assets/quiz.js` 处理。
 - 共用脚本：`assets/quiz.js` 是唯一实现；`migrate_to_hugo.py` 复制到 `hugo/static/js/quiz.js`，`raw-lesson.html` 统一注入。
-- 间隔复习已落地：`review.html` + `tools/build_review_bank.py`。题库内嵌（114 题），localStorage 记进度，按 10 分钟 / 1/3/7/14/30 天抽题，跨章节混排、答错回队。改题后先跑 `build_review_bank.py`，再跑 `check_quizzes.py --strict`。
+- 间隔复习已落地：`review.html` + `tools/build_review_bank.py`。题库内嵌（117 题），localStorage 记进度，按 10 分钟 / 1/3/7/14/30 天抽题，跨章节混排、答错回队。改题后先跑 `build_review_bank.py`，再跑 `check_quizzes.py --strict`。
 
 ## 为什么不用"每次刷新随机打乱"
 

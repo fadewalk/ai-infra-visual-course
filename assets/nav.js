@@ -44,7 +44,8 @@
       P('04_cloud_native_ai_platform/03_hami_kueue.html', '加餐 · HAMi 与 Kueue', '加餐', '显存配额与作业队列的实战拼图：配额交互 + 组件对照', 'Kueue + HAMi / GPU 虚拟化四部曲 / KAI vs HAMi'),
       P('04_cloud_native_ai_platform/03b_scheduler_choice.html', '加餐 · GPU 调度器四选一', '加餐', 'Kueue / Volcano / KAI / Koordinator：三层拼图 + 缺层故障模拟', 'GPU 调度五篇 / KAI vs HAMi / Kueue + HAMi 集成'),
       P('04_cloud_native_ai_platform/04_lws_llmd.html', '导读 · LWS 与 llm-d', '导读', 'K8s 上跑分布式推理的骨架', 'LWS / llm-d 分布式推理调度'),
-      P('04_cloud_native_ai_platform/05_storage.html', '导读 · AI 存储三篇', '导读', 'JuiceFS / 3FS / ICMS 一页通', 'JuiceFS / 3FS / ICMS 存储三篇')
+      P('04_cloud_native_ai_platform/05_storage.html', '导读 · AI 存储三篇', '导读', 'JuiceFS / 3FS / ICMS 一页通', 'JuiceFS / 3FS / ICMS 存储三篇'),
+      P('04_cloud_native_ai_platform/06_gitops_argocd.html', '加餐 · GitOps 与 Argo CD', '加餐', '对账回路交互 · Auto-Sync / Self-Heal · Flux 与 Argo Rollouts 选型', 'GitOps / Argo CD / Flux / Argo Rollouts')
     ]},
     { no: '05', name: '模型训练与微调', up: UP + '05_model_training_and_fine_tuning/README.md', pages: [
       P('05_model_training_and_fine_tuning/01_training_loop.html', '第 2 课 · 训练是怎么回事', '课', '训练循环五步动画 · 学习率交互（会发散）· 8 卡 AllReduce · 显存账', '训练循环 / 梯度下降 / AllReduce'),
@@ -133,7 +134,8 @@
       '03_ai_cluster_ops/03_ib_rdma.html', '03_ai_cluster_ops/04_nccl_intro.html',
       '04_cloud_native_ai_platform/02_scheduling_demo.html', '04_cloud_native_ai_platform/03_hami_kueue.html',
       '04_cloud_native_ai_platform/03b_scheduler_choice.html',
-      '04_cloud_native_ai_platform/04_lws_llmd.html', '04_cloud_native_ai_platform/05_storage.html' ] },
+      '04_cloud_native_ai_platform/04_lws_llmd.html', '04_cloud_native_ai_platform/05_storage.html',
+      '04_cloud_native_ai_platform/06_gitops_argocd.html' ] },
     { n: '4', name: '训练', goal: '看懂训练作业在干什么、显存花在哪', pages: [
       '05_model_training_and_fine_tuning/02_memory_calc.html', '05_model_training_and_fine_tuning/05_sft_primer.html',
       '05_model_training_and_fine_tuning/03_70b_lessons.html', '05_model_training_and_fine_tuning/06_framework_map.html',
@@ -162,7 +164,7 @@
   var EXTRA = [ { p: 'glossary.html', t: '术语图鉴', k: '参考', d: '90 个 AI Infra 黑话的一句话解释 + SRE 类比 · 可搜索 · 思维导图' },
                 { p: 'changelog.html', t: '更新日志', k: '参考', d: '基于 git log 的课程更新时间线' },
                 { p: 'plan.html', t: '实操计划', k: '工具', d: '四周实操清单 + SRE 锚点 + 看做讲留循环 · 勾选进度本机保存' },
-                { p: 'review.html', t: '间隔复习', k: '工具', d: '111 道题按记忆曲线抽题 · 跨章节混排 · 答错自动回队' } ];
+                { p: 'review.html', t: '间隔复习', k: '工具', d: '117 道题按记忆曲线抽题 · 跨章节混排 · 答错自动回队' } ];
 
   /* ---------- 主题（auto / dark / light；暗色为柔和的深灰蓝，不是纯黑） ---------- */
   var THEME_KEY = 'aivc_theme';

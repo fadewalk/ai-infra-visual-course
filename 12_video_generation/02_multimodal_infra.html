@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>加餐 · 多模态与视频基础设施 —— 成本换个算法</title>
+<meta name="description" content="多模态推理链路、视频 DiT 三块优化（缓存跳步/量化/并行）、VLM/语音瓶颈、对象存储/CDN 与异步任务。">
+<style>
+  :root{
+    --bg:#f6f7f9; --fg:#1a1d23; --muted:#5c6470; --card:#ffffff; --border:#e2e5ea;
+    --blue:#2563eb; --green:#059669; --orange:#d97706; --red:#dc2626; --purple:#7c3aed; --chip:#eef1f5;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{ --bg:#1b212b; --fg:#dce2ea; --muted:#9aa5b1; --card:#242c38; --border:#3b4654; --chip:#2b3440; }
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--fg);font-family:system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;line-height:1.7}
+  .wrap{max-width:1020px;margin:0 auto;padding:20px 16px 72px}
+  a{color:var(--blue)}
+  .crumbs{font-size:13px;color:var(--muted);margin-bottom:14px}
+  .crumbs a{color:var(--muted)}
+  h1{font-size:26px;margin:6px 0 4px}
+  .subtitle{color:var(--muted);margin:0 0 24px}
+  h2{font-size:19px;margin:36px 0 12px;border-left:4px solid var(--orange);padding-left:10px}
+  h3{font-size:15px;margin:0 0 8px}
+  .stage{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:18px;margin:12px 0}
+  .ctl{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+  button{font:inherit;cursor:pointer;border:1px solid var(--border);background:var(--card);color:var(--fg);border-radius:8px;padding:6px 14px}
+  button:hover{border-color:var(--blue)}
+  button.primary{background:var(--blue);border-color:var(--blue);color:#fff}
+  button:disabled{opacity:.45;cursor:not-allowed}
+  .flow{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:13px;margin:8px 0}
+  .flow .n{border:1px solid var(--border);background:var(--chip);border-radius:8px;padding:7px 10px;min-width:0}
+  .flow .n b{display:block;font-size:12.5px}
+  .flow .n span{font-size:11px;color:var(--muted)}
+  .flow .s{color:var(--muted);font-size:13px}
+  .flow .n.hot{border-color:var(--green);background:color-mix(in srgb,var(--green) 9%,var(--card))}
+  .steps{display:grid;gap:10px;grid-template-columns:1fr}
+  @media(min-width:760px){.steps.c2{grid-template-columns:repeat(2,1fr)}.steps.c3{grid-template-columns:repeat(3,1fr)}}
+  .step{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:12px 14px}
+  .step .no{font-size:11px;color:var(--orange);font-weight:700;letter-spacing:.06em}
+  .step b{display:block;font-size:14px;margin:2px 0 4px}
+  .step p{margin:0;font-size:12.5px;color:var(--muted)}
+  .grid{display:grid;gap:12px;grid-template-columns:1fr}
+  @media(min-width:700px){.grid.c2{grid-template-columns:repeat(2,1fr)}.grid.c3{grid-template-columns:repeat(3,1fr)}}
+  .kcard{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:12px 14px}
+  .kcard h4{margin:0 0 6px;font-size:14px;color:var(--orange)}
+  .kcard p{margin:0 0 6px;font-size:13px}
+  .kcard .ana{font-size:12px;color:var(--muted);border-top:1px dashed var(--border);padding-top:6px;margin:0}
+  .code{background:var(--chip);border:1px solid var(--border);border-radius:10px;padding:12px 14px;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12.5px;line-height:1.6;overflow:auto;margin:10px 0;white-space:pre}
+  .code .c{color:var(--muted)}
+  table{width:100%;border-collapse:collapse;font-size:13px}
+  th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--border);vertical-align:top}
+  th{color:var(--muted);font-weight:500;font-size:12px}
+  .keybox{border:1px solid var(--border);border-radius:10px;padding:12px 14px;background:color-mix(in srgb,var(--green) 9%,var(--card));font-size:13px;margin:10px 0}
+  .keybox b{color:var(--green)}
+  .quiz{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:14px 16px;margin:10px 0}
+  .quiz p{margin:0 0 10px;font-size:14px}
+  .opt{display:block;width:100%;text-align:left;margin:6px 0;padding:8px 12px}
+  .opt.right{border-color:var(--green);color:var(--green)}
+  .opt.wrong{border-color:var(--red);color:var(--red)}
+  .verdict{display:block;margin-top:10px;font-size:13px;line-height:1.7}
+  .verdict.ok{color:var(--green)} .verdict.bad{color:var(--red)}
+  .must{margin:0;padding-left:20px;font-size:13.5px}
+  .must li{margin:8px 0}
+  .must b{color:var(--fg)}
+  .note{font-size:12px;color:var(--muted)}
+  .srcbox{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 0}
+  .srcbox a{font-size:12px;border:1px solid var(--border);background:var(--card);border-radius:999px;padding:2px 10px;text-decoration:none}
+  .foot{margin-top:36px;padding-top:14px;border-top:1px solid var(--border);font-size:13px;color:var(--muted)}
+  .foot ul{margin:6px 0;padding-left:18px}
+  .nav{display:flex;justify-content:space-between;gap:12px;margin-top:24px}
+  .calc{display:grid;gap:10px;grid-template-columns:1fr;margin:10px 0}
+  @media(min-width:700px){.calc{grid-template-columns:repeat(3,1fr)}}
+  .calc label{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--muted)}
+  .calc input,.calc select{font:inherit;font-size:13px;color:var(--fg);background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:6px 9px}
+  .out{background:var(--chip);border:1px solid var(--border);border-radius:10px;padding:12px 14px;font-size:13px;line-height:1.9}
+  .out b{color:var(--blue);font-size:15px}
+  .pillrow{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
+  .pill{font-size:11.5px;border:1px solid var(--border);background:var(--chip);border-radius:999px;padding:2px 9px}
+  .pill.g{color:var(--green);border-color:var(--green)}
+  .pill.r{color:var(--red);border-color:var(--red)}
+  .pill.b{color:var(--blue);border-color:var(--blue)}
+  .big{font-size:15px;font-weight:700}
+  @media(max-width:720px){
+    .wrap{padding:14px 12px 56px}
+    h1{font-size:22px}
+    h2{font-size:17px}
+    .stage{overflow-x:auto}
+    .ctl{gap:6px}
+    button{padding:7px 12px}
+    table{font-size:12px}
+    th,td{padding:6px 8px}
+  }
+  .flow button.n{font:inherit;text-align:left;color:var(--fg);cursor:pointer}
+  .flow button.n:hover{border-color:var(--blue)}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="crumbs"><a href="../index.html">← 返回课程目录</a> · 加餐 · 视频生成 / 多模态基础设施</div>
+  <h1>多模态与视频基础设施：成本换个算法</h1>
+  <p class="subtitle">LLM 推理主要受显存带宽与 KV Cache 约束；视频扩散模型则被 token 数、去噪步数、显存和输出 I/O 同时拉扯。多模态基础设施要按模态拆瓶颈，而不是只复用一个 vLLM。</p>
+
+  <h2>一、先动手：分辨率 × 帧数，成本涨多快？</h2>
+  <p class="note" style="margin-top:-4px">以 480p / 49 帧为基准，调分辨率与帧数，看 token 数和注意力计算量的相对倍数。视频的 token 按时间×空间展开，注意力接近随 token 平方增长。</p>
+  <div class="stage">
+    <div class="calc">
+      <label>分辨率<select id="mmRes"><option value="1">480p（基准）</option><option value="2.25">720p</option><option value="5">1080p</option></select></label>
+      <label>帧数<select id="mmFrames"><option value="1">49 帧（基准）</option><option value="1.65">81 帧</option><option value="2.47">121 帧</option></select></label>
+      <label>去噪步数<input id="mmSteps" type="number" value="50" min="1" step="5"></label>
+    </div>
+    <div class="out" id="mmOut"></div>
+    <p class="note">观察：分辨率 2.25 倍 × 帧数 1.65 倍 ≈ token 3.7 倍，注意力成本接近 13.7 倍；先去算 token，再谈缓存跳步/量化/并行，别拿语言模型的直觉套视频。</p>
+  </div>
+
+  <h2>二、多模态推理链路：不只一次模型调用</h2>
+  <div class="stage">
+    <div class="flow">
+      <div class="n"><b>请求 / 编辑任务</b><span>prompt · 参考图/视频 · 分辨率/时长</span></div><span class="s">→</span>
+      <div class="n"><b>条件编码</b><span>文本/图像/音频编码 → 多模态 token</span></div><span class="s">→</span>
+      <div class="n hot"><b>DiT / UNet 去噪</b><span>N 步迭代 · CFG · 注意力</span></div><span class="s">→</span>
+      <div class="n"><b>VAE 解码 / 后处理</b><span>latent → 像素帧 · 超分 · 编码</span></div><span class="s">→</span>
+      <div class="n"><b>对象存储 → CDN</b><span>大文件分片 · 签名 URL</span></div>
+    </div>
+    <p class="note">延迟和成本主要花在去噪循环；但存储/CDN 与异步任务决定产品体验（提交 → 进度 → 完成回调）。</p>
+  </div>
+
+  <h2>三、视频生成的三块成本</h2>
+  <div class="grid c3">
+    <div class="kcard"><h4>① 缓存跳步</h4><p>相邻去噪步的 DiT 特征高度相似，缓存并跳过冗余计算。收益是减少 N 步计算，风险是细节/运动一致性漂移。</p><p class="ana">前提：相邻去噪步的特征相似。</p></div>
+    <div class="kcard"><h4>② 量化</h4><p>W4A6 / FP8 降低权重与激活的带宽和显存。收益是显存/吞吐，风险是画质损失与算子兼容性，需要校准。</p><p class="ana">先测画质，再谈加速比。</p></div>
+    <div class="kcard"><h4>③ 并行切分</h4><p>按序列、时间步或空间并行，把单请求拆到多卡。收益是降低延迟，成本是通信与卡数上升。</p><p class="ana">高价值/低延迟任务才值，离线批处理不划算。</p></div>
+  </div>
+
+  <h2>四、按模态拆瓶颈：VLM / 语音 / 存储</h2>
+  <div class="stage">
+    <table>
+      <thead><tr><th>模态 / 环节</th><th>主要瓶颈</th><th>优先优化</th></tr></thead>
+      <tbody>
+        <tr><td>文本 LLM</td><td>显存带宽、KV Cache、Decode 延迟</td><td>batch、KV 复用、量化、P/D 分离</td></tr>
+        <tr><td>图像 / 视频生成</td><td>去噪步数、显存、token 数、并行通信</td><td>缓存跳步、量化、并行、离线批处理</td></tr>
+        <tr><td>视觉语言 VLM</td><td>视觉编码器、长视觉 token、显存</td><td>视觉 token 压缩、分辨率自适应、图像预处理放 CPU</td></tr>
+        <tr><td>语音 ASR/TTS</td><td>实时延迟、音频切片、并发连接</td><td>流式 pipeline、并发限流、边缘部署</td></tr>
+        <tr><td>存储 / 分发</td><td>大文件、慢任务、回放流量</td><td>对象存储分片 + 生命周期 + 签名 URL + CDN</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="keybox">
+    <b>🧭 SRE 类比 · 像视频转码流水线：</b>生成模型就像转码 Farm：异步提交任务、状态机跟踪进度、产物写对象存储、CDN 分发。不同的是转码消耗 CPU，视频生成消耗昂贵的 GPU 秒，所以队列、配额和成本计量更重要。
+  </div>
+
+  <h2>五、必须掌握</h2>
+  <ul class="must">
+    <li>视频 token 由时间×空间展开，分辨率和帧数一涨，token 与注意力开销快速膨胀。</li>
+    <li>三块优化分别换的是：缓存跳步省计算、量化省显存/带宽、并行换延迟（代价是通信与卡数）。</li>
+    <li>VLM 瓶颈常在视觉编码与大量视觉 token；预处理放 CPU，控制输入分辨率与 token 压缩。</li>
+    <li>视频服务要异步任务化：提交/轮询/回调、对象存储分片、CDN、按任务计量成本。</li>
+  </ul>
+
+
+  <h2>六、常问自测</h2>
+  <div class="quiz"><p>Q1 · 视频分辨率和帧数一起涨，最先膨胀的是什么？</p>
+    <button class="opt" type="button" data-ok="1" data-why="视频 token 按时间×空间展开，注意力成本近似随 token 平方增长。">词元数与注意力开销</button>
+    <button class="opt" type="button" data-why="模型加载时间取决于权重与 IO，不随单条视频分辨率/帧数变化。">模型文件加载需要的时间</button>
+    <button class="opt" type="button" data-why="连接数由系统配置决定，和视频 token 数无直接关系。">磁盘与网卡的连接数上限</button>
+  </div>
+  <div class="quiz"><p>Q2 · 缓存跳步能够成立的核心前提是？</p>
+    <button class="opt" type="button" data-why="相邻视频帧像素并不相同；缓存跳步跨的是去噪步。">相邻视频帧像素完全相同</button>
+    <button class="opt" type="button" data-ok="1" data-why="相邻去噪步的 DiT 特征高度相似，才能缓存并跳过冗余步计算。">相邻去噪步的特征相似</button>
+    <button class="opt" type="button" data-why="文本编码通常只编码一次，复用它不是跳步成立的前提。">文本编码可以全局复用</button>
+  </div>
+  <div class="quiz"><p>Q3 · VLM 推理常见的瓶颈是什么？</p>
+    <button class="opt" type="button" data-why="高分辨率图像会产生大量视觉 token，推高 prefill 与显存开销。">视觉词元数量过多</button>
+    <button class="opt" type="button" data-why="CPU 内存主要影响预处理与缓存，不是 VLM 推理的首要瓶颈。">CPU 内存容量太小</button>
+    <button class="opt" type="button" data-ok="1" data-why="词表大小影响嵌入层参数，不解释视觉输入下的推理瓶颈。">模型词表大小不够用</button>
+  </div>
+
+  <div class="anchor" id="sources"></div>
+  <h2>延伸入口</h2>
+  <div class="srcbox"><a href="https://fadewalk.github.io/ai-infra-atlas/multimodal.html">Atlas · 多模态与视频</a><a href="https://fadewalk.github.io/AI-fundamentals/docs/12_video_generation/">手册 · 视频生成</a></div>
+
+  <div class="foot">
+    <ul>
+      <li><b>本文对应主线：</b>多模态与视频基础设施 · 对应 Atlas /multimodal.html</li>
+      <li>配套：Atlas 专题页 · AI-Fundamentals 手册。建议按“看一遍 → 做一遍 → 讲一遍 → 留一句产出”的节奏学。</li>
+    </ul>
+    <div class="nav"><a href="../04_cloud_native_ai_platform/08_mlops_workflow.html">← 加餐 · MLOps 平台工作流</a><a href="01_video_map.html">加餐 · 视频是怎么生成的 →</a></div>
+  </div>
+</div>
+<script>
+(function(){
+  var res=document.getElementById('mmRes'), fr=document.getElementById('mmFrames'), st=document.getElementById('mmSteps');
+  function upd(){
+    var r=parseFloat(res.value), f=parseFloat(fr.value), steps=parseFloat(st.value)||50;
+    var tok=r*f, att=tok*tok;
+    var rel=att*(steps/50);
+    document.getElementById('mmOut').innerHTML =
+      '相对基准（480p / 49 帧 / 50 步）：token 数约 <b>'+tok.toFixed(2)+'×</b>；注意力计算约 <b>'+att.toFixed(1)+'×</b>；<br>'+
+      '当前 '+steps+' 步去噪的端到端相对开销约 <b>'+rel.toFixed(1)+'×</b>（不含解码/后处理）。<br>'+
+      '所以调分辨率与帧数前，先算 token；缓存跳步省步数、量化省带宽/显存、并行换延迟。';
+  }
+  [res,fr,st].forEach(function(el){el.addEventListener('input',upd);el.addEventListener('change',upd);});
+  upd();
+})();
+</script>
+<script src="../assets/quiz.js"></script>
+<script src="../assets/nav.js"></script>
+</body>
+</html>

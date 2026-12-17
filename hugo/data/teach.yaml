@@ -140,3 +140,46 @@ ml_basics/03_rl_basics:
     - 能画出一次请求经过 Gateway、Router、Prefill、KV 传输、Decode 的七跳
     - 说清引擎与控制面的边界：引擎管单实例快，控制面管集群稳和省
     - 面对 llm-d / Dynamo / AIBrix / Kthena / KServe 能按场景说出选谁
+
+
+05_model_training_and_fine_tuning/08_data_supply_chain:
+  goals:
+    - 用有效 token 口径算清数据预算：样本数 × 平均长度 × 有效占比，再换步数与时长
+    - 说清去重、去污染、版本血缘各自防什么事故
+    - GPU util 周期性掉零时，按 DataLoader、IO、解码、长度分布顺序排查
+
+05_model_training_and_fine_tuning/09_distributed_post_training:
+  goals:
+    - 面对放不下的模型，能按数据、矩阵、层、专家、序列五个维度选切分并算出每卡状态
+    - 分清 TP 留机内、PP 跨机接力、DP 扩吞吐，以及各自的通信瓶颈
+    - 说清 SFT → 偏好对齐 → RL 的后训练闭环，以及 Rollout 与训练器如何衔接
+
+09_inference_system/13_eval_release_loop:
+  goals:
+    - 说清离线评测、LLM-as-judge 校准、发布门禁、Registry 与灰度发布的闭环
+    - 分清质量、延迟、安全、成本四类指标，并设置可执行的阻断阈值
+    - 上线翻车时能沿 trace 把问题归因到数据、Prompt、模型还是检索
+
+08_agentic_system/03_agent_rag_infra:
+  goals:
+    - 画出 Gateway、Agent Runtime、RAG、工具沙箱、记忆、护栏的完整链路
+    - 算清一次 Agent 任务的多轮 token 与工具耗时成本
+    - 说清工具调用为什么要沙箱、参数校验、超时与最大步数限制
+
+04_cloud_native_ai_platform/07_governance_finops:
+  goals:
+    - 说清多租户隔离的七层边界：身份、网络、存储、GPU、密钥、镜像供应链、审计
+    - 分清 Kueue 配额、ResourceQuota 与抢占/借用关系
+    - 把 GPU 成本按标签与利用率分摊到团队，并给出优化建议
+
+04_cloud_native_ai_platform/08_mlops_workflow:
+  goals:
+    - 串起数据快照、训练、评测、Registry、GitOps 灰度发布五段 DAG
+    - 分清 MLflow / Kubeflow / Argo Workflows / Ray / KServe 各自负责哪一段
+    - 知道最小闭环不是堆平台，而是让版本可追溯、门禁能阻断、异常能回滚
+
+12_video_generation/02_multimodal_infra:
+  goals:
+    - 算清分辨率与帧数上涨时 token、注意力和去噪开销的放大倍数
+    - 说清视频 DiT 缓存跳步、量化、并行三块优化各自省什么
+    - 面对 VLM / 语音 / 视频混合负载，能判断瓶颈在显存、带宽还是存储

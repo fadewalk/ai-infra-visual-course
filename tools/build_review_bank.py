@@ -30,6 +30,8 @@ SECTIONS = {
     '08_agentic_system': '08 Agent',
     '09_inference_system': '09 推理',
     '10_ai_related_course': '10 相关课程',
+    '12_video_generation': '12 视频生成',
+    '02_npu_programming': '02 NPU 编程',
     'interview': '面试',
     'ml_basics': 'ML 基础',
 }

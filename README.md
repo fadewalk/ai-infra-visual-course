@@ -41,6 +41,14 @@
 | 面试 | **生产指标体系** —— 四层健康账本（$/token→SLO→MFU→SM Active），含 P99 陷阱与质量漂移 | [interview/03_metrics](https://fadewalk.github.io/ai-infra-visual-course/interview/03_metrics/) |
 | 加餐 | **PD 分离小白版** · **投机解码与量化小白版**（面试高频） | [09_inference_system/09_pd_disaggregation](https://fadewalk.github.io/ai-infra-visual-course/09_inference_system/09_pd_disaggregation/) · [09_inference_system/10_spec_quant](https://fadewalk.github.io/ai-infra-visual-course/09_inference_system/10_spec_quant/) |
 | 参考 | **术语图鉴** —— 60+ 个黑话的一句话解释 + SRE 类比，可搜索、带思维导图 | [glossary](https://fadewalk.github.io/ai-infra-visual-course/glossary/) |
+| 加餐 | **数据与训练供给链** —— Token 预算计算器 · 去重/去污染/版本血缘/DataLoader 五道工位 | [05_model_training_and_fine_tuning/08_data_supply_chain](https://fadewalk.github.io/ai-infra-visual-course/05_model_training_and_fine_tuning/08_data_supply_chain/) |
+| 加餐 | **分布式训练与后训练** —— DP/TP/PP/EP/CP 五切分 · 显存与 MFU 计算器 · SFT/DPO/GRPO 双引擎闭环 | [05_model_training_and_fine_tuning/09_distributed_post_training](https://fadewalk.github.io/ai-infra-visual-course/05_model_training_and_fine_tuning/09_distributed_post_training/) |
+| 加餐 | **评测与发布闭环** —— 发布门禁模拟器 · 质量/延迟/安全/成本四类指标 · trace 与坏例回流 | [09_inference_system/13_eval_release_loop](https://fadewalk.github.io/ai-infra-visual-course/09_inference_system/13_eval_release_loop/) |
+| 加餐 | **Agent 与 RAG 基础设施** —— Agent 成本计算器 · 五层链路 · 检索/沙箱/Guardrails | [08_agentic_system/03_agent_rag_infra](https://fadewalk.github.io/ai-infra-visual-course/08_agentic_system/03_agent_rag_infra/) |
+| 加餐 | **多租户安全与 FinOps** —— 配额队列模拟器 · 七层隔离 · 安全红线 · GPU 成本分摊计算器 | [04_cloud_native_ai_platform/07_governance_finops](https://fadewalk.github.io/ai-infra-visual-course/04_cloud_native_ai_platform/07_governance_finops/) |
+| 加餐 | **MLOps 工作流** —— 五节点 DAG 点击讲解 · 组件地图 · 最小闭环 | [04_cloud_native_ai_platform/08_mlops_workflow](https://fadewalk.github.io/ai-infra-visual-course/04_cloud_native_ai_platform/08_mlops_workflow/) |
+| 加餐 | **多模态基础设施** —— 分辨率/帧数 token 暴涨计算器 · DiT 三块优化 · VLM/语音/存储瓶颈 | [12_video_generation/02_multimodal_infra](https://fadewalk.github.io/ai-infra-visual-course/12_video_generation/02_multimodal_infra/) |
+| 实操 | **端到端 Capstone** —— 三条可验收项目线（7B 上线 / 多租户 GPU 平台 / 生产级 RAG·Agent）· 勾选进度本机保存 | [capstone](https://fadewalk.github.io/ai-infra-visual-course/capstone/) |
 
 完整 1:1 课程目录（含全部章节的制作状态）见 [index](https://fadewalk.github.io/ai-infra-visual-course/)。
 
@@ -66,7 +74,7 @@ tools/gen_changelog.py     生成 hugo/content/changelog/{index.md,body.txt}
 tools/check_quizzes.py     测验体检：选项长度、正确项位置、data-why 覆盖率（--core 只查 14 节核心课）
 tools/build_review_bank.py 把全站测验抽成 review.html 的内嵌题库（--check 供 CI）
 QUIZ-STYLE.md              测验设计规范（选项等长、位置轮换、每题一句解释）
-review.html                间隔复习：117 题按 10 分钟→30 天抽题，跨章节混排
+review.html                间隔复习：138 题按 10 分钟→30 天抽题，跨章节混排
 hugo/                  Hugo 源站：hugo.yaml、layouts、assets/css/project.css、data/home/zh.yaml
 ```
 

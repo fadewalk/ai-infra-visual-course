@@ -45,7 +45,9 @@
       P('04_cloud_native_ai_platform/03b_scheduler_choice.html', '加餐 · GPU 调度器四选一', '加餐', 'Kueue / Volcano / KAI / Koordinator：三层拼图 + 缺层故障模拟', 'GPU 调度五篇 / KAI vs HAMi / Kueue + HAMi 集成'),
       P('04_cloud_native_ai_platform/04_lws_llmd.html', '导读 · LWS 与 llm-d', '导读', 'K8s 上跑分布式推理的骨架', 'LWS / llm-d 分布式推理调度'),
       P('04_cloud_native_ai_platform/05_storage.html', '导读 · AI 存储三篇', '导读', 'JuiceFS / 3FS / ICMS 一页通', 'JuiceFS / 3FS / ICMS 存储三篇'),
-      P('04_cloud_native_ai_platform/06_gitops_argocd.html', '加餐 · GitOps 与 Argo CD', '加餐', '对账回路交互 · Auto-Sync / Self-Heal · Flux 与 Argo Rollouts 选型', 'GitOps / Argo CD / Flux / Argo Rollouts')
+      P('04_cloud_native_ai_platform/06_gitops_argocd.html', '加餐 · GitOps 与 Argo CD', '加餐', '对账回路交互 · Auto-Sync / Self-Heal · Flux 与 Argo Rollouts 选型', 'GitOps / Argo CD / Flux / Argo Rollouts'),
+      P('04_cloud_native_ai_platform/07_governance_finops.html', '加餐 · 多租户安全与 FinOps', '加餐', '配额队列模拟器 · 七层隔离 · 安全红线 · GPU 成本分摊计算器', '多租户隔离 / Kueue / FinOps'),
+      P('04_cloud_native_ai_platform/08_mlops_workflow.html', '加餐 · MLOps 工作流', '加餐', 'DAG 五节点点击讲解 · JupyterHub/MLflow/Kubeflow/Argo/Ray 组件地图 · 最小闭环', 'MLOps / Kubeflow / MLflow / Argo Workflows')
     ]},
     { no: '05', name: '模型训练与微调', up: UP + '05_model_training_and_fine_tuning/README.md', pages: [
       P('05_model_training_and_fine_tuning/01_training_loop.html', '第 2 课 · 训练是怎么回事', '课', '训练循环五步动画 · 学习率交互（会发散）· 8 卡 AllReduce · 显存账', '训练循环 / 梯度下降 / AllReduce'),
@@ -55,6 +57,8 @@
       P('05_model_training_and_fine_tuning/04_alignment.html', '第 11 课 · 对齐算法是怎么回事', '课', '亲手标注偏好对 · PPO/DPO/GRPO 显存模型数对比 · β 旋钮', 'RL 后训练 / 对齐算法'),
       P('05_model_training_and_fine_tuning/06_framework_map.html', '加餐 · 训练框架地图', '加餐', 'DDP / FSDP / DeepSpeed / Megatron 选型 · ZeRO 三档显存交互', '训练框架'),
       P('05_model_training_and_fine_tuning/07_training_debug.html', '加餐 · 训练作业排障', '加餐', '收敛 / 拖尾 / 通信 / OOM 四类事故的嫌疑链排查（交互决策树）', 'JD 加分项：定位并解决训练问题'),
+      P('05_model_training_and_fine_tuning/08_data_supply_chain.html', '加餐 · 数据与训练供给链', '加餐', 'Token 预算计算器 · 去重/去污染/版本血缘/DataLoader 五道工位', '数据供给链 / Token 预算 / DataLoader 排障'),
+      P('05_model_training_and_fine_tuning/09_distributed_post_training.html', '加餐 · 分布式训练与后训练', '加餐', 'DP/TP/PP/EP/CP 五切分 · 显存与 MFU · SFT/DPO/GRPO 双引擎闭环', '分布式训练 / 后训练 / GRPO'),
       R('并行策略 DP / TP / PP / EP → 本站第 6 课', ROOT + '09_inference_system/02_parallelism.html', '训练与推理共用的切分思路，放在推理章讲')
     ]},
     { no: '06', name: 'LLM 理论与基础', up: UP + '06_llm_theory_and_fundamentals/README.md', pages: [
@@ -69,7 +73,8 @@
     ]},
     { no: '08', name: '智能体系统', up: UP + '08_agentic_system/README.md', pages: [
       P('08_agentic_system/01_agent_basics.html', '第 9 课 · Agent 是怎么回事', '课', '运维 Agent 实况推演 · ReAct 循环步进 · MCP / 上下文工程', 'Agent 理论 / MCP'),
-      P('08_agentic_system/02_deep_dive.html', '加餐 · Agent 深水区一页通', '加餐', '12-Factor / 记忆 / 多智能体 / 上下文工程', '记忆系统 / 多 Agent / 上下文工程')
+      P('08_agentic_system/02_deep_dive.html', '加餐 · Agent 深水区一页通', '加餐', '12-Factor / 记忆 / 多智能体 / 上下文工程', '记忆系统 / 多 Agent / 上下文工程'),
+      P('08_agentic_system/03_agent_rag_infra.html', '加餐 · Agent 与 RAG 基础设施', '加餐', 'Agent 成本计算器 · 五层链路 · RAG 检索与沙箱/Guardrails', 'Agent Runtime / RAG Infra / 工具沙箱')
     ]},
     { no: '09', name: '大模型推理系统', up: UP + '09_inference_system/README.md', pages: [
       P('09_inference_system/01_inference_pipeline.html', '第 3 课 · 推理是怎么回事', '课', 'Prefill / Decode 动画 · KV Cache 开关对比 · 并发×显存红线 · TTFT/TPOT', 'Prefill / Decode / KV Cache 基础'),
@@ -84,6 +89,7 @@
       P('09_inference_system/08_kv_systems.html', '导读 · KV Cache 分布式系统', '导读', 'LMCache / Mooncake / Tair 一页通（三方案对照）', 'LMCache / Mooncake / Tair / DeepInfer'),
       P('09_inference_system/11_engine_choice.html', '加餐 · 推理引擎三选一', '加餐', 'vLLM / SGLang / TensorRT-LLM：点场景看推荐 + 共同地基', '部署实践'),
       P('09_inference_system/12_serving_control_plane.html', '加餐 · 推理控制面', '加餐', '一个请求的 7 跳 · llm-d / Dynamo / AIBrix / Kthena / KServe 分工', 'Agent serving / Gateway 路由源码对照 / llm-d 调度'),
+      P('09_inference_system/13_eval_release_loop.html', '加餐 · 评测与发布闭环', '加餐', '发布门禁模拟器 · 四类指标 · trace 与最小闭环', '离线评测 / 灰度发布 / 可观测闭环'),
       R('参考设计 15 篇 / 部署实践 / DeepSeek 专题', UP + '09_inference_system/reference_design/README.md', '工程参考文档集，概念基础各课已覆盖，读原文即可'),
       R('手搓系列（BPE / RoPE / Attention / KV Cache / MLA）', UP + 'hand_roll_series.md', '百行级 numpy 从零搓机制，数字全部实测可复现——第 3 课与 KV 容量页的硬核底座'),
       R('SOSP 2026 论文精读（九篇 + CXL 四篇）', UP + '09_inference_system/sosp2026/README.md', '学术前沿向，读原文即可')
@@ -101,6 +107,7 @@
     ]},
     { no: '12', name: '视频生成模型', up: UP + '12_video_generation/README.md', pages: [
       P('12_video_generation/01_video_map.html', '加餐 · 视频是怎么生成的', '加餐', '3D token 暴涨计算器 · 去噪/整流采样动画 · 缓存·量化·并行三块成本', '视频生成综述地图 / 流匹配 / 3D token 化'),
+      P('12_video_generation/02_multimodal_infra.html', '加餐 · 多模态基础设施', '加餐', '分辨率/帧数 token 暴涨计算器 · DiT 三块优化 · VLM/语音瓶颈', '多模态 Infra / DiT / 视频推理优化'),
       R('NaviCache 精读（缓存跳步）', UP + '12_video_generation/04-navicache-inference.md', '推理优化主攻方向：自校准卡尔曼滤波，Wan 2.1 上 2.23×'),
       R('S²Q-VDiT 精读（视频 DiT 量化）', UP + '12_video_generation/05-s2qvdit-quantization.md', 'W4A6 无损、3.9× 压缩；token 暴涨对 PTQ 的冲击'),
       R('Flow Matching / 3D token 化 / 综述地图', UP + '12_video_generation/README.md', '本章 5 篇原文的入口，建议按 README 顺序读')
@@ -135,20 +142,22 @@
       '04_cloud_native_ai_platform/02_scheduling_demo.html', '04_cloud_native_ai_platform/03_hami_kueue.html',
       '04_cloud_native_ai_platform/03b_scheduler_choice.html',
       '04_cloud_native_ai_platform/04_lws_llmd.html', '04_cloud_native_ai_platform/05_storage.html',
-      '04_cloud_native_ai_platform/06_gitops_argocd.html' ] },
+      '04_cloud_native_ai_platform/06_gitops_argocd.html', '04_cloud_native_ai_platform/07_governance_finops.html',
+      '04_cloud_native_ai_platform/08_mlops_workflow.html' ] },
     { n: '4', name: '训练', goal: '看懂训练作业在干什么、显存花在哪', pages: [
       '05_model_training_and_fine_tuning/02_memory_calc.html', '05_model_training_and_fine_tuning/05_sft_primer.html',
       '05_model_training_and_fine_tuning/03_70b_lessons.html', '05_model_training_and_fine_tuning/06_framework_map.html',
-      '05_model_training_and_fine_tuning/07_training_debug.html' ] },
+      '05_model_training_and_fine_tuning/07_training_debug.html',
+      '05_model_training_and_fine_tuning/08_data_supply_chain.html', '05_model_training_and_fine_tuning/09_distributed_post_training.html' ] },
     { n: '5', name: '推理', goal: '看懂推理三大矛盾与两大引擎', pages: [
       '09_inference_system/04_batching_attention.html', '09_inference_system/09_pd_disaggregation.html',
       '09_inference_system/10_spec_quant.html', '09_inference_system/06_vllm_overview.html',
       '09_inference_system/07_sglang_overview.html', '09_inference_system/08_kv_systems.html',
-      '09_inference_system/11_engine_choice.html', '09_inference_system/12_serving_control_plane.html' ] },
+      '09_inference_system/11_engine_choice.html', '09_inference_system/12_serving_control_plane.html', '09_inference_system/13_eval_release_loop.html' ] },
     { n: '6', name: '成本与容量', goal: '用 CFO 的语言说话：$/token、并发上限、四层指标', pages: [
       '09_inference_system/03_kv_capacity_calc.html', '09_inference_system/05_cost_calc.html', 'interview/03_metrics.html' ] },
     { n: '7', name: '应用层与扩展阅读', goal: 'RAG / Agent 深水区、编译器、外部教程与其他章导读', pages: [
-      '07_rag_and_tools/02_graphrag.html', '08_agentic_system/02_deep_dive.html',
+      '07_rag_and_tools/02_graphrag.html', '08_agentic_system/02_deep_dive.html', '08_agentic_system/03_agent_rag_infra.html', '12_video_generation/02_multimodal_infra.html',
       '06_llm_theory_and_fundamentals/03_engineering_concepts.html', '10_ai_related_course/03_ai_compiler.html',
       '10_ai_related_course/01_overview.html', '10_ai_related_course/02_external_courses.html',
       '11_ai_native_everything/01_overview.html', '98_llm_programming/01_overview.html', '99_misc/01_overview.html' ] },
@@ -164,7 +173,8 @@
   var EXTRA = [ { p: 'glossary.html', t: '术语图鉴', k: '参考', d: '90 个 AI Infra 黑话的一句话解释 + SRE 类比 · 可搜索 · 思维导图' },
                 { p: 'changelog.html', t: '更新日志', k: '参考', d: '基于 git log 的课程更新时间线' },
                 { p: 'plan.html', t: '实操计划', k: '工具', d: '四周实操清单 + SRE 锚点 + 看做讲留循环 · 勾选进度本机保存' },
-                { p: 'review.html', t: '间隔复习', k: '工具', d: '117 道题按记忆曲线抽题 · 跨章节混排 · 答错自动回队' } ];
+                { p: 'review.html', t: '间隔复习', k: '工具', d: '138 道题按记忆曲线抽题 · 跨章节混排 · 答错自动回队' },
+                { p: 'capstone.html', t: '端到端 Capstone', k: '实操', d: '三条可验收项目线 · 勾选进度本机保存 · 验收句式与证据清单' } ];
 
   /* ---------- 主题（auto / dark / light；暗色为柔和的深灰蓝，不是纯黑） ---------- */
   var THEME_KEY = 'aivc_theme';
@@ -304,7 +314,7 @@ html[data-aivc-theme="light"]{--bg:#f6f7f9;--fg:#1a1d23;--muted:#5c6470;--card:#
   function renderTop() {
     var n = doneCount(), pct = TOTAL ? Math.round(n / TOTAL * 100) : 0;
     var hash = location.hash;
-    var links = [['#roadmap', '学习路线'], ['#catalog', '课程目录'], ['#interview', '面试冲刺'], ['plan.html', '实操计划'], ['review.html', '间隔复习'], ['glossary.html', '术语图鉴'], ['changelog.html', '更新日志']]
+    var links = [['#roadmap', '学习路线'], ['#catalog', '课程目录'], ['#interview', '面试冲刺'], ['plan.html', '实操计划'], ['capstone.html', 'Capstone'], ['review.html', '间隔复习'], ['glossary.html', '术语图鉴'], ['changelog.html', '更新日志']]
       .map(function (l) { var on = (CUR && CUR.p === l[0]) || (IS_INDEX && hash && hash === l[0]); return '<a href="' + ROOT + l[0] + '"' + (on ? ' class="on"' : '') + '>' + l[1] + '</a>'; }).join('');
     var top = h('header', { id: 'aivc-top' },
       '<button id="aivc-burger" aria-label="打开课程菜单">☰</button>' +

@@ -1,0 +1,187 @@
+<style>
+.lesson{--bg: var(--bs-body-bg); --fg: var(--bs-body-color); --muted: var(--bs-secondary-color); --card: color-mix(in srgb, var(--bs-body-color) 4%, var(--bs-body-bg)); --border: var(--bs-border-color);
+    --blue: var(--td-accent); --green: var(--bs-success); --orange:#d97706; --red:#dc2626; --purple:#7c3aed; --chip: color-mix(in srgb, var(--bs-body-color) 9%, var(--bs-body-bg));}
+.lesson .stage{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:18px;margin:12px 0}
+.lesson .ctl{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+.lesson button{font:inherit;cursor:pointer;border:1px solid var(--border);background:var(--card);color:var(--fg);border-radius:8px;padding:6px 14px}
+.lesson button:hover{border-color:var(--blue)}
+.lesson button.primary{background:var(--blue);border-color:var(--blue);color:#fff}
+.lesson button:disabled{opacity:.45;cursor:not-allowed}
+.lesson .flow{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:13px;margin:8px 0}
+.lesson .flow .n{border:1px solid var(--border);background:var(--chip);border-radius:8px;padding:7px 10px;min-width:0}
+.lesson .flow .n b{display:block;font-size:12.5px}
+.lesson .flow .n span{font-size:11px;color:var(--muted)}
+.lesson .flow .s{color:var(--muted);font-size:13px}
+.lesson .flow .n.hot{border-color:var(--green);background:color-mix(in srgb,var(--green) 9%,var(--card))}
+.lesson .steps{display:grid;gap:10px;grid-template-columns:1fr}
+@media(min-width:760px){
+.lesson .steps.c2{grid-template-columns:repeat(2,1fr)}
+.lesson .steps.c3{grid-template-columns:repeat(3,1fr)}
+}
+.lesson .step{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:12px 14px}
+.lesson .step .no{font-size:11px;color:var(--orange);font-weight:700;letter-spacing:.06em}
+.lesson .step b{display:block;font-size:14px;margin:2px 0 4px}
+.lesson .step p{margin:0;font-size:12.5px;color:var(--muted)}
+.lesson .grid{display:grid;gap:12px;grid-template-columns:1fr}
+@media(min-width:700px){
+.lesson .grid.c2{grid-template-columns:repeat(2,1fr)}
+.lesson .grid.c3{grid-template-columns:repeat(3,1fr)}
+}
+.lesson .kcard{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:12px 14px}
+.lesson .kcard h4{margin:0 0 6px;font-size:14px;color:var(--orange)}
+.lesson .kcard p{margin:0 0 6px;font-size:13px}
+.lesson .kcard .ana{font-size:12px;color:var(--muted);border-top:1px dashed var(--border);padding-top:6px;margin:0}
+.lesson .code{background:var(--chip);border:1px solid var(--border);border-radius:10px;padding:12px 14px;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12.5px;line-height:1.6;overflow:auto;margin:10px 0;white-space:pre}
+.lesson .code .c{color:var(--muted)}
+.lesson .keybox{border:1px solid var(--border);border-radius:10px;padding:12px 14px;background:color-mix(in srgb,var(--green) 9%,var(--card));font-size:13px;margin:10px 0}
+.lesson .keybox b{color:var(--green)}
+.lesson .quiz{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:14px 16px;margin:10px 0}
+.lesson .quiz p{margin:0 0 10px;font-size:14px}
+.lesson .opt{display:block;width:100%;text-align:left;margin:6px 0;padding:8px 12px}
+.lesson .opt.right{border-color:var(--green);color:var(--green)}
+.lesson .opt.wrong{border-color:var(--red);color:var(--red)}
+.lesson .verdict{display:block;margin-top:10px;font-size:13px;line-height:1.7}
+.lesson .verdict.ok{color:var(--green)}
+.lesson .verdict.bad{color:var(--red)}
+.lesson .must{margin:0;padding-left:20px;font-size:13.5px}
+.lesson .must li{margin:8px 0}
+.lesson .must b{color:var(--fg)}
+.lesson .note{font-size:12px;color:var(--muted)}
+.lesson .srcbox{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 0}
+.lesson .srcbox a{font-size:12px;border:1px solid var(--border);background:var(--card);border-radius:999px;padding:2px 10px;text-decoration:none}
+.lesson .foot{margin-top:36px;padding-top:14px;border-top:1px solid var(--border);font-size:13px;color:var(--muted)}
+.lesson .foot ul{margin:6px 0;padding-left:18px}
+.lesson .calc{display:grid;gap:10px;grid-template-columns:1fr;margin:10px 0}
+@media(min-width:700px){
+.lesson .calc{grid-template-columns:repeat(3,1fr)}
+}
+.lesson .calc label{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--muted)}
+.lesson .calc input,
+.lesson .calc select{font:inherit;font-size:13px;color:var(--fg);background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:6px 9px}
+.lesson .out{background:var(--chip);border:1px solid var(--border);border-radius:10px;padding:12px 14px;font-size:13px;line-height:1.9}
+.lesson .out b{color:var(--blue);font-size:15px}
+.lesson .pillrow{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
+.lesson .pill{font-size:11.5px;border:1px solid var(--border);background:var(--chip);border-radius:999px;padding:2px 9px}
+.lesson .pill.g{color:var(--green);border-color:var(--green)}
+.lesson .pill.r{color:var(--red);border-color:var(--red)}
+.lesson .pill.b{color:var(--blue);border-color:var(--blue)}
+.lesson .big{font-size:15px;font-weight:700}
+@media(max-width:720px){
+.lesson .stage{overflow-x:auto}
+.lesson .ctl{gap:6px}
+.lesson button{padding:7px 12px}
+}
+.lesson .flow button.n{font:inherit;text-align:left;color:var(--fg);cursor:pointer}
+.lesson .flow button.n:hover{border-color:var(--blue)}
+</style>
+<div class="wrap">
+
+  <h2>一、先动手：一条流水线 DAG</h2>
+  <p class="note" style="margin-top:-4px">点节点看它在流水线里的输入、输出和失败会怎样。真实系统里这条 DAG 通常由 Kubeflow Pipelines / Argo Workflows / Flyte 编排。</p>
+  <div class="stage">
+    <div class="flow">
+      <button class="n" data-dag="data" type="button"><b>① 数据快照</b><span>清洗 · 版本 · 校验</span></button><span class="s">→</span>
+      <button class="n" data-dag="train" type="button"><b>② 训练 / 微调</b><span>SFT · LoRA · 全参</span></button><span class="s">→</span>
+      <button class="n" data-dag="eval" type="button"><b>③ 评测门禁</b><span>golden set · 规则 · judge</span></button><span class="s">→</span>
+      <button class="n hot" data-dag="reg" type="button"><b>④ Registry</b><span>权重 · tokenizer · 血缘</span></button><span class="s">→</span>
+      <button class="n" data-dag="deploy" type="button"><b>⑤ 灰度发布</b><span>GitOps · Rollouts</span></button>
+    </div>
+    <div class="out" id="mlDagOut" style="margin-top:10px">点上面任意一个节点，看它在流水线中的职责。</div>
+  </div>
+
+  <h2>二、组件地图：谁管实验，谁管流水线</h2>
+  <div class="stage">
+    <table>
+      <thead><tr><th>阶段</th><th>常见组件</th><th>解决什么</th><th>什么时候需要</th></tr></thead>
+      <tbody>
+        <tr><td>交互开发</td><td>JupyterHub / VS Code Server / DevContainer</td><td>隔离的 Notebook 与 GPU 开发环境</td><td>团队共享集群时，避免“谁抢了卡”</td></tr>
+        <tr><td>实验跟踪</td><td>MLflow / W&amp;B / TensorBoard</td><td>指标、参数、artifact、对比实验</td><td>训练可复现与团队协作，越早越好</td></tr>
+        <tr><td>流水线编排</td><td>Kubeflow Pipelines / Argo Workflows / Flyte</td><td>把数据处理、训练、评测、发布串成 DAG</td><td>需要定时重训、批量评测、可追溯</td></tr>
+        <tr><td>分布式运行时</td><td>Ray / KubeRay / Kubeflow Trainer</td><td>分布式训练、调参、批推理</td><td>单机放不下或要弹性扩缩</td></tr>
+        <tr><td>超参搜索</td><td>Katib / Ray Tune / Optuna</td><td>自动搜索学习率、batch、LoRA 参数</td><td>有明确指标与预算时</td></tr>
+        <tr><td>模型 Registry</td><td>MLflow Model Registry / OCI Registry / 自建元数据</td><td>模型版本、标签、血缘、回滚</td><td>多模型上线必须</td></tr>
+        <tr><td>评测与门禁</td><td>lm-eval / 自建 eval harness / Langfuse</td><td>回归测试、质量报告、发布阻断</td><td>每次模型/Prompt/检索变更</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h2>三、最小闭环：先串四件事</h2>
+  <div class="steps c2">
+    <div class="step"><div class="no">01 · 可复现</div><b>实验跟踪 + 数据快照</b><p>参数、指标、artifact、代码 commit、数据版本都能回放；没有它，调参就是碰运气。</p></div>
+    <div class="step"><div class="no">02 · 可重复</div><b>评测 harness</b><p>固定评测集与 rubric，每次变更跑同一套题，产出可比较的评测报告。</p></div>
+    <div class="step"><div class="no">03 · 可追溯</div><b>模型 Registry</b><p>权重、tokenizer、配置、数据集快照绑定为不可变版本，能回滚、能审计。</p></div>
+    <div class="step"><div class="no">04 · 可回滚</div><b>GitOps + 灰度</b><p>发布靠 Git 声明与 Rollout 金丝雀，指标异常自动中止并回到上一版。</p></div>
+  </div>
+
+  <h2>四、平台工作流常见坑</h2>
+  <div class="stage">
+    <table>
+      <thead><tr><th>坑</th><th>表现</th><th>处理</th></tr></thead>
+      <tbody>
+        <tr><td>Notebook 与生产割裂</td><td>Notebook 跑通的代码上线要重写</td><td>把核心逻辑模块化，Notebook 只做探索；流水线复用同一镜像/依赖</td></tr>
+        <tr><td>只有实验跟踪，没有评测门禁</td><td>指标涨了但线上退化</td><td>把 eval harness 放进流水线，设硬门禁与回滚</td></tr>
+        <tr><td>Pipeline 版本漂移</td><td>同一流水线两次运行结果不同</td><td>镜像 digest、代码 commit、数据快照、随机种子全部固定</td></tr>
+        <tr><td>GPU 资源被开发占满</td><td>训练排队、Notebook 长期挂卡</td><td>Notebook 配额与自动休眠、训练队列、优先级与抢占</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="keybox">
+    <b>🧭 SRE 类比 · 像 CI/CD 流水线的 ML 版本：</b>CI 流水线管代码从提交到上线，MLOps 流水线把“数据、模型、评测”也纳入版本和门禁。SRE 熟悉的不可变制品、灰度、回滚、可观测，一个都不能少，只是制品从镜像变成模型 + tokenizer + 配置。
+  </div>
+
+  <h2>五、必须掌握</h2>
+  <ul class="must">
+    <li>MLOps 最小闭环 = 实验跟踪 + 评测 harness + 模型 Registry + GitOps/灰度发布。</li>
+    <li>Kubeflow Pipelines / Argo Workflows 负责把数据处理、训练、评测、发布串成可重复 DAG。</li>
+    <li>评测必须进流水线，每次变更自动回归并阻断退化，而不是发布前手工跑一次。</li>
+    <li>Notebook 只做探索，生产逻辑模块化并复用同一镜像/依赖，避免开发与上线割裂。</li>
+  </ul>
+
+
+  <h2>六、常问自测</h2>
+  <div class="quiz"><p>Q1 · MLOps 最小闭环最先应该串通哪几件？</p>
+    <button class="opt" type="button" data-ok="1" data-why="实验跟踪保证可复现，评测 harness 保证可重复，Registry 保证可追溯可回滚。">实验跟踪、评测与模型库</button>
+    <button class="opt" type="button" data-why="堆卡不解决版本、评测与发布流程缺失的问题。">先采购更大的 GPU 卡</button>
+    <button class="opt" type="button" data-why="大而全平台周期长、失败率高，先把最小闭环串通再扩展。">先自研一套完整 ML 平台</button>
+  </div>
+  <div class="quiz"><p>Q2 · Kubeflow Pipelines / Argo Workflows 主要解决什么？</p>
+    <button class="opt" type="button" data-why="量化/压缩是模型侧优化，不是流水线编排工具解决的问题。">模型权重与精度的压缩</button>
+    <button class="opt" type="button" data-why="它们负责编排 DAG，让数据处理、训练、评测、发布可重复、可追溯。">把数据训练评测串 DAG</button>
+    <button class="opt" type="button" data-ok="1" data-why="显存切分是 HAMi/DRA/MIG 的职责，不是工作流引擎。">GPU 显存配额如何切分</button>
+  </div>
+  <div class="quiz"><p>Q3 · 为什么评测要进流水线，而不是发布前手工跑？</p>
+    <button class="opt" type="button" data-why="报告好看不是目标；目标是可重复、可比较、可阻断退化。">手工评测报告看起来更好</button>
+    <button class="opt" type="button" data-ok="1" data-why="流水线能固定版本与评测集，每次变更自动回归，避免人工遗漏与漂移。">每次变更都需要自动回归</button>
+    <button class="opt" type="button" data-why="流水线只负责执行与门禁，不会自动提升模型分数。">流水线能自动提升模型分数</button>
+  </div>
+
+  <div class="anchor" id="sources"></div>
+  <h2>延伸入口</h2>
+  <div class="srcbox"><a href="https://fadewalk.github.io/ai-infra-atlas/eval.html">Atlas · 评测与 MLOps</a><a href="https://fadewalk.github.io/ai-infra-atlas/blueprint.html">Atlas · 掌握蓝图</a></div>
+
+  <div class="foot">
+    <ul>
+      <li><b>本文对应主线：</b>MLOps 平台工作流 · 对应 Atlas /eval.html</li>
+      <li>配套：Atlas 专题页 · AI-Fundamentals 手册。建议按“看一遍 → 做一遍 → 讲一遍 → 留一句产出”的节奏学。</li>
+    </ul>
+  </div>
+</div>
+<script>
+(function(){
+  var txt={
+    data:'① 数据快照：输入原始数据，输出去重/清洗后的版本化数据集（manifest + 内容 hash + 来源）。失败时下游训练不应启动；版本变化要能触发重训。',
+    train:'② 训练 / 微调：输入数据快照 + 代码 commit + 超参，输出权重、tokenizer、训练日志与指标。容器镜像与随机种子固定，失败重试可复现。',
+    eval:'③ 评测门禁：输入模型产物 + 固定 golden set，输出质量、延迟、成本、安全报告；任一门禁不通过则阻断发布并保留现场。',
+    reg:'④ Registry：输入通过评测的产物，输出不可变版本（权重 / tokenizer / 配置 / 数据血缘 / 评测报告），打标签并支持一键回滚。',
+    deploy:'⑤ 灰度发布：输入 Registry 版本，通过 GitOps 更新期望状态，Argo Rollouts 小流量放量；指标异常自动中止，线上 trace 回流坏例。'
+  };
+  var btns=document.querySelectorAll('[data-dag]');
+  var out=document.getElementById('mlDagOut');
+  for(var i=0;i<btns.length;i++){
+    (function(b){ b.addEventListener('click',function(){
+      out.innerHTML=b.querySelector('b').textContent+'<br>'+txt[b.getAttribute('data-dag')];
+    });})(btns[i]);
+  }
+})();
+</script>

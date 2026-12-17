@@ -61,6 +61,8 @@ toc_hide: true
 6. [导读 · LWS 与 llm-d](/04_cloud_native_ai_platform/04_lws_llmd/)
 7. [导读 · AI 存储三篇](/04_cloud_native_ai_platform/05_storage/)
 8. [加餐 · GitOps 与 Argo CD](/04_cloud_native_ai_platform/06_gitops_argocd/)
+9. [加餐 · 多租户安全与 FinOps](/04_cloud_native_ai_platform/07_governance_finops/)
+10. [加餐 · MLOps 工作流](/04_cloud_native_ai_platform/08_mlops_workflow/)
 
 ## 第 4 段 · 训练
 
@@ -71,6 +73,8 @@ toc_hide: true
 3. [导读 · 70B 从零训练复盘](/05_model_training_and_fine_tuning/03_70b_lessons/)
 4. [加餐 · 训练框架地图](/05_model_training_and_fine_tuning/06_framework_map/)
 5. [加餐 · 训练作业排障](/05_model_training_and_fine_tuning/07_training_debug/)
+6. [加餐 · 数据与训练供给链](/05_model_training_and_fine_tuning/08_data_supply_chain/)
+7. [加餐 · 分布式训练与后训练](/05_model_training_and_fine_tuning/09_distributed_post_training/)
 
 ## 第 5 段 · 推理
 
@@ -84,6 +88,7 @@ toc_hide: true
 6. [导读 · KV Cache 分布式系统](/09_inference_system/08_kv_systems/)
 7. [加餐 · 推理引擎三选一](/09_inference_system/11_engine_choice/)
 8. [加餐 · 推理控制面](/09_inference_system/12_serving_control_plane/)
+9. [加餐 · 评测与发布闭环](/09_inference_system/13_eval_release_loop/)
 
 ## 第 6 段 · 成本与容量
 
@@ -99,13 +104,15 @@ toc_hide: true
 
 1. [加餐 · GraphRAG 小白版](/07_rag_and_tools/02_graphrag/)
 2. [加餐 · Agent 深水区一页通](/08_agentic_system/02_deep_dive/)
-3. [加餐 · LLM 工程概念补全](/06_llm_theory_and_fundamentals/03_engineering_concepts/)
-4. [新课 · AI 编译器是怎么回事](/10_ai_related_course/03_ai_compiler/)
-5. [导读 · 上游课程章怎么用](/10_ai_related_course/01_overview/)
-6. [导读 · 外部优质教程地图](/10_ai_related_course/02_external_courses/)
-7. [导读 · AI Native 章（11）](/11_ai_native_everything/01_overview/)
-8. [导读 · LLM 编程章（98）](/98_llm_programming/01_overview/)
-9. [导读 · 杂项章（99）](/99_misc/01_overview/)
+3. [加餐 · Agent 与 RAG 基础设施](/08_agentic_system/03_agent_rag_infra/)
+4. [加餐 · 多模态基础设施](/12_video_generation/02_multimodal_infra/)
+5. [加餐 · LLM 工程概念补全](/06_llm_theory_and_fundamentals/03_engineering_concepts/)
+6. [新课 · AI 编译器是怎么回事](/10_ai_related_course/03_ai_compiler/)
+7. [导读 · 上游课程章怎么用](/10_ai_related_course/01_overview/)
+8. [导读 · 外部优质教程地图](/10_ai_related_course/02_external_courses/)
+9. [导读 · AI Native 章（11）](/11_ai_native_everything/01_overview/)
+10. [导读 · LLM 编程章（98）](/98_llm_programming/01_overview/)
+11. [导读 · 杂项章（99）](/99_misc/01_overview/)
 
 ## 第 8 段 · 面试冲刺
 

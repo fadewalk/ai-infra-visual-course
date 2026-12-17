@@ -52,6 +52,8 @@ toc_hide: true
 - [导读 · LWS 与 llm-d](/04_cloud_native_ai_platform/04_lws_llmd/)　K8s 上跑分布式推理的骨架
 - [导读 · AI 存储三篇](/04_cloud_native_ai_platform/05_storage/)　JuiceFS / 3FS / ICMS 一页通
 - [加餐 · GitOps 与 Argo CD](/04_cloud_native_ai_platform/06_gitops_argocd/)　对账回路交互 · Auto-Sync / Self-Heal · Flux 与 Argo Rollouts 选型
+- [加餐 · 多租户安全与 FinOps](/04_cloud_native_ai_platform/07_governance_finops/)　配额队列模拟器 · 七层隔离 · 安全红线 · GPU 成本分摊计算器
+- [加餐 · MLOps 工作流](/04_cloud_native_ai_platform/08_mlops_workflow/)　DAG 五节点点击讲解 · JupyterHub/MLflow/Kubeflow/Argo/Ray 组件地图 · 最小闭环
 
 ## 05 · 模型训练与微调
 
@@ -62,6 +64,8 @@ toc_hide: true
 - [第 11 课 · 对齐算法是怎么回事](/05_model_training_and_fine_tuning/04_alignment/)　亲手标注偏好对 · PPO/DPO/GRPO 显存模型数对比 · β 旋钮
 - [加餐 · 训练框架地图](/05_model_training_and_fine_tuning/06_framework_map/)　DDP / FSDP / DeepSpeed / Megatron 选型 · ZeRO 三档显存交互
 - [加餐 · 训练作业排障](/05_model_training_and_fine_tuning/07_training_debug/)　收敛 / 拖尾 / 通信 / OOM 四类事故的嫌疑链排查（交互决策树）
+- [加餐 · 数据与训练供给链](/05_model_training_and_fine_tuning/08_data_supply_chain/)　Token 预算计算器 · 去重/去污染/版本血缘/DataLoader 五道工位
+- [加餐 · 分布式训练与后训练](/05_model_training_and_fine_tuning/09_distributed_post_training/)　DP/TP/PP/EP/CP 五切分 · 显存与 MFU · SFT/DPO/GRPO 双引擎闭环
 - 并行策略 DP / TP / PP / EP → 本站第 6 课 —— 训练与推理共用的切分思路，放在推理章讲
 
 ## 06 · LLM 理论与基础
@@ -80,6 +84,7 @@ toc_hide: true
 
 - [第 9 课 · Agent 是怎么回事](/08_agentic_system/01_agent_basics/)　运维 Agent 实况推演 · ReAct 循环步进 · MCP / 上下文工程
 - [加餐 · Agent 深水区一页通](/08_agentic_system/02_deep_dive/)　12-Factor / 记忆 / 多智能体 / 上下文工程
+- [加餐 · Agent 与 RAG 基础设施](/08_agentic_system/03_agent_rag_infra/)　Agent 成本计算器 · 五层链路 · RAG 检索与沙箱/Guardrails
 
 ## 09 · 大模型推理系统
 
@@ -95,6 +100,7 @@ toc_hide: true
 - [导读 · KV Cache 分布式系统](/09_inference_system/08_kv_systems/)　LMCache / Mooncake / Tair 一页通（三方案对照）
 - [加餐 · 推理引擎三选一](/09_inference_system/11_engine_choice/)　vLLM / SGLang / TensorRT-LLM：点场景看推荐 + 共同地基
 - [加餐 · 推理控制面](/09_inference_system/12_serving_control_plane/)　一个请求的 7 跳 · llm-d / Dynamo / AIBrix / Kthena / KServe 分工
+- [加餐 · 评测与发布闭环](/09_inference_system/13_eval_release_loop/)　发布门禁模拟器 · 四类指标 · trace 与最小闭环
 - 参考设计 15 篇 / 部署实践 / DeepSeek 专题 —— 工程参考文档集，概念基础各课已覆盖，读原文即可
 - 手搓系列（BPE / RoPE / Attention / KV Cache / MLA） —— 百行级 numpy 从零搓机制，数字全部实测可复现——第 3 课与 KV 容量页的硬核底座
 - SOSP 2026 论文精读（九篇 + CXL 四篇） —— 学术前沿向，读原文即可
@@ -115,6 +121,7 @@ toc_hide: true
 ## 12 · 视频生成模型
 
 - [加餐 · 视频是怎么生成的](/12_video_generation/01_video_map/)　3D token 暴涨计算器 · 去噪/整流采样动画 · 缓存·量化·并行三块成本
+- [加餐 · 多模态基础设施](/12_video_generation/02_multimodal_infra/)　分辨率/帧数 token 暴涨计算器 · DiT 三块优化 · VLM/语音瓶颈
 - NaviCache 精读（缓存跳步） —— 推理优化主攻方向：自校准卡尔曼滤波，Wan 2.1 上 2.23×
 - S²Q-VDiT 精读（视频 DiT 量化） —— W4A6 无损、3.9× 压缩；token 暴涨对 PTQ 的冲击
 - Flow Matching / 3D token 化 / 综述地图 —— 本章 5 篇原文的入口，建议按 README 顺序读

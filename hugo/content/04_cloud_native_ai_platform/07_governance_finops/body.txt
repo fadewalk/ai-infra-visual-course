@@ -1,0 +1,209 @@
+<style>
+.lesson{--bg: var(--bs-body-bg); --fg: var(--bs-body-color); --muted: var(--bs-secondary-color); --card: color-mix(in srgb, var(--bs-body-color) 4%, var(--bs-body-bg)); --border: var(--bs-border-color);
+    --blue: var(--td-accent); --green: var(--bs-success); --orange:#d97706; --red:#dc2626; --purple:#7c3aed; --chip: color-mix(in srgb, var(--bs-body-color) 9%, var(--bs-body-bg));}
+.lesson .stage{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:18px;margin:12px 0}
+.lesson .ctl{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+.lesson button{font:inherit;cursor:pointer;border:1px solid var(--border);background:var(--card);color:var(--fg);border-radius:8px;padding:6px 14px}
+.lesson button:hover{border-color:var(--blue)}
+.lesson button.primary{background:var(--blue);border-color:var(--blue);color:#fff}
+.lesson button:disabled{opacity:.45;cursor:not-allowed}
+.lesson .flow{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:13px;margin:8px 0}
+.lesson .flow .n{border:1px solid var(--border);background:var(--chip);border-radius:8px;padding:7px 10px;min-width:0}
+.lesson .flow .n b{display:block;font-size:12.5px}
+.lesson .flow .n span{font-size:11px;color:var(--muted)}
+.lesson .flow .s{color:var(--muted);font-size:13px}
+.lesson .flow .n.hot{border-color:var(--green);background:color-mix(in srgb,var(--green) 9%,var(--card))}
+.lesson .steps{display:grid;gap:10px;grid-template-columns:1fr}
+@media(min-width:760px){
+.lesson .steps.c2{grid-template-columns:repeat(2,1fr)}
+.lesson .steps.c3{grid-template-columns:repeat(3,1fr)}
+}
+.lesson .step{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:12px 14px}
+.lesson .step .no{font-size:11px;color:var(--orange);font-weight:700;letter-spacing:.06em}
+.lesson .step b{display:block;font-size:14px;margin:2px 0 4px}
+.lesson .step p{margin:0;font-size:12.5px;color:var(--muted)}
+.lesson .grid{display:grid;gap:12px;grid-template-columns:1fr}
+@media(min-width:700px){
+.lesson .grid.c2{grid-template-columns:repeat(2,1fr)}
+.lesson .grid.c3{grid-template-columns:repeat(3,1fr)}
+}
+.lesson .kcard{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:12px 14px}
+.lesson .kcard h4{margin:0 0 6px;font-size:14px;color:var(--orange)}
+.lesson .kcard p{margin:0 0 6px;font-size:13px}
+.lesson .kcard .ana{font-size:12px;color:var(--muted);border-top:1px dashed var(--border);padding-top:6px;margin:0}
+.lesson .code{background:var(--chip);border:1px solid var(--border);border-radius:10px;padding:12px 14px;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12.5px;line-height:1.6;overflow:auto;margin:10px 0;white-space:pre}
+.lesson .code .c{color:var(--muted)}
+.lesson .keybox{border:1px solid var(--border);border-radius:10px;padding:12px 14px;background:color-mix(in srgb,var(--green) 9%,var(--card));font-size:13px;margin:10px 0}
+.lesson .keybox b{color:var(--green)}
+.lesson .quiz{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:14px 16px;margin:10px 0}
+.lesson .quiz p{margin:0 0 10px;font-size:14px}
+.lesson .opt{display:block;width:100%;text-align:left;margin:6px 0;padding:8px 12px}
+.lesson .opt.right{border-color:var(--green);color:var(--green)}
+.lesson .opt.wrong{border-color:var(--red);color:var(--red)}
+.lesson .verdict{display:block;margin-top:10px;font-size:13px;line-height:1.7}
+.lesson .verdict.ok{color:var(--green)}
+.lesson .verdict.bad{color:var(--red)}
+.lesson .must{margin:0;padding-left:20px;font-size:13.5px}
+.lesson .must li{margin:8px 0}
+.lesson .must b{color:var(--fg)}
+.lesson .note{font-size:12px;color:var(--muted)}
+.lesson .srcbox{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 0}
+.lesson .srcbox a{font-size:12px;border:1px solid var(--border);background:var(--card);border-radius:999px;padding:2px 10px;text-decoration:none}
+.lesson .foot{margin-top:36px;padding-top:14px;border-top:1px solid var(--border);font-size:13px;color:var(--muted)}
+.lesson .foot ul{margin:6px 0;padding-left:18px}
+.lesson .calc{display:grid;gap:10px;grid-template-columns:1fr;margin:10px 0}
+@media(min-width:700px){
+.lesson .calc{grid-template-columns:repeat(3,1fr)}
+}
+.lesson .calc label{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--muted)}
+.lesson .calc input,
+.lesson .calc select{font:inherit;font-size:13px;color:var(--fg);background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:6px 9px}
+.lesson .out{background:var(--chip);border:1px solid var(--border);border-radius:10px;padding:12px 14px;font-size:13px;line-height:1.9}
+.lesson .out b{color:var(--blue);font-size:15px}
+.lesson .pillrow{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
+.lesson .pill{font-size:11.5px;border:1px solid var(--border);background:var(--chip);border-radius:999px;padding:2px 9px}
+.lesson .pill.g{color:var(--green);border-color:var(--green)}
+.lesson .pill.r{color:var(--red);border-color:var(--red)}
+.lesson .pill.b{color:var(--blue);border-color:var(--blue)}
+.lesson .big{font-size:15px;font-weight:700}
+@media(max-width:720px){
+.lesson .stage{overflow-x:auto}
+.lesson .ctl{gap:6px}
+.lesson button{padding:7px 12px}
+}
+.lesson .flow button.n{font:inherit;text-align:left;color:var(--fg);cursor:pointer}
+.lesson .flow button.n:hover{border-color:var(--blue)}
+</style>
+<div class="wrap">
+
+  <h2>一、先动手：队列配额模拟器</h2>
+  <p class="note" style="margin-top:-4px">集群共 8 张卡：团队 A 配额 4、团队 B 配额 4，空闲可借用。连续提交作业，看 Kueue 怎么排队、借用与阻止超额。</p>
+  <div class="stage">
+    <div class="ctl">
+      <button class="primary" id="gvA" type="button">团队 A 提交 6 卡训练</button>
+      <button id="gvB" type="button">团队 B 提交 4 卡训练</button>
+      <button id="gvB2" type="button">团队 B 提交 3 卡推理</button>
+      <button id="gvReset" type="button">重置</button>
+    </div>
+    <div class="out" id="gvOut"></div>
+    <p class="note">重点：ResourceQuota 管 namespace 静态上限；Kueue 管队列准入、借用与抢占。两者一起用，而不是二选一。</p>
+  </div>
+
+  <h2>二、七道隔离：从身份到 GPU</h2>
+  <div class="stage">
+    <table>
+      <thead><tr><th>维度</th><th>要隔离什么</th><th>K8s / 生态手段</th><th>常见坑</th></tr></thead>
+      <tbody>
+        <tr><td>身份与权限</td><td>谁能提交、查看、删除哪些资源</td><td>OIDC + RBAC + ServiceAccount + OPA/Kyverno</td><td>共享 ServiceAccount；给用户 cluster-admin</td></tr>
+        <tr><td>网络</td><td>租户间流量与出网访问</td><td>NetworkPolicy、Cilium、Egress 白名单</td><td>默认 allow-all；推理服务直接暴露公网</td></tr>
+        <tr><td>存储与数据</td><td>PVC、对象存储前缀、缓存目录</td><td>独立 PVC / StorageClass、加密、最小权限访问密钥</td><td>共享读写卷导致数据串租户</td></tr>
+        <tr><td>GPU 资源</td><td>整卡 / 显存 / 算力份额</td><td>Kueue 队列 + HAMi / DRA / MIG</td><td>只配 quota 不配 priority，小作业饿死</td></tr>
+        <tr><td>密钥</td><td>API Key、DB 密码、镜像仓库凭据</td><td>Vault / External Secrets / SOPS + KMS</td><td>明文进 Git 或镜像；轮换困难</td></tr>
+        <tr><td>供应链</td><td>镜像来源、漏洞、签名</td><td>Harbor 扫描、Trivy、cosign、Admission 校验</td><td>直接用 latest 镜像，无法追溯回滚</td></tr>
+        <tr><td>审计</td><td>谁在何时改了什么</td><td>K8s Audit Log、平台操作日志、模型调用日志</td><td>只记录登录，不记录敏感操作</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h2>三、安全红线：四条必须守住</h2>
+  <div class="steps c2">
+    <div class="step"><div class="no">01</div><b>生产集群与 CI 凭据分离</b><p>CI 只写 Git / 镜像仓库，集群内 GitOps 控制器拉取；不要在 CI Runner 上放 kubeconfig。</p></div>
+    <div class="step"><div class="no">02</div><b>密钥不进 Git 与镜像</b><p>只存密文或引用（SOPS + age/KMS、Vault、ExternalSecret）；误提交要立即轮换密钥。</p></div>
+    <div class="step"><div class="no">03</div><b>模型与工具最小权限</b><p>Agent 工具使用短时凭据与白名单接口；代码执行放沙箱，出网走代理审计。</p></div>
+    <div class="step"><div class="no">04</div><b>输入输出都有治理</b><p>提示注入、越权工具调用、PII 外泄不能只靠 prompt；入口出口都要有拦截与审计。</p></div>
+  </div>
+
+  <h2>四、FinOps：把卡时翻译成业务单位</h2>
+  <div class="stage">
+    <div class="calc">
+      <label>单卡每小时成本（元）<input id="foHour" type="number" value="20" min="0" step="1"></label>
+      <label>GPU 利用率（%）<input id="foUtil" type="number" value="45" min="1" max="100"></label>
+      <label>理论吞吐（tokens/s/卡）<input id="foTput" type="number" value="4000" min="1" step="100"></label>
+    </div>
+    <div class="out" id="foOut"></div>
+    <div class="code">有效吞吐 = 理论吞吐 × 利用率
+每百万 token 成本 = 单卡小时成本 / (有效吞吐 × 3600) × 1,000,000
+# 统一标签：tenant / team / project / env / model / cost-center</div>
+    <p class="note">没有标签和计量，就没有分摊。Showback 先让团队看见成本，再逐步过渡到 Chargeback 内部结算与预算告警。</p>
+  </div>
+
+  <div class="keybox">
+    <b>🧭 SRE 类比 · 像云资源成本中心：</b>GPU 平台就是一块“按项目分账的昂贵资源池”：配额像预算申请，优先级像生产/测试分级，标签像成本中心，审计像操作留痕。区别只是资源从虚拟机变成了卡时和 token。
+  </div>
+
+  <h2>五、必须掌握</h2>
+  <ul class="must">
+    <li>多租户隔离七层：身份、网络、存储、GPU、密钥、供应链、审计；只建 namespace 远远不够。</li>
+    <li>ResourceQuota 做静态上限，Kueue 做队列准入、借用、抢占与优先级，生产通常一起用。</li>
+    <li>安全四条红线：CI 不持集群凭据、密钥不进 Git、工具最小权限、输入输出治理与审计。</li>
+    <li>FinOps 最小闭环：统一标签 → 采集 GPU/存储/网络/token → Showback 看板 → 预算告警 → Chargeback。</li>
+  </ul>
+
+
+  <h2>六、常问自测</h2>
+  <div class="quiz"><p>Q1 · Kueue 与 ResourceQuota 的正确关系是？</p>
+    <button class="opt" type="button" data-why="ResourceQuota 是 namespace 静态上限；Kueue 管队列准入、借用与抢占，不能二选一。">两者功能相同可二选一</button>
+    <button class="opt" type="button" data-ok="1" data-why="ResourceQuota 做静态上限，Kueue 做队列级准入与借用，二者配合使用。">静态上限配队列准入</button>
+    <button class="opt" type="button" data-why="镜像扫描属于供应链安全，和配额/队列无关。">都只负责镜像仓库扫描</button>
+  </div>
+  <div class="quiz"><p>Q2 · Agent 工具权限为什么不能只靠 prompt 约束？</p>
+    <button class="opt" type="button" data-why="费用和权限安全是两个问题，篇幅不是权限控制。">提示词太长会增加费用</button>
+    <button class="opt" type="button" data-ok="1" data-why="模型输出不可信，提示注入或幻觉都可绕过 prompt 约束，需要系统级权限与沙箱。">提示词约束可能被绕过</button>
+    <button class="opt" type="button" data-why="模型可以调用带权限的工具，关键在平台侧做最小权限与审计。">模型不支持工具调用授权</button>
+  </div>
+  <div class="quiz"><p>Q3 · 单位 Token 成本怎么算更合理？</p>
+    <button class="opt" type="button" data-why="延迟是体验指标，成本和吞吐、利用率相关，不除以延迟。">用月租成本除以平均延迟</button>
+    <button class="opt" type="button" data-why="每百万 token 成本 = 单卡小时成本 ÷（有效吞吐 × 3600）× 1M。">用卡成本除以有效吞吐</button>
+    <button class="opt" type="button" data-ok="1" data-why="参数量与卡数只能估算权重占用，不能直接得出 token 成本。">用模型参数量除以卡数</button>
+  </div>
+
+  <div class="anchor" id="sources"></div>
+  <h2>延伸入口</h2>
+  <div class="srcbox"><a href="https://fadewalk.github.io/ai-infra-atlas/governance.html">Atlas · 多租户与 FinOps</a><a href="https://fadewalk.github.io/ai-infra-atlas/blueprint.html">Atlas · 掌握蓝图</a></div>
+
+  <div class="foot">
+    <ul>
+      <li><b>本文对应主线：</b>多租户、安全与 FinOps · 对应 Atlas /governance.html</li>
+      <li>配套：Atlas 专题页 · AI-Fundamentals 手册。建议按“看一遍 → 做一遍 → 讲一遍 → 留一句产出”的节奏学。</li>
+    </ul>
+  </div>
+</div>
+<script>
+(function(){
+  var usedA=0, usedB=0, pending=[], logs=[];
+  function render(){
+    var free=8-usedA-usedB;
+    var html='<b>集群卡态</b>：团队 A 使用 '+usedA+' 张（配额 4）｜团队 B 使用 '+usedB+' 张（配额 4）｜空闲 '+free+' 张<br>';
+    html+='队列状态：'+(pending.length?pending.map(function(p){return p.team+' 等待 '+p.req+' 卡';}).join('；'):'无等待作业')+'<br>';
+    html+=logs.slice(-4).join('<br>');
+    document.getElementById('gvOut').innerHTML=html;
+  }
+  function submit(team, req){
+    var used=team==='A'?usedA:usedB;
+    if(used+req+ (team==='A'?usedB:usedA) <=8){
+      if(team==='A') usedA+=req; else usedB+=req;
+      logs.push('✓ '+team+' 提交 '+req+' 卡：资源足够，准入并调度（可借用空闲配额）');
+    } else {
+      pending.push({team:team,req:req});
+      logs.push('⏳ '+team+' 提交 '+req+' 卡：队列已满，保持 Pending，等资源释放或更高优先级抢占');
+    }
+    render();
+  }
+  document.getElementById('gvA').addEventListener('click',function(){submit('A',6);});
+  document.getElementById('gvB').addEventListener('click',function(){submit('B',4);});
+  document.getElementById('gvB2').addEventListener('click',function(){submit('B',3);});
+  document.getElementById('gvReset').addEventListener('click',function(){usedA=0;usedB=0;pending=[];logs=['已重置：集群空闲 8 张卡。'];render();});
+  logs=['就绪：集群空闲 8 张卡。先点团队 A 提交 6 卡，再点团队 B 提交 4 卡看看会发生什么。']; render();
+
+  var ids=['foHour','foUtil','foTput'];
+  function v(id){var n=parseFloat(document.getElementById(id).value);return isFinite(n)?n:0;}
+  function fo(){
+    var h=v('foHour'), u=v('foUtil')/100, t=v('foTput');
+    var eff=t*u;
+    var cost=eff>0 ? h/(eff*3600)*1e6 : 0;
+    document.getElementById('foOut').innerHTML='有效吞吐：<b>'+eff.toFixed(0)+' tok/s/卡</b><br>每百万 token 成本：<b>¥'+cost.toFixed(2)+'</b>（约 $'+(cost/7.2).toFixed(3)+'）<br>空闲浪费：<b>¥'+(h*(1-u)).toFixed(1)+'</b> / 卡·小时';
+  }
+  ids.forEach(function(id){document.getElementById(id).addEventListener('input',fo);});
+  fo();
+})();
+</script>

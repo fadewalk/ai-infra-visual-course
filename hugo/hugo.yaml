@@ -71,6 +71,10 @@ menus:
       url: /plan/
       weight: 40
       params: { icon: fa-solid fa-clipboard-check }
+    - name: Capstone
+      url: /capstone/
+      weight: 43
+      params: { icon: fa-solid fa-flag-checkered }
     - name: 间隔复习
       url: /review/
       weight: 45

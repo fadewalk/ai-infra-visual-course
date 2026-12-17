@@ -1,0 +1,206 @@
+<style>
+.lesson{--bg: var(--bs-body-bg); --fg: var(--bs-body-color); --muted: var(--bs-secondary-color); --card: color-mix(in srgb, var(--bs-body-color) 4%, var(--bs-body-bg)); --border: var(--bs-border-color);
+    --blue: var(--td-accent); --green: var(--bs-success); --orange:#d97706; --red:#dc2626; --purple:#7c3aed; --chip: color-mix(in srgb, var(--bs-body-color) 9%, var(--bs-body-bg));}
+.lesson .stage{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:18px;margin:12px 0}
+.lesson .ctl{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+.lesson button{font:inherit;cursor:pointer;border:1px solid var(--border);background:var(--card);color:var(--fg);border-radius:8px;padding:6px 14px}
+.lesson button:hover{border-color:var(--blue)}
+.lesson button.primary{background:var(--blue);border-color:var(--blue);color:#fff}
+.lesson button:disabled{opacity:.45;cursor:not-allowed}
+.lesson .flow{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:13px;margin:8px 0}
+.lesson .flow .n{border:1px solid var(--border);background:var(--chip);border-radius:8px;padding:7px 10px;min-width:0}
+.lesson .flow .n b{display:block;font-size:12.5px}
+.lesson .flow .n span{font-size:11px;color:var(--muted)}
+.lesson .flow .s{color:var(--muted);font-size:13px}
+.lesson .flow .n.hot{border-color:var(--green);background:color-mix(in srgb,var(--green) 9%,var(--card))}
+.lesson .steps{display:grid;gap:10px;grid-template-columns:1fr}
+@media(min-width:760px){
+.lesson .steps.c2{grid-template-columns:repeat(2,1fr)}
+.lesson .steps.c3{grid-template-columns:repeat(3,1fr)}
+}
+.lesson .step{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:12px 14px}
+.lesson .step .no{font-size:11px;color:var(--orange);font-weight:700;letter-spacing:.06em}
+.lesson .step b{display:block;font-size:14px;margin:2px 0 4px}
+.lesson .step p{margin:0;font-size:12.5px;color:var(--muted)}
+.lesson .grid{display:grid;gap:12px;grid-template-columns:1fr}
+@media(min-width:700px){
+.lesson .grid.c2{grid-template-columns:repeat(2,1fr)}
+.lesson .grid.c3{grid-template-columns:repeat(3,1fr)}
+}
+.lesson .kcard{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:12px 14px}
+.lesson .kcard h4{margin:0 0 6px;font-size:14px;color:var(--orange)}
+.lesson .kcard p{margin:0 0 6px;font-size:13px}
+.lesson .kcard .ana{font-size:12px;color:var(--muted);border-top:1px dashed var(--border);padding-top:6px;margin:0}
+.lesson .code{background:var(--chip);border:1px solid var(--border);border-radius:10px;padding:12px 14px;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12.5px;line-height:1.6;overflow:auto;margin:10px 0;white-space:pre}
+.lesson .code .c{color:var(--muted)}
+.lesson .keybox{border:1px solid var(--border);border-radius:10px;padding:12px 14px;background:color-mix(in srgb,var(--green) 9%,var(--card));font-size:13px;margin:10px 0}
+.lesson .keybox b{color:var(--green)}
+.lesson .quiz{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:14px 16px;margin:10px 0}
+.lesson .quiz p{margin:0 0 10px;font-size:14px}
+.lesson .opt{display:block;width:100%;text-align:left;margin:6px 0;padding:8px 12px}
+.lesson .opt.right{border-color:var(--green);color:var(--green)}
+.lesson .opt.wrong{border-color:var(--red);color:var(--red)}
+.lesson .verdict{display:block;margin-top:10px;font-size:13px;line-height:1.7}
+.lesson .verdict.ok{color:var(--green)}
+.lesson .verdict.bad{color:var(--red)}
+.lesson .must{margin:0;padding-left:20px;font-size:13.5px}
+.lesson .must li{margin:8px 0}
+.lesson .must b{color:var(--fg)}
+.lesson .note{font-size:12px;color:var(--muted)}
+.lesson .srcbox{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 0}
+.lesson .srcbox a{font-size:12px;border:1px solid var(--border);background:var(--card);border-radius:999px;padding:2px 10px;text-decoration:none}
+.lesson .foot{margin-top:36px;padding-top:14px;border-top:1px solid var(--border);font-size:13px;color:var(--muted)}
+.lesson .foot ul{margin:6px 0;padding-left:18px}
+.lesson .calc{display:grid;gap:10px;grid-template-columns:1fr;margin:10px 0}
+@media(min-width:700px){
+.lesson .calc{grid-template-columns:repeat(3,1fr)}
+}
+.lesson .calc label{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--muted)}
+.lesson .calc input,
+.lesson .calc select{font:inherit;font-size:13px;color:var(--fg);background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:6px 9px}
+.lesson .out{background:var(--chip);border:1px solid var(--border);border-radius:10px;padding:12px 14px;font-size:13px;line-height:1.9}
+.lesson .out b{color:var(--blue);font-size:15px}
+.lesson .pillrow{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
+.lesson .pill{font-size:11.5px;border:1px solid var(--border);background:var(--chip);border-radius:999px;padding:2px 9px}
+.lesson .pill.g{color:var(--green);border-color:var(--green)}
+.lesson .pill.r{color:var(--red);border-color:var(--red)}
+.lesson .pill.b{color:var(--blue);border-color:var(--blue)}
+.lesson .big{font-size:15px;font-weight:700}
+@media(max-width:720px){
+.lesson .stage{overflow-x:auto}
+.lesson .ctl{gap:6px}
+.lesson button{padding:7px 12px}
+}
+.lesson .flow button.n{font:inherit;text-align:left;color:var(--fg);cursor:pointer}
+.lesson .flow button.n:hover{border-color:var(--blue)}
+</style>
+<div class="wrap">
+
+  <h2>一、先动手：70B 怎么放进 8 张 80GB 卡？</h2>
+  <p class="note" style="margin-top:-4px">FP16 权重约 140GB，单卡 80GB 放不下。调 TP/PP 看每卡权重占用；再对照右侧的显存与通信规则理解为什么 TP 放机内。</p>
+  <div class="stage">
+    <div class="calc">
+      <label>参数量（B）<input id="dpParams" type="number" value="70" min="1" step="1"></label>
+      <label>GPU 数<input id="dpGpus" type="number" value="8" min="1"></label>
+      <label>单卡显存（GB）<input id="dpMem" type="number" value="80" min="1"></label>
+      <label>TP<input id="dpTp" type="number" value="8" min="1" step="1"></label>
+      <label>PP<input id="dpPp" type="number" value="1" min="1" step="1"></label>
+      <label>训练状态（GB/参数，FP16+Adam 约 16）<input id="dpBytes" type="number" value="16" min="1" step="1"></label>
+    </div>
+    <div class="out" id="dpOut"></div>
+    <p class="note">提示：DP = 总卡数 / (TP × PP)。如果除不尽，说明这个组合放不进这些卡；每卡训练状态 = 参数 × 字节数 × 2（权重+梯度+优化器近似）/ TP / PP。</p>
+  </div>
+
+  <h2>二、五个切分维度：先决定切什么</h2>
+  <div class="stage">
+    <table>
+      <thead><tr><th>并行</th><th>切什么</th><th>主要通信</th><th>典型位置 / 代价</th></tr></thead>
+      <tbody>
+        <tr><td>DP / FSDP</td><td>数据 + 优化器状态分片</td><td>AllReduce / ReduceScatter + AllGather</td><td>跨节点扩吞吐；FSDP 可切权重/梯度/优化器</td></tr>
+        <tr><td>TP</td><td>层内矩阵（行 / 列）</td><td>AllReduce / AllGather（高频）</td><td>放机内 NVLink；每卡只放部分权重</td></tr>
+        <tr><td>PP</td><td>按层切 stage</td><td>Stage 间激活传递（低频）</td><td>跨机；micro-batch 填流水线气泡</td></tr>
+        <tr><td>EP</td><td>MoE 专家</td><td>All-to-All（路由流量大）</td><td>MoE 模型；重点看专家负载均衡</td></tr>
+        <tr><td>CP / SP</td><td>序列长度</td><td>Ring / 分块注意力交换 KV</td><td>长上下文训练；切激活显存</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h2>三、显存账与 MFU：两个硬指标</h2>
+  <div class="stage">
+    <div class="code">训练状态显存 ≈ 参数量 × (权重 + 梯度 + 优化器状态)   <span class="c"># Adam 混合精度常见约 16 B/参数</span>
+激活显存   ≈ batch × seq_len × hidden × layers × 系数  <span class="c"># 梯度检查点可大幅降低</span>
+单步计算量 ≈ 6 × 参数量 × 有效 token 数
+MFU = 实际 FLOPs/s ÷ 峰值 FLOPs/s = 6 × N × tokens/s ÷ peak_FLOPS
+
+<span class="c"># 例：7B × 2M tokens / 10s = 8.4e15 FLOPs/s，再除以总峰值 FLOPs 得到 MFU</span></div>
+    <p class="note">GPU 利用率低，先按时间拆：等数据、等通信、流水线气泡、空转。MFU 只有 30% 时，先看是不是跨机带宽拖住了 TP/DP 通信。</p>
+  </div>
+
+  <h2>四、后训练链路：训练器和 Rollout 引擎各司其职</h2>
+  <div class="stage">
+    <div class="flow">
+      <div class="n"><b>基座模型</b><span>预训练权重</span></div><span class="s">→</span>
+      <div class="n"><b>SFT</b><span>指令 · 对话 · 格式</span></div><span class="s">→</span>
+      <div class="n"><b>偏好 / 奖励</b><span>chosen / rejected · 规则</span></div><span class="s">→</span>
+      <div class="n hot"><b>RL 后训练</b><span>GRPO / PPO：Rollout ↔ Trainer</span></div><span class="s">→</span>
+      <div class="n"><b>评测与发布</b><span>回归 · Registry · 灰度</span></div>
+    </div>
+    <table style="margin-top:10px">
+      <thead><tr><th>方法</th><th>要几个模型</th><th>核心机制</th><th>Infra 关注点</th></tr></thead>
+      <tbody>
+        <tr><td>SFT</td><td>基座 + 数据</td><td>监督 token 交叉熵</td><td>数据质量、packing、loss mask</td></tr>
+        <tr><td>DPO</td><td>策略 + 参考</td><td>偏好对直接优化，不需 Reward Model</td><td>参考模型显存、β、偏好数据质量</td></tr>
+        <tr><td>PPO</td><td>策略 + Critic + Reward + 参考</td><td>在线 rollout + 优势估计 + KL 约束</td><td>4 模型显存、rollout/trainer 编排、权重同步</td></tr>
+        <tr><td>GRPO</td><td>策略 + 参考 + 奖励函数</td><td>同 prompt 多次采样，组内标准化作优势</td><td>采样吞吐、分组大小、奖励可验证性</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h2>五、框架选型与常见坑</h2>
+  <div class="grid c2">
+    <div class="kcard"><h4>FSDP / DeepSpeed ZeRO</h4><p>适合大模型全参/微调；切参数、梯度、优化器状态。注意 ZeRO-3 跨机通信量，先看带宽再上。</p><p class="ana">先 FSDP 分片，不够再 Offload，最后 LoRA。</p></div>
+    <div class="kcard"><h4>Megatron-LM</h4><p>TP/PP/EP/CP 工程化强、性能上限高，适合大规模预训练和 MoE；改造成本高，kernel 生态要跟版本。</p><p class="ana">不是所有项目都需要一上来就 Megatron。</p></div>
+    <div class="kcard"><h4>Ray / KubeRay</h4><p>多机编排、弹性、超参搜索；与 K8s 集成时关注队列、网络与故障恢复。</p><p class="ana">适合把实验和作业统一到一个分布式运行时。</p></div>
+    <div class="kcard"><h4>verl / OpenRLHF / TRL</h4><p>RLHF / GRPO / PPO 后训练编排；rollout 采样成本常高于 trainer，必须监控长度、KL 和奖励作弊。</p><p class="ana">双引擎权重同步是稳定性关键。</p></div>
+  </div>
+
+  <div class="keybox">
+    <b>🧭 SRE 类比 · TP 像同机房专线，PP 像跨城接力：</b>TP 每层高频集合通信，必须留在机内 NVLink 专线；PP 只在 stage 边界传一次激活，跨机也能接受，但要用 micro-batch 把接力棒填满。
+  </div>
+
+  <h2>六、必须掌握</h2>
+  <ul class="must">
+    <li>DP 切数据、TP 切层内矩阵、PP 切层、EP 切专家、CP 切序列；TP 尽量不跨机。</li>
+    <li>显存账：训练状态 = 参数 × 字节数（Adam 混合精度约 16B/参数）；激活靠 checkpoint / PP / CP 降。</li>
+    <li>MFU = 6 × N × tokens/s ÷ peak_FLOPS；调优前先拆时间：等数据 / 等通信 / 气泡 / 空转。</li>
+    <li>GRPO 省掉 Critic（价值模型），用同 prompt 组内相对优势；rollout 吞吐与奖励设计更关键。</li>
+  </ul>
+
+
+  <h2>七、常问自测</h2>
+  <div class="quiz"><p>Q1 · 70B 模型放到单机 8 张 80GB 卡训练，哪种组合更合理？</p>
+    <button class="opt" type="button" data-ok="1" data-why="TP 切层内矩阵，8 卡各放约 17.5GB 权重；通信留在机内 NVLink 最高效。">单机 TP=8，走机内互联</button>
+    <button class="opt" type="button" data-why="PP=8 单机内可行但气泡大；跨机切 8 段通信与负载更难平衡，不如机内 TP。">跨机 PP=8，每卡放一层</button>
+    <button class="opt" type="button" data-why="DP=8 每卡要放完整 140GB 权重，单卡 80GB 直接装不下。">纯 DP=8，每卡整份权重</button>
+  </div>
+  <div class="quiz"><p>Q2 · 后训练 GRPO 相比 PPO 主要省掉了什么？</p>
+    <button class="opt" type="button" data-why="GRPO 用同一 prompt 的多次采样做组内相对优势，不需要独立的 Critic。">省掉了 Critic 模型</button>
+    <button class="opt" type="button" data-why="参考模型仍要保留并计算 KL，防止策略跑太远；省掉的是 Critic。">省掉了参考模型 KL 项</button>
+    <button class="opt" type="button" data-ok="1" data-why="GRPO 仍需要奖励信号（规则或奖励模型），不是省掉奖励设计。">省掉了奖励函数的设计工作</button>
+  </div>
+  <div class="quiz"><p>Q3 · TP 为什么尽量不跨机器？</p>
+    <button class="opt" type="button" data-why="TP 每层都要 AllReduce/AllGather，跨机 IB 带宽远低于 NVLink。">每层都通信，跨机带宽不够</button>
+    <button class="opt" type="button" data-ok="1" data-why="CUDA 可以跨机通信，只是带宽和延迟不如机内 NVLink。">跨机后 CUDA 无法使用</button>
+    <button class="opt" type="button" data-why="参数量由模型决定，不会因为跨机而增加；变化的是通信开销。">跨机后模型参数量会翻倍</button>
+  </div>
+
+  <div class="anchor" id="sources"></div>
+  <h2>延伸入口</h2>
+  <div class="srcbox"><a href="https://fadewalk.github.io/ai-infra-atlas/parallel.html">Atlas · 分布式训练</a><a href="https://fadewalk.github.io/ai-infra-atlas/blueprint.html">Atlas · 掌握蓝图</a></div>
+
+  <div class="foot">
+    <ul>
+      <li><b>本文对应主线：</b>分布式训练与后训练 · 对应 Atlas /parallel.html</li>
+      <li>配套：Atlas 专题页 · AI-Fundamentals 手册。建议按“看一遍 → 做一遍 → 讲一遍 → 留一句产出”的节奏学。</li>
+    </ul>
+  </div>
+</div>
+<script>
+(function(){
+  var ids=['dpParams','dpGpus','dpMem','dpTp','dpPp','dpBytes'];
+  function v(id){var n=parseFloat(document.getElementById(id).value);return isFinite(n)?n:0;}
+  function upd(){
+    var p=v('dpParams'), g=v('dpGpus'), mem=v('dpMem'), tp=Math.max(1,v('dpTp')), pp=Math.max(1,v('dpPp')), b=v('dpBytes');
+    var totalState=p*b, per=totalState/tp/pp, dp=g/(tp*pp);
+    var fit = per <= mem*0.85;
+    var dpFit = Math.abs(dp-Math.round(dp))<1e-6 && dp>=1;
+    var html='训练状态总量约 <b>'+totalState.toFixed(0)+' GB</b>（'+b+' GB/参数）<br>'+
+      '每卡约 <b>'+per.toFixed(1)+' GB</b> / '+mem+' GB → '+(fit?'<span class="pill g">装得下（留出激活余量）</span>':'<span class="pill r">超出单卡显存</span>')+'<br>'+
+      '并行组合：TP='+tp+' × PP='+pp+' × DP='+(Math.round(dp*100)/100)+' '+(dpFit?'<span class="pill g">可整除</span>':'<span class="pill r">卡数除不尽，组合无效</span>')+'<br>'+
+      '提醒：这只是权重+梯度+优化器状态近似，真实还要加激活、通信缓冲和碎片。';
+    document.getElementById('dpOut').innerHTML=html;
+  }
+  ids.forEach(function(id){document.getElementById(id).addEventListener('input',upd);});
+  upd();
+})();
+</script>

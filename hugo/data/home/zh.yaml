@@ -5,7 +5,7 @@ hero:
   title: 先建立直觉，再回硬核文档
   title_size: 3.25rem
   lead: 写给有 Linux / Kubernetes / 云原生基础、但对 GPU 训练、推理、调度陌生的工程师。每页都能点、能拖、能亲手跑一次；目录与上游 AI-fundamentals 1:1 对齐。
-  note: 14 课主线 · 17 章 · 59 个可视化页 · 单文件交互，零外部依赖
+  note: 14 课主线 · 17 章 · 67 个可视化页 · 单文件交互，零外部依赖
   actions:
     - { label: 从第 1 课开始, url: /01_hardware_architecture/01_gpu_vs_cpu/, style: primary }
     - { label: 看完整目录, url: /catalog/, style: ghost }
@@ -15,7 +15,7 @@ metrics:
   items:
     - { value: 14, label: 主线课, desc: 每课 10–15 分钟 }
     - { value: 17, label: 章节, desc: 与上游目录一一对齐 }
-    - { value: 59, label: 可视化页, desc: 动画 / 计算器 / 模拟器 }
+    - { value: 67, label: 可视化页, desc: 动画 / 计算器 / 模拟器 }
     - { value: 9, label: 段学习路径, desc: 按处境挑一条走 }
 
 cards:

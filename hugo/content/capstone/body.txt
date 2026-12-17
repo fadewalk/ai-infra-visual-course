@@ -1,0 +1,137 @@
+<style>
+.lesson{--bg: var(--bs-body-bg); --fg: var(--bs-body-color); --muted: var(--bs-secondary-color); --card: color-mix(in srgb, var(--bs-body-color) 4%, var(--bs-body-bg)); --border: var(--bs-border-color);
+    --blue: var(--td-accent); --green: var(--bs-success); --orange:#d97706; --red:#dc2626; --purple:#7c3aed; --chip: color-mix(in srgb, var(--bs-body-color) 9%, var(--bs-body-bg));}
+.lesson .stage{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:18px;margin:12px 0}
+.lesson .cap{border:1px solid var(--border);border-radius:14px;background:var(--card);padding:18px;margin:14px 0}
+.lesson .cap h3{margin:0 0 4px;font-size:18px}
+.lesson .cap .tag{display:inline-block;font-size:11px;border-radius:999px;padding:1px 9px;border:1px solid var(--green);color:var(--green);margin-bottom:8px}
+.lesson .cap p{margin:6px 0}
+.lesson .meta{font-size:13px;color:var(--muted);margin:8px 0}
+.lesson .task{display:block;padding:9px 12px;border:1px solid var(--border);border-radius:10px;background:var(--bg);margin:8px 0;font-size:14px}
+.lesson .task:has(input:checked){opacity:.58;border-color:var(--green)}
+.lesson .task:has(input:checked) b{text-decoration:line-through}
+.lesson .task input{margin-right:8px;transform:translateY(1px)}
+.lesson .outcard{border:1px dashed var(--border);border-radius:10px;padding:10px 12px;margin:10px 0;font-size:13px}
+.lesson .outcard b{color:var(--green)}
+.lesson .pbar2{height:8px;border-radius:99px;background:var(--chip);overflow:hidden;max-width:380px}
+.lesson .pbar2 i{display:block;height:100%;width:0;background:var(--green);border-radius:99px;transition:width .2s}
+.lesson .foot{margin-top:36px;padding-top:14px;border-top:1px solid var(--border);font-size:13px;color:var(--muted)}
+.lesson .note{font-size:12.5px;color:var(--muted)}
+.lesson .links{font-size:13px;margin-top:8px}
+.lesson .links a{margin-right:12px}
+@media(max-width:720px){
+.lesson .stage,
+.lesson .cap{padding:14px}
+}
+</style>
+<div class="wrap">
+
+  <h2>先看总览：三条线各练什么</h2>
+  <div class="stage">
+    <table>
+      <thead><tr><th>Capstone</th><th>练到的能力</th><th>核心组件</th><th>验收产物</th><th>难度</th></tr></thead>
+      <tbody>
+        <tr><td><b>A · 7B 模型从 0 到上线</b></td><td>数据供给、分布式训练、评测门禁、推理部署、可观测</td><td>PyTorch / DeepSpeed / vLLM / Registry / Prometheus</td><td>训练与评测报告 + 推理服务 SLO 面板 + 故障复盘</td><td>中</td></tr>
+        <tr><td><b>B · 多租户 GPU 平台</b></td><td>K8s GPU 调度、配额、隔离、GitOps、FinOps</td><td>Kueue / HAMi / Argo CD / KubeVirt 或 NetworkPolicy / cost exporter</td><td>两租户配额演示 + GitOps 自愈录屏 + 成本分摊表</td><td>中高</td></tr>
+        <tr><td><b>C · 生产级 RAG / Agent</b></td><td>检索链路、Agent Runtime、评测、沙箱、trace、成本控制</td><td>LLM Gateway / 向量库 / Agent Runtime / OpenTelemetry / 沙箱</td><td>评测集报告 + 全链路 trace + 成本与护栏策略</td><td>高</td></tr>
+      </tbody>
+    </table>
+    <p class="note">时间有限就只做一条；但每一步都要留证据：命令、指标、截图、trace、复盘文字。没有证据不算完成。</p>
+  </div>
+
+  <div class="stage">
+    <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap">
+      <div class="pbar2" style="flex:1;min-width:220px"><i id="pfill"></i></div>
+      <span class="note" id="pcnt">已完成 0 / 0（0%）</span>
+    </div>
+  </div>
+
+  <h2>Capstone A · 7B 模型从 0 到上线</h2>
+  <section class="cap">
+    <span class="tag">训练上线线</span>
+    <h3>目标：用公开数据完成一次可复现的微调、评测与推理上线</h3>
+    <p>不追求榜单分数，追求<b>闭环可解释</b>：数据从哪来、版本是什么、训练用了多少 token 和多少卡时、评测门禁怎么判、上线后延迟和成本多少、翻车怎么回滚。</p>
+    <div class="meta">建议参数：7B 级开源模型 · LoRA 或全参小规模 · 单机 8 卡或 2 机 16 卡 · vLLM 推理 · 1 个业务场景（客服摘要 / 代码问答 / 文档抽取）。</div>
+    <label class="task"><input type="checkbox" data-c="a1"><b>数据供给与版本</b>：清洗、去重、去污染，固定 1 份训练集 + 1 份评测集，记录样本数、平均长度、token 预算。</label>
+    <label class="task"><input type="checkbox" data-c="a2"><b>训练作业</b>：固化代码 commit、镜像、超参和随机种子；记录 GPU 数、并行方式、MFU、显存占用与 loss 曲线。</label>
+    <label class="task"><input type="checkbox" data-c="a3"><b>评测门禁</b>：质量（业务 rubric 或 golden set）、安全、延迟、成本四类指标；写清阻断阈值和 judge 校准方式。</label>
+    <label class="task"><input type="checkbox" data-c="a4"><b>Registry 与回滚</b>：模型版本不可变，关联数据血缘、评测报告和配置；准备上一版用于一键回滚。</label>
+    <label class="task"><input type="checkbox" data-c="a5"><b>推理上线</b>：用 vLLM 起服务，压测记录 TTFT、TPOT、并发上限、$/百万 token；配置 readiness 与限流。</label>
+    <label class="task"><input type="checkbox" data-c="a6"><b>可观测与故障演练</b>：接入指标与 trace；故意制造一次 OOM 或慢请求，写出“现象 → 指标 → 定位 → 修复 → 防复发”。</label>
+    <div class="outcard"><b>验收写一句：</b>「我用 ___ 数据微调了 ___ 模型，评测通过率从 ___ 到 ___，8 卡训练 ___ 小时，上线后 TTFT ___、TPOT ___、每百万 token 成本 ¥___。」</div>
+    <div class="links"><a href="/05_model_training_and_fine_tuning/08_data_supply_chain/">数据供给链</a><a href="/05_model_training_and_fine_tuning/09_distributed_post_training/">分布式训练与后训练</a><a href="/09_inference_system/13_eval_release_loop/">评测与发布闭环</a><a href="/04_cloud_native_ai_platform/08_mlops_workflow/">MLOps 工作流</a></div>
+  </section>
+
+  <h2>Capstone B · 多租户 GPU 平台</h2>
+  <section class="cap">
+    <span class="tag">平台调度线</span>
+    <h3>目标：在一套 K8s 集群里让两个团队安全、可审计地共享 GPU</h3>
+    <p>重点不是把 Pod 跑起来，而是证明你理解<b>排队、配额、隔离、发布、成本</b>五件事怎么在同一套平台上协同。</p>
+    <div class="meta">建议环境：kind / k3s 或云上 2 节点 GPU 集群 · Kueue + HAMi 或整卡调度 · Argo CD · NetworkPolicy / RBAC · Prometheus + cost 标签。</div>
+    <label class="task"><input type="checkbox" data-c="b1"><b>租户与配额</b>：建 A/B 两个 namespace 与 ResourceQuota/Queue；演示 A 占满后 B 的作业进入 Pending，资源释放后被准入。</label>
+    <label class="task"><input type="checkbox" data-c="b2"><b>GPU 调度</b>：整卡与切分（如 HAMi）各跑一次；说明 Gang 调度解决什么问题，记录一次调度失败原因。</label>
+    <label class="task"><input type="checkbox" data-c="b3"><b>隔离与安全</b>：RBAC 最小权限、NetworkPolicy 拒绝跨租户访问、密钥不过明文进 Git；给出三条红线和对应验证命令。</label>
+    <label class="task"><input type="checkbox" data-c="b4"><b>GitOps 交付</b>：应用清单进 Git，Argo CD 自动同步；手动删除一个 Deployment 验证 Self-Heal，再演示一次暂停同步/回滚。</label>
+    <label class="task"><input type="checkbox" data-c="b5"><b>多模态/推理小服务</b>：用 vLLM 或模拟服务跑一个租户业务，配 HPA 或队列优先级，观察扩缩容与排队时间。</label>
+    <label class="task"><input type="checkbox" data-c="b6"><b>FinOps 账单</b>：给 Pod/namespace 打成本标签，按 GPU 小时 × 利用率分摊到两组，输出一张月成本表和一条优化建议。</label>
+    <div class="outcard"><b>验收写一句：</b>「我在 ___ 集群上搭了 ___ 租户 GPU 平台，用 ___ 做配额与调度、___ 做 GitOps，证明了一次资源抢占/自愈/回滚，月度 GPU 成本可分摊到 ___。」</div>
+    <div class="links"><a href="/04_cloud_native_ai_platform/07_governance_finops/">多租户安全与 FinOps</a><a href="/04_cloud_native_ai_platform/06_gitops_argocd/">GitOps 与 Argo CD</a><a href="/04_cloud_native_ai_platform/02_scheduling_demo/">Gang 调度演示</a><a href="/04_cloud_native_ai_platform/03_hami_kueue/">HAMi 与 Kueue</a></div>
+  </section>
+
+  <h2>Capstone C · 生产级 RAG / Agent</h2>
+  <section class="cap">
+    <span class="tag">应用基础设施线</span>
+    <h3>目标：把“能回答”的 Demo 做成“可评测、可追踪、可控成本、可回滚”的服务</h3>
+    <p>这条线最适合已有 K8s 与后端经验的工程师：重点在链路拆分、失败定位和成本控制，而不是堆 Prompt。</p>
+    <div class="meta">建议环境：一个真实文档集（100–500 篇）· 向量库或 pgvector · LLM Gateway · 带工具调用的 Agent Runtime · OpenTelemetry tracing · 沙箱容器。</div>
+    <label class="task"><input type="checkbox" data-c="c1"><b>链路分层</b>：拆清网关、检索、重排、模型、工具沙箱、记忆、护栏七层；每层有超时、重试与降级策略。</label>
+    <label class="task"><input type="checkbox" data-c="c2"><b>评测集与回归</b>：构造 30–50 条 golden set（含无答案题），评测召回、忠实性、拒答率、延迟与成本；每次改 Prompt/检索策略都跑回归。</label>
+    <label class="task"><input type="checkbox" data-c="c3"><b>Agent 工具安全</b>：至少 1 个只读工具 + 1 个写工具；工具执行进沙箱、参数校验、超时与最大步数限制，禁止越权访问。</label>
+    <label class="task"><input type="checkbox" data-c="c4"><b>全链路 trace</b>：一个请求能串起检索片段、Prompt 版本、模型调用、工具调用、token 数与耗时；坏例能一键定位到具体环节。</label>
+    <label class="task"><input type="checkbox" data-c="c5"><b>成本与配额</b>：按租户/用户统计 token 与模型费用；设置最大步数、上下文裁剪、缓存命中策略，给出单任务成本下降前后对比。</label>
+    <label class="task"><input type="checkbox" data-c="c6"><b>发布与回滚</b>：Prompt/模型/检索索引都版本化；灰度 5% 流量对比指标，异常时能切回上一版本。</label>
+    <div class="outcard"><b>验收写一句：</b>「我搭了一个 ___ 场景的 RAG/Agent，golden set 忠实率 ___、无答案拒答率 ___，P95 延迟 ___、单任务成本 $___，并通过 trace 定位并修复了 ___ 类坏例。」</div>
+    <div class="links"><a href="/08_agentic_system/03_agent_rag_infra/">Agent 与 RAG 基础设施</a><a href="/09_inference_system/13_eval_release_loop/">评测与发布闭环</a><a href="/04_cloud_native_ai_platform/07_governance_finops/">安全与 FinOps</a><a href="/07_rag_and_tools/01_rag_basics/">RAG 是怎么回事</a></div>
+  </section>
+
+  <h2>怎么验收：四看一问</h2>
+  <div class="stage">
+    <table>
+      <thead><tr><th>维度</th><th>看什么</th><th>不合格信号</th></tr></thead>
+      <tbody>
+        <tr><td>可运行</td><td>别人按 README 能复现，版本、命令、配置齐全</td><td>只有截图，没有命令与版本</td></tr>
+        <tr><td>可量化</td><td>有延迟、吞吐、成本、质量四类数字，前后对比</td><td>只说“变快了”“效果不错”</td></tr>
+        <tr><td>可排障</td><td>至少一次故障演练，有指标、定位过程、修复与防复发</td><td>没有任何失败记录</td></tr>
+        <tr><td>可讲清</td><td>能用 3 分钟讲清目标、架构、取舍、结果；能画出数据流</td><td>只会念组件名，画不出链路</td></tr>
+        <tr><td>常问追问</td><td>“为什么选它？”“并发翻倍会怎样？”“哪里先成瓶颈？”</td><td>答不出取舍与瓶颈</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <p class="note">配套阅读：<a href="/plan/">四周实操计划</a> · <a href="/review/">间隔复习</a> · <a href="/glossary/">术语图鉴</a> · Atlas 掌握蓝图（<a href="https://fadewalk.github.io/ai-infra-atlas/blueprint.html">blueprint.html</a>）。</p>
+
+  <div class="foot">AI Infra 可视化课程 · 端到端 Capstone · 三条线可单独完成，建议至少做完一条并保留验收证据。</div>
+</div>
+<script>
+(function () {
+  var KEY = 'aivc_capstone_done';
+  var boxes = [].slice.call(document.querySelectorAll('.task input[type=checkbox]'));
+  var saved = {};
+  try { saved = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) { saved = {}; }
+  boxes.forEach(function (b) {
+    if (saved[b.dataset.c]) b.checked = true;
+    b.addEventListener('change', function () {
+      if (b.checked) saved[b.dataset.c] = Date.now(); else delete saved[b.dataset.c];
+      try { localStorage.setItem(KEY, JSON.stringify(saved)); } catch (e) {}
+      refresh();
+    });
+  });
+  function refresh() {
+    var n = 0; boxes.forEach(function (b) { if (b.checked) n++; });
+    var pct = boxes.length ? Math.round(n / boxes.length * 100) : 0;
+    document.getElementById('pfill').style.width = pct + '%';
+    document.getElementById('pcnt').textContent = '已完成 ' + n + ' / ' + boxes.length + '（' + pct + '%）';
+  }
+  refresh();
+})();
+</script>

@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="color-scheme" content="light dark">
+<title>GitOps 交付链路与对账回路</title>
+<style>
+  :root{
+    --bg:#f7f6f3; --panel:#ffffff; --panel-2:#fbfaf7; --ink:#1f2328; --muted:#667085;
+    --line:#dedcd5; --line-strong:#c9c5bb;
+    --blue:#2563eb; --blue-soft:#eff5ff; --green:#059669; --green-soft:#ecfdf5;
+    --violet:#7c3aed; --violet-soft:#f5f3ff; --orange:#d97706; --orange-soft:#fff7ed;
+    --shadow:0 10px 28px rgba(31,35,40,.08);
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#161513; --panel:#1f1d1a; --panel-2:#25221e; --ink:#ece9e3; --muted:#aaa49b;
+      --line:#38332c; --line-strong:#4a443b;
+      --blue:#7aa7ff; --blue-soft:#1c2b45; --green:#51d3a2; --green-soft:#123328;
+      --violet:#b49cff; --violet-soft:#2a2148; --orange:#f5ad55; --orange-soft:#3d2b16;
+      --shadow:0 12px 32px rgba(0,0,0,.32);
+    }
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif;line-height:1.5}
+  body{padding:18px 22px 16px}
+  .wrap{max-width:1180px;margin:0 auto}
+  .head{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin-bottom:14px;flex-wrap:wrap}
+  .kicker{display:inline-flex;align-items:center;gap:7px;margin:0 0 5px;font-size:11.5px;font-weight:700;letter-spacing:.09em;color:var(--blue);text-transform:uppercase}
+  .kicker::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--blue)}
+  h1{font-size:22px;letter-spacing:-.02em;margin:0 0 4px}
+  .sub{margin:0;color:var(--muted);font-size:13px}
+  .chips{display:flex;gap:6px;flex-wrap:wrap}
+  .chip{font-size:11.5px;font-weight:650;padding:5px 9px;border:1px solid var(--line);border-radius:999px;background:var(--panel);color:var(--muted);white-space:nowrap}
+  .chip b{color:var(--ink)}
+
+  .board{position:relative;border:1px solid var(--line);border-radius:16px;background:
+    radial-gradient(circle at 1px 1px, color-mix(in srgb, var(--line) 65%, transparent) 1px, transparent 0) 0 0/18px 18px,
+    var(--panel);box-shadow:var(--shadow);padding:16px 16px 14px;overflow:hidden}
+  .board::before{content:"";position:absolute;inset:0;background:linear-gradient(120deg, color-mix(in srgb, var(--blue) 7%, transparent), transparent 36%, color-mix(in srgb, var(--green) 6%, transparent));pointer-events:none}
+
+  .flow{position:relative;display:grid;grid-template-columns:minmax(0,1fr) 54px minmax(0,1fr) 54px minmax(0,1.12fr) 54px minmax(0,1fr);align-items:stretch;gap:0;z-index:1}
+  .node{position:relative;appearance:none;text-align:left;font:inherit;color:inherit;border:1px solid var(--line);background:var(--panel);border-radius:12px;padding:11px 12px 10px;cursor:pointer;transition:border-color .16s ease,box-shadow .16s ease,transform .16s ease;min-height:118px;display:flex;flex-direction:column;gap:4px}
+  .node:hover{border-color:var(--line-strong);transform:translateY(-1px)}
+  .node:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+  .node[aria-pressed="true"]{border-color:var(--accent,var(--blue));box-shadow:0 0 0 3px color-mix(in srgb, var(--accent,var(--blue)) 16%, transparent);}
+  .node .top{display:flex;align-items:center;gap:7px;font-size:11px;font-weight:750;letter-spacing:.04em;color:var(--accent,var(--blue))}
+  .node .num{display:inline-grid;place-items:center;width:19px;height:19px;border-radius:6px;background:var(--soft,var(--blue-soft));font-size:10.5px;font-variant-numeric:tabular-nums}
+  .node h3{margin:0;font-size:14px;letter-spacing:-.01em}
+  .node p{margin:0;font-size:11.5px;color:var(--muted);line-height:1.45}
+  .node .tag{margin-top:auto;display:inline-block;align-self:flex-start;font-size:10.5px;font-weight:650;color:var(--accent,var(--blue));background:var(--soft,var(--blue-soft));padding:2px 6px;border-radius:5px}
+  .node.git{--accent:var(--violet);--soft:var(--violet-soft)}
+  .node.ctrl{--accent:var(--blue);--soft:var(--blue-soft)}
+  .node.cluster{--accent:var(--green);--soft:var(--green-soft)}
+  .node.source{--accent:var(--orange);--soft:var(--orange-soft)}
+
+  .arrow{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:0 2px}
+  .arrow svg{width:100%;height:18px;overflow:visible}
+  .arrow line{stroke:var(--line-strong);stroke-width:1.7;stroke-linecap:round}
+  .arrow .ah{fill:var(--line-strong)}
+  .arrow span{font-size:9.5px;line-height:1.25;color:var(--muted);text-align:center;max-width:64px}
+
+  .loop{position:relative;z-index:1;margin:10px 0 0;display:flex;align-items:center;gap:10px;border:1px dashed color-mix(in srgb, var(--green) 55%, var(--line));border-radius:10px;background:color-mix(in srgb, var(--green-soft) 72%, var(--panel));padding:7px 11px;font-size:11.5px;color:var(--muted)}
+  .loop b{color:var(--green);font-weight:750;white-space:nowrap}
+  .loop .loop-flow{display:flex;align-items:center;gap:7px;flex-wrap:wrap;color:var(--ink);font-weight:600}
+  .loop .arr{color:var(--green);font-weight:800}
+  .loop .badge{font-size:10px;border-radius:5px;padding:1px 6px;background:var(--panel);border:1px solid color-mix(in srgb, var(--green) 35%, var(--line));color:var(--green);font-weight:700}
+
+  .branches{position:relative;z-index:1;display:grid;grid-template-columns:1.15fr .85fr;gap:10px;margin-top:10px}
+  .branch{border:1px solid var(--line);border-radius:11px;background:color-mix(in srgb, var(--panel-2) 85%, transparent);padding:9px 11px}
+  .branch-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px}
+  .branch-head h4{margin:0;font-size:12px;letter-spacing:.01em}
+  .branch-head span{font-size:10px;color:var(--muted)}
+  .rollout{display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+  .step{font-size:10.5px;font-weight:700;padding:3px 7px;border-radius:6px;border:1px solid color-mix(in srgb, var(--orange) 35%, var(--line));background:var(--orange-soft);color:var(--orange);white-space:nowrap}
+  .step.pause{border-style:dashed;background:transparent;color:var(--muted)}
+  .rarr{color:var(--muted);font-size:11px}
+  .branch p{margin:5px 0 0;font-size:10.8px;color:var(--muted);line-height:1.45}
+  .flux-line{display:flex;align-items:center;gap:5px;flex-wrap:wrap;font-size:10.5px;color:var(--ink);font-weight:650}
+  .flux-pill{padding:3px 6px;border-radius:6px;border:1px solid var(--line);background:var(--panel);white-space:nowrap}
+  .flux-arr{color:var(--muted)}
+
+  .detail{position:relative;z-index:1;display:grid;grid-template-columns:190px minmax(0,1fr);gap:14px;margin-top:11px;border-top:1px solid var(--line);padding-top:10px;min-height:86px}
+  .detail-left{display:flex;flex-direction:column;gap:5px}
+  .detail-eyebrow{font-size:10px;font-weight:750;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+  .detail-title{font-size:14px;font-weight:750;line-height:1.3}
+  .detail-nav{display:flex;align-items:center;gap:6px;margin-top:3px}
+  .navbtn{appearance:none;border:1px solid var(--line);background:var(--panel);color:var(--ink);font:inherit;font-size:10.5px;font-weight:650;border-radius:6px;padding:3px 7px;cursor:pointer}
+  .navbtn:hover{border-color:var(--line-strong)}
+  .dots{display:flex;gap:4px;margin-left:2px}
+  .dot{width:5px;height:5px;border-radius:50%;background:var(--line-strong);cursor:pointer;border:0;padding:0}
+  .dot.on{background:var(--blue);transform:scale(1.25)}
+  .detail-right{font-size:12px;color:var(--muted);display:flex;flex-direction:column;gap:5px}
+  .detail-points{margin:0;padding-left:16px;display:grid;gap:2px}
+  .detail-points li{color:var(--ink)}
+  .remember{font-size:11.5px;color:var(--green);background:var(--green-soft);border:1px solid color-mix(in srgb, var(--green) 28%, var(--line));padding:4px 8px;border-radius:7px;align-self:flex-start}
+  .foot{margin-top:8px;font-size:10.5px;color:var(--muted);text-align:right;position:relative;z-index:1}
+
+  /* 独立全屏打开时的留白与高度 */
+  @media (min-width: 900px){
+    body{padding-top:24px}
+  }
+  @media (max-width: 820px){
+    body{padding:14px 12px}
+    .flow{grid-template-columns:1fr;gap:5px}
+    .arrow{padding:1px 0;flex-direction:row;gap:7px}
+    .arrow svg{width:22px;height:18px;transform:rotate(90deg)}
+    .arrow span{max-width:none;text-align:left}
+    .node{min-height:0}
+    .branches{grid-template-columns:1fr}
+    .detail{grid-template-columns:1fr;gap:8px}
+    .loop{align-items:flex-start;flex-direction:column;gap:4px}
+  }
+  @media (prefers-reduced-motion: reduce){
+    .node{transition:none}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="head">
+    <div>
+      <p class="kicker">GitOps Delivery Flow</p>
+      <h1>从一次提交，到集群自愈</h1>
+      <p class="sub">CI 只负责构建并写入 Git；集群里的 GitOps 控制器持续拉取、对比、同步——凭据不出集群。</p>
+    </div>
+    <div class="chips" aria-hidden="true">
+      <span class="chip"><b>Pull</b> 拉取式</span>
+      <span class="chip"><b>Declarative</b> 声明式</span>
+      <span class="chip"><b>Reconcile</b> 持续对账</span>
+    </div>
+  </div>
+
+  <div class="board">
+    <div class="flow" role="group" aria-label="GitOps 交付主流程">
+      <button class="node source" type="button" data-key="source" aria-pressed="false">
+        <span class="top"><span class="num">01</span>变更来源</span>
+        <h3>PR / CI 流水线</h3>
+        <p>开发者提 PR 改 YAML 或镜像 tag；CI 构建镜像并推仓库，再把新版本写回 Git 清单。</p>
+        <span class="tag">只写 Git，不碰集群</span>
+      </button>
+
+      <div class="arrow" aria-hidden="true">
+        <span>commit / PR merge</span>
+        <svg viewBox="0 0 54 18"><line x1="2" y1="9" x2="43" y2="9"/><path class="ah" d="M53 9 43 3v12z"/></svg>
+      </div>
+
+      <button class="node git" type="button" data-key="git" aria-pressed="false">
+        <span class="top"><span class="num">02</span>期望状态</span>
+        <h3>Git 仓库</h3>
+        <p>清单、Helm values、Kustomize overlays 都在版本历史里，PR 审阅、revert 即回滚。</p>
+        <span class="tag">唯一事实源 · 可审计</span>
+      </button>
+
+      <div class="arrow" aria-hidden="true">
+        <span>Agent 拉取 + 渲染</span>
+        <svg viewBox="0 0 54 18"><line x1="2" y1="9" x2="43" y2="9"/><path class="ah" d="M53 9 43 3v12z"/></svg>
+      </div>
+
+      <button class="node ctrl" type="button" data-key="ctrl" aria-pressed="true">
+        <span class="top"><span class="num">03</span>控制面</span>
+        <h3>Argo CD / Flux</h3>
+        <p>repo-server 渲染清单；application-controller compare 期望 vs 实际，决定 Sync 或等待。</p>
+        <span class="tag">Pull + Diff + Sync</span>
+      </button>
+
+      <div class="arrow" aria-hidden="true">
+        <span>Sync / Apply</span>
+        <svg viewBox="0 0 54 18"><line x1="2" y1="9" x2="43" y2="9"/><path class="ah" d="M53 9 43 3v12z"/></svg>
+      </div>
+
+      <button class="node cluster" type="button" data-key="cluster" aria-pressed="false">
+        <span class="top"><span class="num">04</span>实际状态</span>
+        <h3>Kubernetes 集群</h3>
+        <p>Deployment、Rollout、GPU Operator、vLLM 等真实负载；Pod 健康与指标回传。</p>
+        <span class="tag">Live State · Health</span>
+      </button>
+    </div>
+
+    <div class="loop">
+      <b>↺ 对账回路</b>
+      <div class="loop-flow">
+        <span>Watch 实际状态</span><span class="arr">→</span>
+        <span class="badge">Diff</span><span class="arr">→</span>
+        <span>OutOfSync 检测</span><span class="arr">→</span>
+        <span>Auto-Sync / Self-Heal 修正</span><span class="arr">→</span>
+        <span>Health 回显</span>
+      </div>
+    </div>
+
+    <div class="branches">
+      <div class="branch">
+        <div class="branch-head">
+          <h4>渐进发布 · Argo Rollouts</h4>
+          <span>配合 Argo CD / AnalysisRun</span>
+        </div>
+        <div class="rollout">
+          <span class="step">10%</span><span class="rarr">→</span>
+          <span class="step pause">pause 2m</span><span class="rarr">→</span>
+          <span class="step">50%</span><span class="rarr">→</span>
+          <span class="step pause">pause</span><span class="rarr">→</span>
+          <span class="step">100%</span>
+        </div>
+        <p>每步查 Prometheus 成功率 / P99；不达标自动回滚。没有流量拆分能力时只能按副本比例。</p>
+      </div>
+      <div class="branch">
+        <div class="branch-head">
+          <h4>另一条路线 · Flux CD</h4>
+          <span>GitOps Toolkit</span>
+        </div>
+        <div class="flux-line">
+          <span class="flux-pill">source-controller</span><span class="flux-arr">→</span>
+          <span class="flux-pill">kustomize / helm-controller</span><span class="flux-arr">→</span>
+          <span class="flux-pill">对账 apply</span>
+        </div>
+        <p>轻量控制器组合、无中心 UI；依赖写进 Git，同一份资源不要同时交给两套系统管。</p>
+      </div>
+    </div>
+
+    <div class="detail" aria-live="polite">
+      <div class="detail-left">
+        <div class="detail-eyebrow">点节点看说明</div>
+        <div class="detail-title" id="detailTitle">Argo CD / Flux 控制面</div>
+        <div class="detail-nav">
+          <button class="navbtn" id="prevBtn" type="button">‹ 上一个</button>
+          <button class="navbtn" id="nextBtn" type="button">下一个 ›</button>
+          <div class="dots" id="dots" aria-hidden="true"></div>
+        </div>
+      </div>
+      <div class="detail-right">
+        <ul class="detail-points" id="detailPoints"></ul>
+        <div class="remember" id="detailRemember"></div>
+      </div>
+    </div>
+
+    <div class="foot">流程图：左 → 右是主链；下方虚线框是每几十秒持续运行的对账回路。</div>
+  </div>
+</div>
+
+<script>
+(function(){
+  var INFO = {
+    source: {
+      title: '变更来源 · PR / CI',
+      points: [
+        'CI 负责构建镜像、跑测试，并把新的镜像 tag / digest 写回 Git 清单。',
+        'CI 不需要持有生产集群的 kubeconfig；集群凭据留在集群内部。',
+        '改配置 = 提 PR，审查、审计、回滚都走 Git 工作流。'
+      ],
+      remember: '🧠 记：CI 造包、改 Git；不要直接 kubectl apply 到集群。'
+    },
+    git: {
+      title: 'Git 仓库 · 期望状态',
+      points: [
+        'Git 是唯一事实源：清单、Helm values、Kustomize overlays 全在版本历史里。',
+        '按 clusters / platform / apps / tenants 分层，多环境用 overlay 区分。',
+        '回滚 = git revert；审计 = git log；任何漂移都能追到一次提交。'
+      ],
+      remember: '🧠 记：集群长什么样，Git 里必须写清楚；Git 是“唯一事实源”。'
+    },
+    ctrl: {
+      title: 'Argo CD / Flux 控制面',
+      points: [
+        'repo-server 拉 Git 并按 Helm / Kustomize / plain YAML 渲染出期望清单。',
+        'application-controller 对比期望与实际：一致 = Synced；不一致 = OutOfSync。',
+        'Auto-Sync 管“Git 变了自动发布”；Self-Heal 管“集群被手改自动拉回”。',
+        'Sync Wave 控制顺序（CRD → Operator → 业务）；Sync / Health 是两套独立状态。'
+      ],
+      remember: '🧠 记：Synced 只代表“像 Git”，Healthy 才代表“跑得好”。'
+    },
+    cluster: {
+      title: 'Kubernetes 集群 · 实际状态',
+      points: [
+        '承载 Deployment、Rollout、GPU Operator、Kueue、vLLM 等真实工作负载。',
+        '实际状态会经 Watch / Health 检查回传给控制器；Pod CrashLoop 时即使 Synced 也会 Degraded。',
+        '开 Self-Heal 后，人工 kubectl edit 会被拉回；应急先暂停 Auto-Sync 并记得回写 Git。'
+      ],
+      remember: '🧠 记：同步成功 ≠ 上线成功；发布后还要看 Health 与指标。'
+    }
+  };
+  var order = ['source','git','ctrl','cluster'];
+  var current = 'ctrl';
+  var nodes = Array.prototype.slice.call(document.querySelectorAll('.node'));
+  var dots = document.getElementById('dots');
+  var title = document.getElementById('detailTitle');
+  var points = document.getElementById('detailPoints');
+  var remember = document.getElementById('detailRemember');
+
+  order.forEach(function(k, i){
+    var b = document.createElement('button');
+    b.className = 'dot';
+    b.type = 'button';
+    b.setAttribute('aria-label', '查看第 ' + (i + 1) + ' 个节点');
+    b.addEventListener('click', function(){ select(k); });
+    dots.appendChild(b);
+  });
+
+  function select(key){
+    current = key;
+    var data = INFO[key];
+    nodes.forEach(function(n){
+      var on = n.getAttribute('data-key') === key;
+      n.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+    Array.prototype.forEach.call(dots.children, function(d, i){
+      d.className = 'dot' + (order[i] === key ? ' on' : '');
+    });
+    title.textContent = data.title;
+    points.innerHTML = '';
+    data.points.forEach(function(t){
+      var li = document.createElement('li');
+      li.textContent = t;
+      points.appendChild(li);
+    });
+    remember.textContent = data.remember;
+  }
+
+  nodes.forEach(function(n){
+    var key = n.getAttribute('data-key');
+    n.addEventListener('click', function(){ select(key); });
+    n.addEventListener('keydown', function(e){
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); select(key); }
+    });
+  });
+
+  function step(delta){
+    var i = order.indexOf(current);
+    select(order[(i + delta + order.length) % order.length]);
+  }
+  document.getElementById('prevBtn').addEventListener('click', function(){ step(-1); });
+  document.getElementById('nextBtn').addEventListener('click', function(){ step(1); });
+
+  select(current);
+})();
+</script>
+</body>
+</html>

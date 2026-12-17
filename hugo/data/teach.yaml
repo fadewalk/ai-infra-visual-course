@@ -125,6 +125,11 @@ ml_basics/03_rl_basics:
     - 记住生产组合：Kueue 配额 + Volcano/KAI gang + HAMi 切分，而不是四选一
 
 04_cloud_native_ai_platform/06_gitops_argocd:
+  diagram:
+    file: gitops-flow
+    title: GitOps 交付链路与对账回路
+    height: 760
+    caption: 点节点看说明：CI 只写 Git，Argo CD / Flux 在集群里持续对账与自愈
   goals:
     - 说清 GitOps 四要素：声明式、版本化、拉取式、持续对账，以及为什么 CI 不碰集群凭据
     - 分清 Sync Status 与 Health Status、Auto-Sync 与 Self-Heal 各自在管什么

@@ -86,6 +86,7 @@ hugo/                  Hugo 源站：hugo.yaml、layouts、assets/css/project.cs
 python3 tools/build_review_bank.py        # 课程页测验 → review.html 题库（改题后必跑）
 python3 tools/migrate_to_hugo.py          # 课程页 → Hugo 内容包（可重复执行）
 python3 tools/gen_changelog.py            # 更新日志（可选 --upstream /tmp/upstream）
+python3 tools/build_search_index.py       # 生成概念搜索索引
 hugo server --source hugo --port 1313 --baseURL http://localhost:1313/ai-infra-visual-course/
 ```
 
@@ -98,9 +99,21 @@ hugo --source hugo --environment production \
   --baseURL https://fadewalk.github.io/ai-infra-visual-course/ --cleanDestinationDir
 ```
 
+## 概念搜索
+
+全站（所有 Hugo 课程页 + 术语图鉴）接入统一概念搜索：按 `⌘K` / `Ctrl+K`、`/` 或点主题搜索按钮打开，支持分类筛选、中英文/缩写/别名、最近搜索，结果卡展示一句话定义，并可跳转课程页、Atlas 组件抽屉或术语图鉴定位（如 `glossary/#term-55`）。
+
+索引与脚本均为静态文件，CI 会在 Hugo 构建前自动生成：
+
+```bash
+python3 tools/build_search_index.py   # 生成 hugo/static/search-index.json，并同步 assets/search.js → hugo/static/assets/search.js
+```
+
+索引来源是 `assets/nav.js` 的课程页结构、各课页 HTML 标题/摘要与 `glossary.html` 的术语数据。改完课程标题、摘要或术语后重新跑一次脚本再构建即可。
+
 ## 部署
 
-GitHub Actions 自动部署到 Pages（`.github/workflows/pages.yml`）：推送到 `main` 后，流水线装 Hugo 0.171.x 与 Go、克隆上游仓库、跑 `migrate_to_hugo.py` 与 `gen_changelog.py`、`hugo` 构建，然后发布 `hugo/public`。本地不需要提交构建产物（`hugo/public/` 已在 `.gitignore` 里）。
+GitHub Actions 自动部署到 Pages（`.github/workflows/pages.yml`）：推送到 `main` 后，流水线装 Hugo 0.171.x 与 Go、克隆上游仓库、跑 `migrate_to_hugo.py`、`gen_changelog.py` 与 `build_search_index.py`、`hugo` 构建，然后发布 `hugo/public`。本地不需要提交构建产物（`hugo/public/` 已在 `.gitignore` 里）。
 
 ## 跟进上游更新
 

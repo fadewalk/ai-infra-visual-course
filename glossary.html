@@ -33,6 +33,8 @@
   @media(min-width:760px){.cards{grid-template-columns:repeat(2,1fr)}}
   details{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:0;overflow:hidden}
   details[open]{border-color:var(--bc,var(--blue))}
+  details[data-idx]{scroll-margin-top:84px}
+  details.flash{border-color:var(--bc,var(--blue));box-shadow:0 0 0 3px color-mix(in srgb,var(--bc,var(--blue)) 26%,transparent)}
   summary{cursor:pointer;padding:10px 14px;font-size:14px;font-weight:500;list-style:none;display:flex;justify-content:space-between;gap:8px;align-items:center}
   summary::-webkit-details-marker{display:none}
   summary:hover{background:var(--chip)}
@@ -201,7 +203,8 @@
     var total=0;
     for(var ck in CATS){
       if(curCat!=='all'&&curCat!==ck)continue;
-      var items=T.filter(function(t){
+      var items=T.map(function(t,i){return {t:t,i:i};}).filter(function(it){
+        var t=it.t;
         if(t.c!==ck)return false;
         if(!q)return true;
         return (t.n+t.e+t.d+t.a).toLowerCase().indexOf(q)>=0;
@@ -213,8 +216,12 @@
       h.innerHTML=CATS[ck].n+' <small>'+items.length+' 条</small>';
       sec.appendChild(h);
       var grid=document.createElement('div');grid.className='cards';
-      items.forEach(function(t){
+      items.forEach(function(it){
+        var t=it.t;
         var d=document.createElement('details');
+        d.id='term-'+it.i;
+        d.setAttribute('data-idx',it.i);
+        d.style.setProperty('--bc',CATS[ck].c);
         d.innerHTML='<summary><span>'+t.n+'</span><span class="en">'+t.e+'</span></summary>'
           +'<div class="body"><p class="one">'+t.d+'</p><p class="ana">🧠 '+t.a+'</p>'+linkHtml(t.l)+'</div>';
         grid.appendChild(d);
@@ -225,6 +232,32 @@
     count.textContent='共 '+total+' 条';
     empty.hidden=total>0;
   }
+  function openTerm(idx,scroll){
+    var el=document.getElementById('term-'+idx);
+    if(!el)return false;
+    el.open=true;
+    if(scroll){
+      try{el.scrollIntoView({block:'center',behavior:'smooth'});}catch(e){el.scrollIntoView();}
+      el.classList.remove('flash');
+      void el.offsetWidth;
+      el.classList.add('flash');
+      setTimeout(function(){el.classList.remove('flash');},1800);
+    }
+    return true;
+  }
+  function applyHash(){
+    var m=/^#term-(\d+)$/.exec(location.hash||'');
+    if(!m)return;
+    var idx=parseInt(m[1],10);
+    if(!document.getElementById('term-'+idx)){
+      curCat='all';q='';
+      var qi=document.getElementById('q');if(qi)qi.value='';
+      document.querySelectorAll('.pill').forEach(function(x){x.classList.toggle('on',x.dataset.c==='all');});
+      render();
+    }
+    openTerm(idx,true);
+  }
+  window.addEventListener('hashchange',applyHash);
   document.querySelectorAll('.pill').forEach(function(p){
     p.addEventListener('click',function(){
       document.querySelectorAll('.pill').forEach(function(x){x.classList.remove('on');});
@@ -288,9 +321,11 @@
     });
   });
   render();
+  applyHash();
   document.getElementById('tcount')&&(document.getElementById('tcount').textContent=T.length);
 })();
 </script>
 <script src="assets/nav.js"></script>
+<script src="assets/search.js" data-site="course"></script>
 </body>
 </html>

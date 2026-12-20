@@ -173,6 +173,7 @@ _CHROME_PATTERNS = [
     r'\s*<div class="nav">.*?</div>',             # 上下篇
     r'\s*<script src="[^"]*quiz\.js[^"]*"></script>',  # 通用测验脚本由 Hugo 布局统一注入
     r'\s*<script src="[^"]*nav\.js[^"]*"></script>',  # 旧站导航脚本
+    r'\s*<script src="[^"]*search\.js"[^>]*></script>',  # 统一概念搜索由 Hugo 布局注入
     r'\s*<h1[^>]*>.*?</h1>',                      # 标题交给 front matter
     r'\s*<p class="subtitle">.*?</p>',            # 导语交给 description
 ]

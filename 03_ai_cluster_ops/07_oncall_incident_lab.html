@@ -1,0 +1,369 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>实操 · 集群级事故指挥台 —— 网络拥塞 / 调度热点 / 训练失败</title>
+<style>
+  :root{
+    --bg:#f6f7f9; --fg:#1a1d23; --muted:#5c6470; --card:#ffffff; --border:#e2e5ea;
+    --blue:#2563eb; --green:#059669; --orange:#d97706; --red:#dc2626; --purple:#7c3aed; --chip:#eef1f5;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{ --bg:#1b212b; --fg:#dce2ea; --muted:#9aa5b1; --card:#242c38; --border:#3b4654; --chip:#2b3440; }
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--fg);font-family:system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;line-height:1.7}
+  .wrap{max-width:1020px;margin:0 auto;padding:20px 16px 72px}
+  a{color:var(--blue)}
+  .crumbs{font-size:13px;color:var(--muted);margin-bottom:14px}
+  .crumbs a{color:var(--muted)}
+  h1{font-size:26px;margin:6px 0 4px}
+  .subtitle{color:var(--muted);margin:0 0 24px}
+  h2{font-size:19px;margin:36px 0 12px;border-left:4px solid var(--orange);padding-left:10px}
+  h3{font-size:15px;margin:0 0 8px}
+  .stage{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:18px;margin:12px 0}
+  .ctl{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+  button{font:inherit;cursor:pointer;border:1px solid var(--border);background:var(--card);color:var(--fg);border-radius:8px;padding:6px 13px}
+  button:hover{border-color:var(--blue)}
+  button.primary{background:var(--blue);border-color:var(--blue);color:#fff}
+  button.on{background:var(--blue);border-color:var(--blue);color:#fff}
+  button.good{border-color:var(--green);color:var(--green)}
+  button.bad{border-color:var(--red);color:var(--red)}
+  button:disabled{opacity:.5;cursor:not-allowed}
+  .incbar{display:flex;flex-wrap:wrap;gap:8px;align-items:stretch;margin-bottom:12px}
+  .stat{flex:1 1 130px;border:1px solid var(--border);border-radius:10px;padding:8px 10px;background:var(--chip)}
+  .stat .k{font-size:11px;color:var(--muted);letter-spacing:.03em}
+  .stat .v{font-size:16px;font-weight:700;margin-top:2px}
+  .stat .v.bad{color:var(--red)} .stat .v.ok{color:var(--green)} .stat .v.warn{color:var(--orange)}
+  .brief{background:var(--chip);border:1px solid var(--border);border-radius:10px;padding:12px 14px;font-size:13px;margin-bottom:10px}
+  .brief b{color:var(--blue)}
+  .opts{display:grid;gap:8px;margin-top:8px}
+  .optbtn{width:100%;text-align:left;padding:10px 12px;line-height:1.55;white-space:normal}
+  .fb{margin-top:10px;border-left:4px solid var(--border);border-radius:8px;padding:10px 12px;font-size:13px;background:var(--chip)}
+  .fb.ok{border-left-color:var(--green)} .fb.bad{border-left-color:var(--red)} .fb b{display:inline}
+  .log{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12px;background:#0f1724;color:#d7e2f2;border-radius:10px;padding:10px 12px;min-height:110px;max-height:210px;overflow:auto;white-space:pre-wrap;line-height:1.7}
+  .log .t{color:#8fb4ff}.log .ok{color:#78e0b0}.log .bad{color:#ff9b9b}.log .warn{color:#ffd184}
+  .grid{display:grid;gap:12px;grid-template-columns:1fr}
+  @media(min-width:700px){.grid.c2{grid-template-columns:repeat(2,1fr)}.grid.c3{grid-template-columns:repeat(3,1fr)}}
+  .kcard{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:12px 14px}
+  .kcard h4{margin:0 0 6px;font-size:14px;color:var(--orange)}
+  .kcard p{margin:0 0 6px;font-size:13px}
+  .kcard .ana{font-size:12px;color:var(--muted);border-top:1px dashed var(--border);padding-top:6px;margin:0}
+  .flow{display:flex;flex-wrap:wrap;align-items:center;gap:7px;font-size:12.5px;margin:10px 0}
+  .flow .n{border:1px solid var(--border);background:var(--chip);border-radius:8px;padding:6px 9px;flex:1 1 110px}
+  .flow .n b{display:block;font-size:12.5px}
+  .flow .n span{font-size:11px;color:var(--muted)}
+  .flow .s{color:var(--muted)}
+  .badge{display:inline-block;font-size:11.5px;font-weight:600;border-radius:999px;padding:1px 10px;border:1px solid var(--border);background:var(--chip)}
+  .badge.ok{color:var(--green);border-color:var(--green)}
+  .badge.warn{color:var(--orange);border-color:var(--orange)}
+  .badge.bad{color:var(--red);border-color:var(--red)}
+  .code{background:var(--chip);border:1px solid var(--border);border-radius:10px;padding:12px 14px;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12px;line-height:1.65;overflow:auto;margin:10px 0;white-space:pre}
+  .code .c{color:var(--muted)}
+  table{width:100%;border-collapse:collapse;font-size:13px}
+  th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--border);vertical-align:top}
+  th{color:var(--muted);font-weight:500;font-size:12px}
+  .quiz{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:14px 16px;margin:10px 0}
+  .quiz p{margin:0 0 10px;font-size:14px}
+  .opt{display:block;width:100%;text-align:left;margin:6px 0;padding:8px 12px}
+  .opt.right{border-color:var(--green);color:var(--green)}
+  .opt.wrong{border-color:var(--red);color:var(--red)}
+  .verdict{display:block;margin-top:10px;font-size:13px;line-height:1.7}
+  .verdict.ok{color:var(--green)} .verdict.bad{color:var(--red)}
+  .must{margin:0;padding-left:20px;font-size:13.5px}
+  .must li{margin:8px 0}
+  .must b{color:var(--fg)}
+  .note{font-size:12px;color:var(--muted)}
+  .foot{margin-top:36px;padding-top:14px;border-top:1px solid var(--border);font-size:13px;color:var(--muted)}
+  .foot ul{margin:6px 0;padding-left:18px}
+  .nav{display:flex;justify-content:space-between;gap:12px;margin-top:24px;flex-wrap:wrap}
+  @media(max-width:720px){
+    .wrap{padding:14px 12px 56px}
+    h1{font-size:22px}
+    h2{font-size:17px}
+    .stage{overflow-x:auto}
+    table{font-size:12px}
+    th,td{padding:6px 8px}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="crumbs"><a href="../index.html">← 返回课程目录</a> · 实操 · 集群运维与通信</div>
+  <h1>集群级事故指挥台</h1>
+  <p class="subtitle">OnCall 真正考的不是背命令，而是在信息不完整、业务在流血的时候，按正确顺序拿证据、控影响、恢复服务。三个高频事故，亲手决策一遍。</p>
+
+  <h2>一、先上手：三个事故现场</h2>
+  <p class="note" style="margin-top:-4px">选一个事故，按提示做 4 个决策。每次选择都会消耗处置时间并记录时间线；点「重置本场景」可以重来。</p>
+  <div class="stage">
+    <div class="ctl" id="scCtl">
+      <button class="primary on" data-sc="network">事故 A · 网络拥塞</button>
+      <button data-sc="sched">事故 B · 调度热点</button>
+      <button data-sc="train">事故 C · 训练失败</button>
+      <button id="btnRestart" style="margin-left:auto">重置本场景</button>
+    </div>
+    <div class="incbar">
+      <div class="stat"><div class="k">当前事故</div><div class="v" id="stTitle">—</div></div>
+      <div class="stat"><div class="k">已用处置时间</div><div class="v" id="stTime">00:00</div></div>
+      <div class="stat"><div class="k">影响范围</div><div class="v" id="stScope">—</div></div>
+      <div class="stat"><div class="k">决策得分</div><div class="v" id="stScore">0 / 100</div></div>
+    </div>
+    <div class="brief" id="brief"></div>
+    <div id="stepBox"></div>
+    <div class="fb" id="fb" hidden></div>
+    <div class="ctl" style="margin:10px 0 6px"><span class="note">事故时间线（值班记录）</span></div>
+    <div class="log" id="log"></div>
+  </div>
+
+  <h2>二、OnCall 的基本功：先控场，再定位</h2>
+  <div class="stage">
+    <div class="flow">
+      <div class="n"><b>① 接警</b><span>确认影响与严重级别</span></div>
+      <span class="s">→</span>
+      <div class="n"><b>② 止血</b><span>隔离/回滚/限流</span></div>
+      <span class="s">→</span>
+      <div class="n"><b>③ 沟通</b><span>固定节奏同步进展</span></div>
+      <span class="s">→</span>
+      <div class="n"><b>④ 定位</b><span>证据链与对照组</span></div>
+      <span class="s">→</span>
+      <div class="n"><b>⑤ 恢复</b><span>验证 SLO 与数据</span></div>
+      <span class="s">→</span>
+      <div class="n"><b>⑥ 复盘</b><span>无责复盘 + 行动项</span></div>
+    </div>
+    <div class="grid c2" style="margin-top:12px">
+      <div class="kcard">
+        <h4>接警先问的四个问题</h4>
+        <p>影响谁（训练/推理/控制面）？影响多大（单节点/单机架/多集群）？从什么时候开始？有没有最近变更（发布、升级、扩缩容、驱动/配置）？</p>
+        <p class="ana">能回滚的变更先评估回滚；不能用“重启大法”掩盖现场，先保住关键日志与指标。</p>
+      </div>
+      <div class="kcard">
+        <h4>事故指挥不是一个人干活</h4>
+        <p>大规模事故里要有 <b>Incident Commander</b> 管节奏与决策、<b>Ops</b> 执行止血、<b>Comms</b> 对外同步；避免所有人同时在一线乱改。</p>
+        <p class="ana">高压下靠 checklist 和 runbook，不靠临场记忆；每个 P0 都要能回答“下一个更新是什么时候”。</p>
+      </div>
+      <div class="kcard">
+        <h4>证据优先级</h4>
+        <p>先看时间相关性（变更/故障/流量），再看范围（同机架/同交换机/同驱动/同队列），最后单机复现。不要先改参数再找原因。</p>
+      </div>
+      <div class="kcard">
+        <h4>复盘只盯系统，不盯人</h4>
+        <p>无责复盘（blameless postmortem）：时间线、根因与促成因素、影响、处置得失、可验证的行动项（负责人 + 截止时间）。没有行动项的复盘等于没做。</p>
+      </div>
+    </div>
+  </div>
+
+  <h2>三、三类事故的检查单</h2>
+  <div class="grid c3">
+    <div class="kcard">
+      <h4>网络拥塞（RoCE / IB）</h4>
+      <p>看 step time 是否突增且多个 rank 同时慢；查 NCCL 日志、<code>nvidia-smi topo -m</code>、IB/RoCE 计数器（PFC/ECN/重传/丢弃）、交换机端口错误与链路速率；对照最近网络/驱动/作业变化。</p>
+      <p class="ana">止血：隔离可疑机架/链路或让作业避开；保留日志再恢复。</p>
+    </div>
+    <div class="kcard">
+      <h4>调度热点</h4>
+      <p>看 Pending 原因、队列配额、节点/机架利用率分布、拓扑与亲和性约束、抢占事件；区分“没容量”“配额卡住”“约束太紧”“碎片化”。</p>
+      <p class="ana">止血：调队列/配额或补节点池；长期：容量水位告警、公平性与拓扑感知。</p>
+    </div>
+    <div class="kcard">
+      <h4>训练任务失败</h4>
+      <p>先看首个报错 rank 与 <code>dmesg</code> XID/ECC；区分硬件故障、NCCL 超时（往往是对端慢）、OOM/NaN、checkpoint 写失败；核对最近一次 checkpoint 是否可用。</p>
+      <p class="ana">止血：隔离故障节点，从 checkpoint 恢复；不要直接把整个集群重启。</p>
+    </div>
+  </div>
+
+  <h2>四、常用命令速查</h2>
+  <div class="code"><span class="c"># 变化与范围</span>
+kubectl get events -A --sort-by=.lastTimestamp | tail -40
+kubectl describe node gpu-b12 | sed -n '/Conditions:/,/Events:/p'
+<span class="c"># 调度与配额</span>
+kubectl get pods -A --field-selector=status.phase=Pending -o wide
+kubectl describe resourcequota -A | head -40
+<span class="c"># GPU / 节点日志（按需在节点上执行）</span>
+nvidia-smi --query-gpu=index,pci.bus_id,temperature.gpu,ecc.errors.uncorrected.volatile.total --format=csv
+dmesg -T | grep -iE 'NVRM|Xid|nvlink|pcie' | tail -50
+<span class="c"># 训练与网络（只对可疑作业/节点开启调试日志）</span>
+NCCL_DEBUG=INFO NCCL_DEBUG_SUBSYS=INIT,NET python train.py
+nvidia-smi topo -m</div>
+
+  <h2>五、常问与必须掌握</h2>
+  <div class="stage">
+    <ul class="must">
+      <li><b>OnCall 第一原则是什么？</b> 先控制影响面（止血、隔离、回滚），再定位根因；同时保持沟通节奏，不做没有验证的高风险操作。</li>
+      <li><b>网络拥塞和慢节点怎么区分？</b> 慢节点通常单卡/单节点 step time 慢；拥塞往往同一机架/同一链路多个 rank 同时变慢，且网络计数器与 NCCL 日志能对上。</li>
+      <li><b>调度热点为什么不能靠“加机器”一条路？</b> 可能卡在配额、亲和性、拓扑或队列配置；先看 Pending 原因与容量分布，再决定调配额、加节点池还是调调度策略。</li>
+      <li><b>训练任务报 NCCL timeout，先做什么？</b> 先找最早报错的 rank 和对应节点日志（XID / dmesg / 网络），不要全作业盲目重启；保留现场，再协调 checkpoint 恢复。</li>
+      <li><b>一次事故的产出是什么？</b> 恢复服务 + 影响评估 + 时间线 + 根因/促成因素 + 有负责人和截止日的行动项 + 监控/runbook 改进。</li>
+    </ul>
+  </div>
+
+  <h2>六、自测</h2>
+  <div class="quiz"><p>Q1 · 训练作业突然大量 NCCL timeout，多个节点同时报错，第一步最合适的是？</p>
+    
+    <button class="opt" type="button" data-why="盲目全量重启会丢现场，也可能再次踩到同一网络/硬件故障。">立即重启所有训练任务</button>
+    <button class="opt" type="button" data-why="NCCL 参数只是可能优化项，未确认根因前全量改会引入新变量。">全集群修改 NCCL 算法参数</button>
+    <button class="opt" type="button" data-ok="1" data-why="先找最早报错 rank 与对应节点日志，判断是硬件、网络还是单 rank 慢，同时控制影响面。">定位最早报错的 rank 和节点，保留日志并评估影响面</button>
+    <button class="opt" type="button" data-why="设备插件不负责集合通信超时定位。">重启所有节点的 Device Plugin</button>
+    <span class="verdict"></span>
+  </div>
+  <div class="quiz"><p>Q2 · 很多训练 Pod 一直 Pending，某个机架 GPU 100% 占用，其他机架空闲，首先应该看什么？</p>
+    
+    <button class="opt" type="button" data-ok="1" data-why="查看 Pod Events、队列配额、节点/机架利用率与亲和性约束，区分没容量、配额卡住还是约束过紧。">检查 Pending 事件、队列配额、节点分布与亲和性约束</button>
+    <button class="opt" type="button" data-why="先看调度器给出的 Pending 原因，才能知道是配额、亲和性还是容量问题。">直接扩容全部节点池</button>
+    <button class="opt" type="button" data-why="修改调度器代码风险极高，且没有证据表明是调度器 bug。">重启 kube-scheduler 并清空缓存</button>
+    <button class="opt" type="button" data-why="删除队列会丢失配额语义并影响所有租户。">清空所有队列重新创建</button>
+    <span class="verdict"></span>
+  </div>
+  <div class="quiz"><p>Q3 · 节点 dmesg 出现 XID 79，且它是某 256 卡训练作业的 rank 187，正确处置顺序是？</p>
+    
+    <button class="opt" type="button" data-why="原地循环重启通常会继续失败，并浪费恢复时间。">不停重启节点直到 GPU 重新出现</button>
+    <button class="opt" type="button" data-why="忽略 XID 会导致作业反复失败甚至影响同机其他任务。">忽略 XID，只重新提交整个作业</button>
+    <button class="opt" type="button" data-why="卸载 GPU Operator 会让整批节点失去 GPU 管理能力。">卸载全集群 GPU Operator</button>
+    <button class="opt" type="button" data-ok="1" data-why="先隔离故障节点保业务，保留日志与 checkpoint，再从健康节点恢复作业并走硬件维修。">标记并 cordon/drain 该节点，保留现场，协调 checkpoint 恢复后转维修</button>
+    <span class="verdict"></span>
+  </div>
+
+  <div class="foot">
+    <p><b>继续看</b></p>
+    <ul>
+      <li>本站：<a href="05_gpu_health_selfheal.html">加餐 · GPU 节点巡检、自愈与告警治理</a> · <a href="06_ebpf_nsight_profiling.html">加餐 · eBPF 与 Nsight 性能剖析</a> · <a href="../05_model_training_and_fine_tuning/07_training_debug.html">加餐 · 训练作业排障</a> · <a href="../04_cloud_native_ai_platform/03b_scheduler_choice.html">加餐 · GPU 调度器四选一</a></li>
+      <li>Atlas：<a href="https://fadewalk.github.io/ai-infra-atlas/stability.html">稳定性工程专题</a> · <a href="https://fadewalk.github.io/ai-infra-atlas/scheduling.html">调度专题</a> · <a href="https://fadewalk.github.io/ai-infra-atlas/network.html">网络专题</a></li>
+      <li>官方：<a href="https://sre.google/sre-book/managing-incidents/">Google SRE · Managing Incidents</a> · <a href="https://sre.google/sre-book/postmortem-culture/">Postmortem Culture</a> · <a href="https://docs.nvidia.com/deploy/xid-errors/">NVIDIA XID Errors</a></li>
+    </ul>
+    <div class="nav"><a href="06_ebpf_nsight_profiling.html">← 上一页：eBPF 与 Nsight 性能剖析</a><a href="../04_cloud_native_ai_platform/09_k8s_plugin_internals.html">下一页：K8s 四大插件原理 →</a></div>
+  </div>
+</div>
+<script>
+(function(){
+  var S = {
+    network: {
+      title:'网络拥塞', scope:'多机训练作业 · 同一机架', time:0, score:0, step:0,
+      brief:'<b>告警：</b>多个训练作业 step time 突然上涨 3–5 倍，<code>NCCL watchdog timeout</code> 开始出现；监控显示若干机架网卡 ECN/PFC 计数异常，作业刚跑过 6 小时。',
+      steps:[
+        {q:'接警第一步做什么？', opts:[
+          {t:'重启全部训练作业释放资源', ok:false, cost:18, msg:'错误：盲目重启丢失现场，而且网络问题还在，重启后很快复现。', log:'重启全部作业 → 3 分钟后同样 timeout 复现'},
+          {t:'确认影响范围与最近变更，按严重级别拉群同步', ok:true, cost:3, msg:'正确：先控场。确认受影响作业、机架与时间线，核对最近网络/驱动/配置变更。', log:'确认影响 12 个训练作业，集中在 rack-b；最近无发布'},
+          {t:'先改 NCCL 算法参数试试', ok:false, cost:12, msg:'错误：没确认根因就改参数，引入新变量且可能让慢 rank 更难定位。', log:'全量修改 NCCL_ALGO → 故障继续'}
+        ]},
+        {q:'拿什么证据判断是拥塞还是慢节点？', opts:[
+          {t:'对比各 rank 的 step time、NCCL 日志、网卡 PFC/ECN/重传计数与交换机端口状态', ok:true, cost:6, msg:'正确：同一机架多个 rank 同步变慢 + 网络计数器异常，指向网络拥塞/链路问题。', log:'发现 rack-b 上 8 个 rank 同时等待，交换机端口 ECN 激增'},
+          {t:'只看单张卡的 GPU 利用率', ok:false, cost:9, msg:'错误：GPU util 无法区分空泡来自数据、通信还是慢 rank。', log:'只看 GPU util → 无法判断'},
+          {t:'直接换掉最慢的那台机器', ok:false, cost:15, msg:'错误：换机成本高且不能解释同机架多个作业同时慢。', log:'准备换机 → 证据不足被叫停'}
+        ]},
+        {q:'如何止血恢复业务？', opts:[
+          {t:'隔离可疑机架/链路，让受影响作业避开该故障域并从 checkpoint 恢复', ok:true, cost:8, msg:'正确：控制影响面，先让作业跑在健康链路上，同时把问题链路交给网络团队。', log:'隔离 rack-b 链路；12 个作业从 checkpoint 恢复成功'},
+          {t:'重启所有交换机', ok:false, cost:30, msg:'错误：影响面扩大到整个集群，且可能丢失诊断信息。', log:'交换机重启 → 全集群训练中断 30 分钟'},
+          {t:'把受影响作业全部杀掉不管', ok:false, cost:10, msg:'错误：业务中断，且没有推进根因定位。', log:'杀掉作业 → 业务中断仍在'}
+        ]},
+        {q:'恢复后的收尾动作？', opts:[
+          {t:'保留日志与计数器，开网络专项复盘，设置观察窗口', ok:true, cost:4, msg:'正确：把一次事故变成可验证的改进项和监控规则。', log:'提交复盘与网络团队行动项；增加机架级拥塞告警'},
+          {t:'删日志省磁盘，防止告警刷屏', ok:false, cost:2, msg:'错误：把复盘证据删掉，问题很可能再次发生。', log:'删除日志 → 复盘无法定位'},
+          {t:'直接关闭相关告警', ok:false, cost:2, msg:'错误：掩盖问题而不是解决。', log:'关闭告警 → 风险留存'}
+        ]}
+      ]
+    },
+    sched: {
+      title:'调度热点', scope:'GPU 队列 · 多租户', time:0, score:0, step:0,
+      brief:'<b>告警：</b>队列 Pending Pod 数量激增；监控显示 rack-a GPU 利用率 100%，rack-c 只有 15%；多个高优作业排队超过 20 分钟，用户开始反馈。',
+      steps:[
+        {q:'先从哪里入手？', opts:[
+          {t:'查看 Pending 原因、队列配额、节点/机架利用率分布与最近调度变更', ok:true, cost:4, msg:'正确：先判断是容量不足、配额限制、调度约束还是碎片化。', log:'发现所有 Pending Pod 集中在同一个 ClusterQueue'},
+          {t:'直接重启 kube-scheduler', ok:false, cost:12, msg:'错误：没有证据是调度器故障，重启会打断调度状态并掩盖问题。', log:'重启 scheduler → Pending 依旧'},
+          {t:'删除所有 Pending Pod 让用户重提', ok:false, cost:8, msg:'错误：没解决根因，用户重提后继续 Pending。', log:'删除 Pending Pod → 立刻再次堆积'}
+        ]},
+        {q:'发现 rack-a 已满、rack-c 空闲，下一步查什么？', opts:[
+          {t:'检查 Pod 亲和性/反亲和性、节点标签与污点、队列配额和拓扑约束', ok:true, cost:6, msg:'正确：很可能是约束或配额把作业钉在了 rack-a。', log:'发现作业被 nodeAffinity 限定到 old-gpu 池，且配额把队列锁死'},
+          {t:'移除集群所有节点污点', ok:false, cost:15, msg:'错误：无差别移除污点会让不适合的负载调度到错误节点，影响隔离。', log:'移除全部 taint → 新风险出现'},
+          {t:'把全部配额改成无限', ok:false, cost:12, msg:'错误：破坏多租户公平与容量边界。', log:'无限配额 → 资源竞争失控'}
+        ]},
+        {q:'如何缓解当前热点？', opts:[
+          {t:'在保留必要约束前提下调整队列配额/权重，必要时给空闲池打补丁或临时扩节点池', ok:true, cost:8, msg:'正确：调度问题常在配额与约束，先修正规则再补容量。', log:'调整 ClusterQueue 配额 + 给 rack-c 节点加匹配标签 → Pending 开始下降'},
+          {t:'禁用 Gang 调度释放资源', ok:false, cost:16, msg:'错误：破坏 Gang 语义会让多卡训练一半运行一半等，造成更大浪费。', log:'禁用 Gang → 部分作业半启动卡住'},
+          {t:'手动删掉其他租户的作业', ok:false, cost:14, msg:'错误：越权且破坏多租户信任。', log:'误删他租户作业 → 事故升级'}
+        ]},
+        {q:'如何避免下次再出现调度热点？', opts:[
+          {t:'建立容量水位/队列等待告警，定期做配额与拓扑约束审查', ok:true, cost:3, msg:'正确：把调度治理前置到监控与容量规划。', log:'新增队列等待与机架利用率告警；复盘配额规则'},
+          {t:'把告警阈值调高让它不报', ok:false, cost:2, msg:'错误：只是把问题藏起来。', log:'调高阈值 → 风险持续'},
+          {t:'以后所有作业只用一个队列', ok:false, cost:2, msg:'错误：取消隔离会放大资源竞争。', log:'合并队列 → 公平性更差'}
+        ]}
+      ]
+    },
+    train: {
+      title:'训练任务失败', scope:'256 卡训练作业 · 单节点硬件', time:0, score:0, step:0,
+      brief:'<b>告警：</b>256 卡训练作业在 step 1200 报错退出：多个 rank 报 <code>NCCL watchdog timeout</code>；rank 187 所在节点 gpu-b12 的 dmesg 出现 <code>XID 79</code>，其他 rank 在等它。',
+      steps:[
+        {q:'第一反应是什么？', opts:[
+          {t:'确认最早报错 rank 与节点日志，避免全量重启，先保住现场', ok:true, cost:3, msg:'正确：先找根因 rank/节点，区分硬件故障与通信问题。', log:'确认 gpu-b12 的 rank 187 最先失联，其余 rank 为等待超时'},
+          {t:'立刻把 256 卡作业原样重新提交', ok:false, cost:15, msg:'错误：故障节点仍在池里，重提很可能再次卡在同一 rank。', log:'原样重提 → 再次调度到 gpu-b12 并失败'},
+          {t:'先删掉所有日志再查', ok:false, cost:6, msg:'错误：日志是判断 XID 与 NCCL 时序的关键证据。', log:'日志被清理 → 排查受阻'}
+        ]},
+        {q:'确认 XID 79 后应该做什么？', opts:[
+          {t:'cordon + drain gpu-b12，保留 dmesg/DCGM 证据，并通知硬件团队', ok:true, cost:5, msg:'正确：先隔离故障节点，避免其它作业继续踩雷，再走维修。', log:'gpu-b12 已 cordon/drain；dmesg 与 DCGM 快照已保存'},
+          {t:'在节点上反复执行 GPU reset 直到恢复', ok:false, cost:20, msg:'错误：XID 79 多为硬件/总线级故障，循环重启浪费恢复窗口。', log:'反复 reset → GPU 仍不可用，时间流逝'},
+          {t:'把整个集群 GPU Operator 卸载重装', ok:false, cost:25, msg:'错误：影响全集群且与单节点硬件故障不相称。', log:'重装 GPU Operator → 影响扩大'}
+        ]},
+        {q:'如何恢复训练？', opts:[
+          {t:'确认最近可用 checkpoint，申请健康节点从 checkpoint 恢复，缩短回退步数', ok:true, cost:7, msg:'正确：用 checkpoint 降低损失，并避开故障节点。', log:'从 step 1000 checkpoint 恢复成功，损失约 200 step'},
+          {t:'从第 0 步重新训练', ok:false, cost:40, msg:'错误：浪费大量算力和时间，通常没必要。', log:'从头训练 → 浪费时间与算力'},
+          {t:'等硬件修好再恢复，不做任何调度', ok:false, cost:35, msg:'错误：故障节点维修周期长，应先用健康节点恢复业务。', log:'干等维修 → 业务长时间中断'}
+        ]},
+        {q:'如何减少同类故障的恢复时间？', opts:[
+          {t:'把 XID/ECC 巡检接入自动隔离，定期验证 checkpoint 可用性与恢复演练', ok:true, cost:3, msg:'正确：把恢复能力产品化，而不是靠临时英雄主义。', log:'补充自动隔离规则与月度恢复演练行动项'},
+          {t:'关闭 checkpoint 省存储', ok:false, cost:2, msg:'错误：会显著增大故障损失。', log:'减少 checkpoint → 风险上升'},
+          {t:'以后只招不会坏的机器', ok:false, cost:2, msg:'错误：大规模集群里故障是常态，要靠体系而不是运气。', log:'无行动项 → 下次继续救火'}
+        ]}
+      ]
+    }
+  };
+  var cur = 'network', st = {};
+  var $ = function(id){ return document.getElementById(id); };
+  function clone(o){ return JSON.parse(JSON.stringify(o)); }
+  function reset(sc){ st[sc] = clone(S[sc]); }
+  reset('network'); reset('sched'); reset('train');
+  function fmt(sec){ var m=Math.floor(sec/60), s=sec%60; return (m<10?'0':'')+m+':'+(s<10?'0':'')+s; }
+  // Rebuild clean event-driven renderer to avoid recursive duplicates
+  function draw(){
+    var x = st[cur];
+    $('stTitle').textContent = x.title;
+    $('stTime').textContent = fmt(x.time*60);
+    $('stScope').textContent = x.scope;
+    $('stScore').textContent = x.score + ' / 100';
+    $('stScore').className = 'v ' + (x.score>=80?'ok':x.score>=50?'warn':'bad');
+    $('brief').innerHTML = x.brief;
+    Array.prototype.forEach.call(document.querySelectorAll('#scCtl button[data-sc]'), function(b){ b.classList.toggle('on', b.getAttribute('data-sc')===cur); });
+    $('log').innerHTML = x.logs || '等待值班员接警…';
+    var box = $('stepBox'), fb = $('fb');
+    if(x.step >= x.steps.length){
+      box.innerHTML = '<div class="brief" style="margin:0"><b>事故收尾：</b>'+x.title+' 已恢复。最终得分 '+x.score+' / 100，处置耗时 '+fmt(x.time*60)+'。<br>'+(x.score===100?'节奏漂亮：先控场、再拿证据、最后恢复与复盘。':x.score>=75?'主线正确，个别动作有改进空间；把错误选项对应的检查单再看一遍。':'有动作偏离了“先控场再定位”的原则，建议重置本场景再走一遍。')+'</div>';
+      return;
+    }
+    var step = x.steps[x.step];
+    box.innerHTML = '<div class="brief" style="margin:0 0 8px"><b>第 '+(x.step+1)+' 步 / 共 '+x.steps.length+'：</b>'+step.q+'</div>'+
+      '<div class="opts">'+step.opts.map(function(o,i){ return '<button class="optbtn" type="button" data-i="'+i+'">'+o.t+'</button>'; }).join('')+'</div>';
+    Array.prototype.forEach.call(box.querySelectorAll('[data-i]'), function(b){
+      b.addEventListener('click', function(){
+        var o = step.opts[Number(b.getAttribute('data-i'))];
+        if(!o) return;
+        x.time += o.cost;
+        var gain = Math.max(10, 25 - Math.max(0, o.cost-4));
+        if(o.ok) x.score += gain;
+        x.logs = (x.logs || '') + '<span class="t">['+fmt((x.time-o.cost)*60)+']</span> <span class="'+(o.ok?'ok':'bad')+'">'+(o.ok?'✓':'✗')+'</span> '+o.log+'\n';
+        fb.hidden = false; fb.className = 'fb ' + (o.ok?'ok':'bad');
+        fb.innerHTML = '<b>'+(o.ok?'处置正确':'处置有偏')+'</b>（'+(o.ok?'+'+gain+' 分':'0 分')+'，耗时 '+o.cost+' 分钟）<br>'+o.msg;
+        x.step++;
+        draw();
+      });
+    });
+  }
+  Array.prototype.forEach.call(document.querySelectorAll('#scCtl button[data-sc]'), function(b){
+    b.addEventListener('click', function(){ cur = b.getAttribute('data-sc'); $('fb').hidden = true; draw(); });
+  });
+  $('btnRestart').addEventListener('click', function(){ reset(cur); $('fb').hidden = true; draw(); });
+  draw();
+})();
+</script>
+<script src="../assets/quiz.js"></script>
+<script src="../assets/nav.js"></script>
+</body>
+</html>

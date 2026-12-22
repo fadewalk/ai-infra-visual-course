@@ -44,10 +44,11 @@ toc_hide: true
 
 ## 第 2 段 · 单机运维
 
-> nvidia-smi 时代基本功，亲手排障
+> nvidia-smi 时代基本功，亲手排障与自动巡检
 
 1. [加餐 · 单机 GPU 运维速查](/03_ai_cluster_ops/01_gpu_ops/)
 2. [实操 · GPU 排障模拟器](/03_ai_cluster_ops/02_gpu_troubleshoot_sim/)
+3. [加餐 · GPU 节点巡检、自愈与告警治理](/03_ai_cluster_ops/05_gpu_health_selfheal/)
 
 ## 第 3 段 · 集群与云原生
 
@@ -63,6 +64,11 @@ toc_hide: true
 8. [加餐 · GitOps 与 Argo CD](/04_cloud_native_ai_platform/06_gitops_argocd/)
 9. [加餐 · 多租户安全与 FinOps](/04_cloud_native_ai_platform/07_governance_finops/)
 10. [加餐 · MLOps 工作流](/04_cloud_native_ai_platform/08_mlops_workflow/)
+11. [加餐 · K8s 四大插件原理](/04_cloud_native_ai_platform/09_k8s_plugin_internals/)
+12. [加餐 · 1000 节点集群](/04_cloud_native_ai_platform/10_large_cluster_scale/)
+13. [实操 · 平台工具开发](/04_cloud_native_ai_platform/11_platform_tooling_go/)
+14. [加餐 · eBPF 与 Nsight 性能剖析](/03_ai_cluster_ops/06_ebpf_nsight_profiling/)
+15. [实操 · 集群级事故指挥台](/03_ai_cluster_ops/07_oncall_incident_lab/)
 
 ## 第 4 段 · 训练
 

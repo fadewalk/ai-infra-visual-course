@@ -1,0 +1,329 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>加餐 · 1000 节点集群：控制面、镜像分发与可观测性</title>
+<style>
+  :root{
+    --bg:#f6f7f9; --fg:#1a1d23; --muted:#5c6470; --card:#ffffff; --border:#e2e5ea;
+    --blue:#2563eb; --green:#059669; --orange:#d97706; --red:#dc2626; --purple:#7c3aed; --chip:#eef1f5;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{ --bg:#1b212b; --fg:#dce2ea; --muted:#9aa5b1; --card:#242c38; --border:#3b4654; --chip:#2b3440; }
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--fg);font-family:system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;line-height:1.7}
+  .wrap{max-width:1020px;margin:0 auto;padding:20px 16px 72px}
+  a{color:var(--blue)}
+  .crumbs{font-size:13px;color:var(--muted);margin-bottom:14px}
+  .crumbs a{color:var(--muted)}
+  h1{font-size:26px;margin:6px 0 4px}
+  .subtitle{color:var(--muted);margin:0 0 24px}
+  h2{font-size:19px;margin:36px 0 12px;border-left:4px solid var(--orange);padding-left:10px}
+  h3{font-size:15px;margin:0 0 8px}
+  .stage{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:18px;margin:12px 0}
+  .ctl{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+  button{font:inherit;cursor:pointer;border:1px solid var(--border);background:var(--card);color:var(--fg);border-radius:8px;padding:6px 13px}
+  button:hover{border-color:var(--blue)}
+  button.primary{background:var(--blue);border-color:var(--blue);color:#fff}
+  button.on{background:var(--blue);border-color:var(--blue);color:#fff}
+  .calc{display:grid;grid-template-columns:repeat(2,1fr);gap:10px 14px}
+  .field{display:grid;gap:4px}
+  .field label{font-size:12px;color:var(--muted);display:flex;justify-content:space-between;gap:8px}
+  .field label b{color:var(--fg);font-family:ui-monospace,Menlo,monospace}
+  input[type=range]{width:100%;accent-color:var(--blue)}
+  .out{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:14px}
+  .metric{border:1px solid var(--border);border-radius:10px;padding:9px 11px;background:var(--chip)}
+  .metric .k{font-size:11px;color:var(--muted)}
+  .metric .v{font-size:18px;font-weight:700;margin-top:1px}
+  .metric .v.bad{color:var(--red)} .metric .v.warn{color:var(--orange)} .metric .v.ok{color:var(--green)}
+  .metric .s{font-size:11px;color:var(--muted);line-height:1.45}
+  .grid{display:grid;gap:12px;grid-template-columns:1fr}
+  @media(min-width:700px){.grid.c2{grid-template-columns:repeat(2,1fr)}.grid.c3{grid-template-columns:repeat(3,1fr)}}
+  .kcard{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:12px 14px}
+  .kcard h4{margin:0 0 6px;font-size:14px;color:var(--orange)}
+  .kcard p{margin:0 0 6px;font-size:13px}
+  .kcard .ana{font-size:12px;color:var(--muted);border-top:1px dashed var(--border);padding-top:6px;margin:0}
+  .flow{display:flex;flex-wrap:wrap;align-items:center;gap:7px;font-size:12.5px;margin:10px 0}
+  .flow .n{border:1px solid var(--border);background:var(--chip);border-radius:8px;padding:6px 9px;flex:1 1 100px}
+  .flow .n b{display:block;font-size:12.5px}
+  .flow .n span{font-size:11px;color:var(--muted)}
+  .flow .s{color:var(--muted)}
+  .code{background:var(--chip);border:1px solid var(--border);border-radius:10px;padding:12px 14px;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12px;line-height:1.65;overflow:auto;margin:10px 0;white-space:pre}
+  .code .c{color:var(--muted)}
+  table{width:100%;border-collapse:collapse;font-size:13px}
+  th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--border);vertical-align:top}
+  th{color:var(--muted);font-weight:500;font-size:12px}
+  .badge{display:inline-block;font-size:11.5px;font-weight:600;border-radius:999px;padding:1px 10px;border:1px solid var(--border);background:var(--chip)}
+  .badge.ok{color:var(--green);border-color:var(--green)}
+  .badge.warn{color:var(--orange);border-color:var(--orange)}
+  .badge.bad{color:var(--red);border-color:var(--red)}
+  .quiz{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:14px 16px;margin:10px 0}
+  .quiz p{margin:0 0 10px;font-size:14px}
+  .opt{display:block;width:100%;text-align:left;margin:6px 0;padding:8px 12px}
+  .opt.right{border-color:var(--green);color:var(--green)}
+  .opt.wrong{border-color:var(--red);color:var(--red)}
+  .verdict{display:block;margin-top:10px;font-size:13px;line-height:1.7}
+  .verdict.ok{color:var(--green)} .verdict.bad{color:var(--red)}
+  .must{margin:0;padding-left:20px;font-size:13.5px}
+  .must li{margin:8px 0}
+  .must b{color:var(--fg)}
+  .note{font-size:12px;color:var(--muted)}
+  .foot{margin-top:36px;padding-top:14px;border-top:1px solid var(--border);font-size:13px;color:var(--muted)}
+  .foot ul{margin:6px 0;padding-left:18px}
+  .nav{display:flex;justify-content:space-between;gap:12px;margin-top:24px;flex-wrap:wrap}
+  @media(max-width:720px){
+    .wrap{padding:14px 12px 56px}
+    h1{font-size:22px}
+    h2{font-size:17px}
+    .calc{grid-template-columns:1fr}
+    .out{grid-template-columns:1fr 1fr}
+    .stage{overflow-x:auto}
+    table{font-size:12px}
+    th,td{padding:6px 8px}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="crumbs"><a href="../index.html">← 返回课程目录</a> · 加餐 · 云原生 AI 平台</div>
+  <h1>1000 节点集群：控制面、镜像分发与可观测性</h1>
+  <p class="subtitle">1000 个节点不是“1000 台机器各跑各的”，而是一场控制面 QPS、镜像带宽和指标基数的规模账。会算数量级，才能知道瓶颈会先出现在哪。</p>
+
+  <h2>一、规模账本：把 1000 节点拆成可计算的数字</h2>
+  <p class="note" style="margin-top:-4px">拖动下面的参数做数量级估算（模型在页面内实时计算，所有公式与假设都写在卡片里；真实集群以监控实测为准）。</p>
+  <div class="stage">
+    <div class="calc">
+      <div class="field"><label>节点数 <b id="vNodes">1000</b></label><input type="range" id="nodes" min="50" max="5000" step="50" value="1000"></div>
+      <div class="field"><label>每节点 Pod 数 <b id="vPods">30</b></label><input type="range" id="pods" min="5" max="110" step="5" value="30"></div>
+      <div class="field"><label>每节点活跃指标 series <b id="vSeries">3000</b></label><input type="range" id="series" min="500" max="8000" step="500" value="3000"></div>
+      <div class="field"><label>Prometheus 抓取间隔（秒） <b id="vScrape">15</b></label><input type="range" id="scrape" min="5" max="60" step="5" value="15"></div>
+      <div class="field"><label>模型镜像大小（GB） <b id="vImg">20</b></label><input type="range" id="img" min="1" max="100" step="1" value="20"></div>
+      <div class="field"><label>镜像仓库出口带宽（Gbps） <b id="vReg">20</b></label><input type="range" id="reg" min="1" max="100" step="1" value="20"></div>
+      <div class="field"><label>机架节点数（P2P 种子粒度） <b id="vRack">32</b></label><input type="range" id="rack" min="8" max="128" step="8" value="32"></div>
+      <div class="field"><label>单节点网卡带宽（Gbps） <b id="vNic">10</b></label><input type="range" id="nic" min="10" max="200" step="10" value="10"></div>
+    </div>
+    <div class="out">
+      <div class="metric"><div class="k">总 Pod 数</div><div class="v" id="oPods">—</div><div class="s">节点 × 每节点 Pod</div></div>
+      <div class="metric"><div class="k">kubelet Lease 心跳</div><div class="v" id="oLease">—</div><div class="s">按每 10 秒续约估算（只算 Lease，不含其它写请求）</div></div>
+      <div class="metric"><div class="k">活跃指标 series</div><div class="v" id="oSeries">—</div><div class="s">节点数 × 每节点 series；最先撞上限的常常是基数</div></div>
+      <div class="metric"><div class="k">Prometheus 采样率</div><div class="v" id="oSamples">—</div><div class="s">series ÷ 抓取间隔</div></div>
+      <div class="metric"><div class="k">指标存储估算 / 天</div><div class="v" id="oStorage">—</div><div class="s">按 ~1.5 字节/样本压缩粗估（未含副本与索引开销）</div></div>
+      <div class="metric"><div class="k">etcd 对象量级估算</div><div class="v" id="oEtcd">—</div><div class="s">按 Pod/RS/Node/ConfigMap 等对象 × ~3KB 粗估，不是 etcd 实测大小</div></div>
+    </div>
+    <p class="note" style="margin:10px 0 0">这些公式只做数量级推演：真正排障时看 etcd <code>backend commit duration</code>、apiserver 请求延迟与 <code>apiserver_current_inflight_requests</code>、Prometheus 活跃 series 与 remote write 延迟。规模变大后，先爆炸的通常不是“算力”，而是 <b>控制面写入、指标基数、镜像拉取带宽</b>。</p>
+  </div>
+
+  <h2>二、1000 节点，瓶颈一般先出现在哪？</h2>
+  <div class="grid c2">
+    <div class="kcard">
+      <h4>etcd：小集群的数据库，大集群的心脏</h4>
+      <p>每个对象变更、事件、Lease 续约最终都落 etcd。关注 DB 大小与 quota（默认 2GB，超过会触发 NOSPACE 拒绝写入）、fsync 延迟、compact/defrag 频率、WAL 盘延迟。</p>
+      <p class="ana">实践：etcd 用独立低延迟 SSD；控制 events TTL；监控 <code>etcd_server_leader_changes_seen_total</code>、<code>etcd_disk_wal_fsync_duration_seconds</code>；定期做备份与恢复演练。</p>
+    </div>
+    <div class="kcard">
+      <h4>kube-apiserver：所有请求的闸门</h4>
+      <p>大量 controller/list-watch、kubelet 心跳、事件写入会放大 QPS。开启 <b>API Priority and Fairness</b> 做请求隔离，避免某个 controller 打满 apiserver 拖垮所有人；watch 缓存、分页 LIST、限制事件写入速率。</p>
+      <p class="ana">排查：看 apiserver 延迟、inflight 请求、429 限流与审计；别用“每 5 秒全量 list Pod”的脚本制造风暴。</p>
+    </div>
+    <div class="kcard">
+      <h4>scheduler / controller-manager：吞吐与惊群</h4>
+      <p>1000 节点规模下，调度器每次为 Pod 过滤节点、控制器处理事件都可能成为热点；大作业同时失败/重建会产生“惊群”。</p>
+      <p class="ana">实践：用节点池标签与污点缩小候选面；Gang/队列（Kueue/Volcano）限制并发；升级/驱逐按批次限速；监控调度延迟与 Pending 队列。</p>
+    </div>
+    <div class="kcard">
+      <h4>节点与 kubelet：心跳、状态与驱逐</h4>
+      <p>每个 kubelet 定期续约 Lease，状态变化上报；节点失联后 Node Controller 打污点并驱逐 Pod。节点批量重启会造成 apiserver 写入脉冲。</p>
+      <p class="ana">实践：控制升级并发、设置 PDB 与 drain 速率；GPU 节点按机架/节点池分批操作，避免同时打断同一训练作业。</p>
+    </div>
+    <div class="kcard">
+      <h4>CoreDNS 与网络：每个 Pod 的隐形依赖</h4>
+      <p>Pod 启动和微服务调用都会打 DNS；高 QPS 下 CoreDNS 可能成为瓶颈，<code>ndots</code> 设置、搜索域和缓存策略放大会放大查询。</p>
+      <p class="ana">实践：NodeLocal DNSCache、合理缓存与副本数、监控 DNS 延迟/丢包；RDMA 数据面用 Multus/SR-IOV 时与管理网络分开。</p>
+    </div>
+    <div class="kcard">
+      <h4>可观测性：别让监控自己把集群拖垮</h4>
+      <p>3M 活跃 series、每秒几十万样本、日志与 trace 的写放大，可能比业务还吃资源。高基数标签（Pod UID、用户 ID、任意路径）是最常见的成本炸弹。</p>
+      <p class="ana">实践：recording rules、drop 无用标签、分级采样、短热存 + 对象存储长存（Thanos/Mimir/对象存储），日志按需采集而不是全量。</p>
+    </div>
+  </div>
+
+  <h2>三、镜像分发：1000 节点同时拉 20GB 镜像会发生什么？</h2>
+  <div class="stage">
+    <div class="grid c2">
+      <div class="metric"><div class="k">直接拉 registry · 总下载量</div><div class="v" id="imgTotal">—</div><div class="s">镜像 × 节点数</div></div>
+      <div class="metric"><div class="k">直接拉 · 理想耗时</div><div class="v bad" id="imgDirect">—</div><div class="s">总下载量 ÷ 仓库出口带宽（理想上限，未算并发与磁盘）</div></div>
+      <div class="metric"><div class="k">P2P 理想耗时（Dragonfly 类）</div><div class="v ok" id="imgP2P">—</div><div class="s">每机架先拉 1 份种子 + 节点从本地 peer 拉（理想模型）</div></div>
+      <div class="metric"><div class="k">相对直接拉缩短</div><div class="v warn" id="imgSave">—</div><div class="s">只做量级对比，实际受 peer 上行、调度与镜像层复用影响</div></div>
+    </div>
+    <div class="grid c3" style="margin-top:12px">
+      <div class="kcard"><h4>直接拉 registry</h4><p>所有节点同时从中心 registry 拉整层，出口带宽和 registry 存储成为硬瓶颈；镜像越大、节点越多，冷启动越慢，还容易触发仓库限流。</p></div>
+      <div class="kcard"><h4>P2P 分发（Dragonfly 等）</h4><p>把镜像块在集群内做 peer 共享，registry 只提供种子；1000 节点扩容/扩容潮时能显著降低中心出口压力。前提是节点间网络与调度器/peer 服务可靠。</p></div>
+      <div class="kcard"><h4>懒加载 + 预拉取</h4><p>Nydus / eStargz 把镜像按需读，只拉启动所需块；再配合节点池预热 DaemonSet、镜像缓存和镜像瘦身（多阶段构建、共享基础层、精简 CUDA 镜像）。</p></div>
+    </div>
+    <div class="code"><span class="c"># 排查镜像拉取慢：先看瓶颈是仓库、网络还是节点磁盘</span>
+kubectl describe pod &lt;pod&gt; | grep -A3 -i image
+crictl image ls | head
+<span class="c"># 节点上测 registry 链路与镜像层大小（按环境替换）</span>
+curl -o /dev/null -s -w '%{speed_download} B/s\n' https://&lt;registry&gt;/v2/
+<span class="c"># 在集群侧检查 Dragonfly / registry 指标与 peer 健康</span>
+kubectl get pods -n dragonfly-system</div>
+    <p class="note">镜像优化优先级：<b>先瘦身与复用层</b>（减少每个节点要下的字节数）→ <b>再降低并发冲击</b>（分批启动、预拉取）→ <b>最后做 P2P/懒加载</b>（降低中心出口与冷启动延迟）。</p>
+  </div>
+
+  <h2>四、可观测性栈：指标、日志、链路、Profiling 各管什么</h2>
+  <div class="grid c3">
+    <div class="kcard">
+      <h4>指标 Metrics · Prometheus / Grafana</h4>
+      <p>存时序数字，适合告警与趋势：节点、GPU（DCGM）、容器、K8s 对象、业务 SLO。高基数要控；长期存储走 remote write 到 Thanos/Mimir 等。</p>
+      <p class="ana">PromQL 先写 recording rules，Grafana 只查聚合结果；避免在每个面板扫原始高基数 series。</p>
+    </div>
+    <div class="kcard">
+      <h4>日志 Logs · Loki / ELK / OpenSearch</h4>
+      <p>Loki 按标签索引、文本压缩存对象存储，查日志与 K8s 元数据关联方便；ELK/OpenSearch 擅长全文检索与复杂查询，但资源成本更高。</p>
+      <p class="ana">共通原则：采集端做 drop/采样/多行合并，标签不要用高基数字段；设置清晰保留期。</p>
+    </div>
+    <div class="kcard">
+      <h4>链路与 Profiling · OTel / eBPF / Pyroscope</h4>
+      <p>OpenTelemetry 统一 trace/metric/log 采集；eBPF 与持续 profiling 用来定位“慢在哪一段代码/系统调用/网络”，适合疑难性能问题而不是全量替代指标。</p>
+      <p class="ana">采集链路：node agent → OTel Collector/Agent → 后端；在采集层做批处理、重试、背压与降采样。</p>
+    </div>
+  </div>
+  <div class="stage" style="margin-top:12px">
+    <div class="flow">
+      <div class="n"><b>采集</b><span>DCGM / node-exporter / kubelet / 应用 / eBPF</span></div>
+      <span class="s">→</span>
+      <div class="n"><b>传输</b><span>Prometheus scrape / OTel Collector / Fluent Bit</span></div>
+      <span class="s">→</span>
+      <div class="n"><b>存储</b><span>TSDB + 对象存储 / Loki / OpenSearch</span></div>
+      <span class="s">→</span>
+      <div class="n"><b>消费</b><span>Grafana / Alertmanager / Runbook</span></div>
+    </div>
+    <ul class="must" style="margin-top:8px">
+      <li><b>K8s 对象不要直接做日志标签：</b> Pod 名/UID 会不断变化，放到日志正文或结构化字段，Loki 标签只保留 namespace/app/node 等稳定低基数字段。</li>
+      <li><b>告警指标和排障指标分开：</b> 告警阈值尽量少而稳，排障时按需查询；避免把每个指标都做成告警。</li>
+      <li><b>先有 SLO，再有告警：</b> 集群健康（调度延迟、etcd 延迟、节点就绪率、GPU 可用率）+ 业务 SLO（训练吞吐、推理 TTFT/TPOT、错误率）。</li>
+    </ul>
+  </div>
+
+  <h2>五、升级与容灾：规模越大，越要靠流程</h2>
+  <div class="stage" style="padding:0;overflow:auto">
+    <table>
+      <thead><tr><th>动作</th><th>关键做法</th><th>常见坑</th></tr></thead>
+      <tbody>
+        <tr><td>集群版本升级</td><td>节点池分批 surge/蓝绿，先升级控制面，再按机架/节点池滚动 drain 节点，保留回滚路径</td><td>一次性驱逐太多训练节点；忘记 PDB 与作业 checkpoint；升级后 Device Plugin/CNI/CSI 兼容性未验证</td></tr>
+        <tr><td>GPU 驱动 / 运行时升级</td><td>按节点池灰度，先空闲节点验证，再逐步扩展；准备驱动回退镜像</td><td>驱动与 CUDA/DCGM/Device Plugin 版本不匹配；同一作业混跑不同驱动版本</td></tr>
+        <tr><td>etcd 备份与恢复</td><td>定期快照、异地保存、演练恢复；变更前手动快照</td><td>只备份不演练；恢复后证书/端点配置错误；快照文件未校验</td></tr>
+        <tr><td>容量与故障演练</td><td>模拟节点批量失联、镜像仓库抖动、DNS 故障、网络拥塞，验证降级与恢复路径</td><td>只看静态告警规则，不演练恢复；没有 runbook 和联系人</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h2>六、常问与必须掌握</h2>
+  <div class="stage">
+    <ul class="must">
+      <li><b>1000 节点 K8s 最先看哪几个指标？</b> etcd WAL fsync/DB 大小/leader 变化、apiserver 请求延迟与 inflight/限流、scheduler 调度延迟、节点 NotReady 数、CoreDNS 延迟与错误、Prometheus 活跃 series 与 remote write 延迟。</li>
+      <li><b>etcd 为什么不能等满了再处理？</b> 接近 quota 会触发 NOSPACE 拒绝写入，集群进入只读式故障；要提前告警 DB 大小、定期 compact/defrag，并给 etcd 独立低延迟磁盘。</li>
+      <li><b>1000 节点给大模型扩容，镜像拉取怎么优化？</b> 镜像瘦身/层复用 + 分批启动/预拉取 + P2P 分发（Dragonfly）+ 懒加载（Nydus/eStargz），同时看仓库出口带宽与节点磁盘。</li>
+      <li><b>APF（API Priority and Fairness）解决什么问题？</b> 给不同来源的 apiserver 请求分优先级与并发配额，避免一个失控 controller 或脚本把 apiserver 打满影响全集群。</li>
+      <li><b>为什么监控系统也会成为稳定性风险？</b> 基数爆炸、采集风暴、日志全量落盘都会耗尽 CPU/磁盘/网络；可观测性本身要有容量预算、采样与降级策略。</li>
+    </ul>
+  </div>
+
+  <h2>七、自测</h2>
+  <div class="quiz"><p>Q1 · 1000 节点集群 Prometheus 抓取越来越慢，磁盘写入飙升，最先应该检查什么？</p>
+    
+    <button class="opt" type="button" data-why="先看 cardinality，而不是先扩容；高基数往往是根因。">直接给 Prometheus 换更大的磁盘</button>
+    <button class="opt" type="button" data-why="Grafana 面板不决定采集量，问题在数据源。">把所有 Grafana 面板删掉</button>
+    <button class="opt" type="button" data-ok="1" data-why="活跃 series 和抓取 QPS 决定采样率与存储；高基数标签、过多 per-pod 指标通常是主因。">活跃 series 基数、抓取间隔与高基数标签</button>
+    <button class="opt" type="button" data-why="先确认监控瓶颈来自采集与存储，盲目停告警风险大。">关闭所有告警规则</button>
+    <span class="verdict"></span>
+  </div>
+  <div class="quiz"><p>Q2 · etcd 的 DB 大小持续增长接近 quota，下面哪个组合最合理？</p>
+    
+    <button class="opt" type="button" data-ok="1" data-why="先排查大对象/事件/历史版本，开启 compaction 并低峰 defrag，同时做容量告警与备份。">排查对象/事件增长，执行 compaction/defrag 并设置容量告警</button>
+    <button class="opt" type="button" data-why="直接删数据目录会破坏集群，绝不可取。">直接删除 etcd 数据目录重建</button>
+    <button class="opt" type="button" data-why="etcd 数据库不会自动缩小，且 NOSPACE 会在 quota 到达时发生。">调大 quota 到无限即可</button>
+    <button class="opt" type="button" data-why="重启不会清理历史 revision，反而可能增加恢复风险。">不断重启 etcd 清空缓存</button>
+    <span class="verdict"></span>
+  </div>
+  <div class="quiz"><p>Q3 · 大规模集群冷启动拉起大量相同大模型镜像，哪种优化组合最有效？</p>
+    
+    <button class="opt" type="button" data-why="提高单节点带宽不能降低中心仓库总出口压力。">只提高每台机器的带宽上限</button>
+    <button class="opt" type="button" data-why="增加镜像层数通常让分发和拉取更慢。">把镜像拆成更多层并同时拉取所有层</button>
+    <button class="opt" type="button" data-why="关闭缓存会导致每次都从仓库重新下载。">关闭节点镜像缓存</button>
+    <button class="opt" type="button" data-ok="1" data-why="减少每节点下载字节 + 降低中心仓库压力 + 减少冷启动等待，分别对应瘦身、P2P、预拉取/懒加载。">镜像瘦身与层复用 + P2P 分发 + 预拉取/懒加载</button>
+    <span class="verdict"></span>
+  </div>
+
+  <div class="foot">
+    <p><b>继续看</b></p>
+    <ul>
+      <li>本站：<a href="09_k8s_plugin_internals.html">加餐 · K8s 四大插件原理</a> · <a href="11_platform_tooling_go.html">实操 · 平台工具开发</a> · <a href="../03_ai_cluster_ops/05_gpu_health_selfheal.html">加餐 · GPU 节点巡检、自愈与告警治理</a> · <a href="06_gitops_argocd.html">加餐 · GitOps 与 Argo CD</a></li>
+      <li>Atlas：<a href="https://fadewalk.github.io/ai-infra-atlas/stability.html">稳定性工程专题</a> · <a href="https://fadewalk.github.io/ai-infra-atlas/index.html#c-loki">Loki</a> · <a href="https://fadewalk.github.io/ai-infra-atlas/index.html#c-dragonfly">Dragonfly</a></li>
+      <li>官方：<a href="https://kubernetes.io/docs/concepts/cluster-administration/scaling/">Kubernetes Scaling</a> · <a href="https://etcd.io/docs/">etcd Docs</a> · <a href="https://prometheus.io/docs/prometheus/latest/storage/">Prometheus Storage</a> · <a href="https://d7y.io/">Dragonfly</a></li>
+    </ul>
+    <div class="nav"><a href="09_k8s_plugin_internals.html">← 上一页：K8s 四大插件原理</a><a href="11_platform_tooling_go.html">下一页：平台工具开发 →</a></div>
+  </div>
+</div>
+<script>
+(function(){
+  var ids = ['nodes','pods','series','scrape','img','reg','rack','nic'];
+  var els = {}; ids.forEach(function(k){ els[k] = document.getElementById(k); });
+  function n(id){ return Number(document.getElementById(id).value); }
+  function fmtGB(g){ if(g >= 1000) return (g/1000).toFixed(1)+' TB'; return Math.round(g)+' GB'; }
+  function fmtTime(sec){
+    if(sec >= 3600) return (sec/3600).toFixed(1)+' 小时';
+    if(sec >= 60) return (sec/60).toFixed(1)+' 分钟';
+    return Math.round(sec)+' 秒';
+  }
+  function fmtNum(x){ return Math.round(x).toLocaleString('zh-CN'); }
+  function upd(){
+    var nodes=n('nodes'), pods=n('pods'), ser=n('series'), scan=n('scrape'), img=n('img'), reg=n('reg'), rack=n('rack'), nic=n('nic');
+    document.getElementById('vNodes').textContent = nodes;
+    document.getElementById('vPods').textContent = pods;
+    document.getElementById('vSeries').textContent = ser;
+    document.getElementById('vScrape').textContent = scan;
+    document.getElementById('vImg').textContent = img;
+    document.getElementById('vReg').textContent = reg;
+    document.getElementById('vRack').textContent = rack;
+    document.getElementById('vNic').textContent = nic;
+
+    var totalPods = nodes * pods;
+    document.getElementById('oPods').textContent = fmtNum(totalPods);
+    var lease = nodes / 10;
+    document.getElementById('oLease').textContent = lease >= 1000 ? (lease/1000).toFixed(1)+'k QPS' : Math.round(lease)+' QPS';
+    var active = nodes * ser;
+    document.getElementById('oSeries').textContent = active >= 1e6 ? (active/1e6).toFixed(2)+'M' : fmtNum(active);
+    document.getElementById('oSeries').className = 'v ' + (active >= 5000000 ? 'bad' : active >= 1500000 ? 'warn' : 'ok');
+    var samples = active / scan;
+    document.getElementById('oSamples').textContent = samples >= 1000 ? (samples/1000).toFixed(1)+'k/s' : Math.round(samples)+'/s';
+    var gbDay = samples * 86400 * 1.5 / 1e9;
+    var storage = gbDay >= 1000 ? (gbDay/1000).toFixed(1)+' TB' : Math.round(gbDay)+' GB';
+    document.getElementById('oStorage').textContent = storage;
+    document.getElementById('oStorage').className = 'v ' + (gbDay >= 2000 ? 'bad' : gbDay >= 300 ? 'warn' : 'ok');
+    var objs = totalPods * 3 + nodes * 25 + 50000;
+    var mb = objs * 3 / 1000;
+    document.getElementById('oEtcd').textContent = mb >= 1000 ? (mb/1000).toFixed(1)+' GB' : Math.round(mb)+' MB';
+
+    var totalGB = img * nodes;
+    document.getElementById('imgTotal').textContent = fmtGB(totalGB);
+    var directSec = totalGB * 8 / reg;
+    document.getElementById('imgDirect').textContent = fmtTime(directSec);
+    var racks = Math.ceil(nodes / rack);
+    var seedSec = img * racks * 8 / reg;
+    var nodeSec = img * 8 / nic;
+    var p2pSec = seedSec + nodeSec;
+    document.getElementById('imgP2P').textContent = fmtTime(p2pSec);
+    document.getElementById('imgSave').textContent = directSec > 0 ? Math.max(0, Math.round((1 - p2pSec/directSec)*100)) + '%' : '—';
+  }
+  ids.forEach(function(k){ els[k].addEventListener('input', upd); });
+  upd();
+})();
+</script>
+<script src="../assets/quiz.js"></script>
+<script src="../assets/nav.js"></script>
+</body>
+</html>

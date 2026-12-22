@@ -1,0 +1,267 @@
+<style>
+.lesson{--bg: var(--bs-body-bg); --fg: var(--bs-body-color); --muted: var(--bs-secondary-color); --card: color-mix(in srgb, var(--bs-body-color) 4%, var(--bs-body-bg)); --border: var(--bs-border-color);
+    --blue: var(--td-accent); --green: var(--bs-success); --orange:#d97706; --red:#dc2626; --purple:#7c3aed; --chip: color-mix(in srgb, var(--bs-body-color) 9%, var(--bs-body-bg));}
+.lesson .stage{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:18px;margin:12px 0}
+.lesson .ctl{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+.lesson button{font:inherit;cursor:pointer;border:1px solid var(--border);background:var(--card);color:var(--fg);border-radius:8px;padding:6px 13px}
+.lesson button:hover{border-color:var(--blue)}
+.lesson button.primary{background:var(--blue);border-color:var(--blue);color:#fff}
+.lesson button.on{background:var(--blue);border-color:var(--blue);color:#fff}
+.lesson .grid{display:grid;gap:12px;grid-template-columns:1fr}
+@media(min-width:700px){
+.lesson .grid.c2{grid-template-columns:repeat(2,1fr)}
+.lesson .grid.c3{grid-template-columns:repeat(3,1fr)}
+}
+.lesson .kcard{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:12px 14px}
+.lesson .kcard h4{margin:0 0 6px;font-size:14px;color:var(--orange)}
+.lesson .kcard p{margin:0 0 6px;font-size:13px}
+.lesson .kcard .ana{font-size:12px;color:var(--muted);border-top:1px dashed var(--border);padding-top:6px;margin:0}
+.lesson .panel{background:var(--chip);border:1px solid var(--border);border-radius:10px;padding:12px 14px;font-size:13px;margin-top:10px}
+.lesson .panel b{color:var(--blue)}
+.lesson .code{background:var(--chip);border:1px solid var(--border);border-radius:10px;padding:12px 14px;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12px;line-height:1.65;overflow:auto;margin:10px 0;white-space:pre}
+.lesson .code .c{color:var(--muted)}
+.lesson .flow{display:flex;flex-wrap:wrap;align-items:center;gap:7px;font-size:12.5px;margin:10px 0}
+.lesson .flow .n{border:1px solid var(--border);background:var(--chip);border-radius:8px;padding:6px 9px;flex:1 1 100px}
+.lesson .flow .n b{display:block;font-size:12.5px}
+.lesson .flow .n span{font-size:11px;color:var(--muted)}
+.lesson .flow .s{color:var(--muted)}
+.lesson .tl{display:grid;gap:5px;margin:10px 0;font-family:ui-monospace,Menlo,monospace;font-size:11px}
+.lesson .tlrow{display:grid;grid-template-columns:92px 1fr;gap:8px;align-items:center}
+.lesson .tlrow .lab{color:var(--muted);font-size:11px;text-align:right}
+.lesson .tlbar{display:flex;height:30px;border:1px solid var(--border);border-radius:6px;overflow:hidden;background:var(--chip)}
+.lesson .blk{display:flex;align-items:center;justify-content:center;border:0;border-radius:0;border-right:1px solid var(--card);padding:0 4px;font-size:10.5px;cursor:pointer;background:var(--chip);color:var(--fg);white-space:nowrap;overflow:hidden}
+.lesson .blk.wait{background:color-mix(in srgb,var(--orange) 22%,var(--card));color:var(--orange)}
+.lesson .blk.k{background:color-mix(in srgb,var(--green) 20%,var(--card));color:var(--green)}
+.lesson .blk.io{background:color-mix(in srgb,var(--blue) 18%,var(--card));color:var(--blue)}
+.lesson .blk.nccl{background:color-mix(in srgb,var(--purple) 20%,var(--card));color:var(--purple)}
+.lesson .blk.sel{outline:2px solid var(--blue);outline-offset:-2px}
+.lesson .badge{display:inline-block;font-size:11.5px;font-weight:600;border-radius:999px;padding:1px 10px;border:1px solid var(--border);background:var(--chip)}
+.lesson .badge.ok{color:var(--green);border-color:var(--green)}
+.lesson .badge.warn{color:var(--orange);border-color:var(--orange)}
+.lesson .badge.bad{color:var(--red);border-color:var(--red)}
+.lesson .quiz{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:14px 16px;margin:10px 0}
+.lesson .quiz p{margin:0 0 10px;font-size:14px}
+.lesson .opt{display:block;width:100%;text-align:left;margin:6px 0;padding:8px 12px}
+.lesson .opt.right{border-color:var(--green);color:var(--green)}
+.lesson .opt.wrong{border-color:var(--red);color:var(--red)}
+.lesson .verdict{display:block;margin-top:10px;font-size:13px;line-height:1.7}
+.lesson .verdict.ok{color:var(--green)}
+.lesson .verdict.bad{color:var(--red)}
+.lesson .must{margin:0;padding-left:20px;font-size:13.5px}
+.lesson .must li{margin:8px 0}
+.lesson .must b{color:var(--fg)}
+.lesson .note{font-size:12px;color:var(--muted)}
+.lesson .foot{margin-top:36px;padding-top:14px;border-top:1px solid var(--border);font-size:13px;color:var(--muted)}
+.lesson .foot ul{margin:6px 0;padding-left:18px}
+@media(max-width:720px){
+.lesson .tlrow{grid-template-columns:62px 1fr}
+.lesson .stage{overflow-x:auto}
+}
+</style>
+<div class="wrap">
+
+  <h2>一、先选症状：GPU 利用率低，证据在哪里？</h2>
+  <p class="note" style="margin-top:-4px">点一个现场症状，看应该先拿哪类证据、用什么工具、关注什么信号。排查顺序永远是：<b>先缩小范围，再单机复现，最后才上 profiler</b>。</p>
+  <div class="stage">
+    <div class="ctl" id="symCtl">
+      <button class="primary on" data-sym="zero">GPU util 周期性掉零</button>
+      <button data-sym="kernel">Kernel 慢 / Tensor Core 利用率低</button>
+      <button data-sym="comm">多机训练变慢 / NCCL 超时</button>
+      <button data-sym="pod">Pod 卡住 / 网络不通</button>
+    </div>
+    <div class="panel" id="symPanel"></div>
+  </div>
+
+  <h2>二、eBPF：放进内核的可编程探针</h2>
+  <p>eBPF 程序由内核校验器（verifier）检查安全性后 JIT 执行，挂到内核或用户态探针上采集事件，结果写进 eBPF map 再由用户态工具读走。它对应用<b>低侵入</b>，但也不是万能：看不到 GPU SM 内部，采样和挂探针仍有开销。</p>
+  <div class="stage">
+    <div class="ctl" id="hookCtl">
+      <button class="primary on" data-hook="kprobe">kprobe / kretprobe</button>
+      <button data-hook="tracepoint">tracepoint</button>
+      <button data-hook="uprobe">uprobe</button>
+      <button data-hook="xdp">XDP</button>
+      <button data-hook="cgroup">cgroup / socket</button>
+    </div>
+    <div class="panel" id="hookPanel"></div>
+    <div class="grid c2" style="margin-top:12px">
+      <div class="kcard">
+        <h4>常见场景与工具</h4>
+        <p><code>biolatency</code> 看块设备 IO 延迟分布；<code>execsnoop</code> 抓短命进程；<code>tcpconnect</code> / <code>tcplife</code> 看连接；<code>runqlat</code> 看调度排队；<code>offcputime</code> 看线程阻塞在哪。</p>
+        <p class="ana">K8s 里还可以用 Cilium / Tetragon 做网络可观测、进程行为审计与运行时策略；它们底层同样用 eBPF，但输出面向集群对象。</p>
+      </div>
+      <div class="kcard">
+        <h4>常用 bpftrace 一行命令</h4>
+        <div class="code" style="margin:0"><span class="c"># 哪些进程在重传 TCP</span>
+bpftrace -e 'kprobe:tcp_retransmit_skb { @[comm] = count(); }'
+<span class="c"># 打开文件最多的进程</span>
+bpftrace -e 'tracepoint:syscalls:sys_enter_openat { @[comm] = count(); }'
+<span class="c"># 内核里哪个函数最耗 CPU（采样）</span>
+bpftrace -e 'profile:hz:99 { @[kstack] = count(); }'</div>
+      </div>
+    </div>
+    <p class="note">eBPF 负责内核/网络/syscall 的“为什么等”；如果问题是 CUDA kernel 自身计算慢、Tensor Core 没吃满，就要交给下面的 NVIDIA Nsight。</p>
+  </div>
+
+  <h2>三、NVIDIA Nsight：把 GPU 时间线摊开看</h2>
+  <p>DCGM 看的是全集群的“体温”，Nsight 看的是单机/单进程的“心电图”。下面是一条训练 step 的示意时间线，点任意色块看它代表什么、异常时怎么判断。</p>
+  <div class="stage">
+    <div class="tl" id="timeline">
+      <div class="tlrow"><div class="lab">Python / CPU</div><div class="tlbar">
+        <button class="blk wait" data-b="wait" style="flex:34">DataLoader wait</button>
+        <button class="blk" data-b="launch" style="flex:16;background:var(--chip)">launch</button>
+        <button class="blk wait" data-b="sync" style="flex:50">CPU 在等 sync</button>
+      </div></div>
+      <div class="tlrow"><div class="lab">CUDA API</div><div class="tlbar">
+        <button class="blk" data-b="api" style="flex:28;background:var(--chip)">cudaLaunch</button>
+        <button class="blk io" data-b="h2d" style="flex:14">H2D copy</button>
+        <button class="blk" data-b="api2" style="flex:58;background:var(--chip)">stream sync / launch</button>
+      </div></div>
+      <div class="tlrow"><div class="lab">GPU stream</div><div class="tlbar">
+        <button class="blk wait" data-b="bubble" style="flex:34">空泡（等数据）</button>
+        <button class="blk k" data-b="gemm" style="flex:18">GEMM kernel</button>
+        <button class="blk k" data-b="softmax" style="flex:8">softmax</button>
+        <button class="blk nccl" data-b="allreduce" style="flex:38">NCCL AllReduce</button>
+      </div></div>
+      <div class="tlrow"><div class="lab">NCCL / 网卡</div><div class="tlbar">
+        <button class="blk" data-b="idle" style="flex:64;background:var(--chip);color:var(--muted)">等待其他 rank</button>
+        <button class="blk nccl" data-b="rdma" style="flex:36">RDMA 发送 / 接收</button>
+      </div></div>
+    </div>
+    <div class="panel" id="tlPanel"></div>
+    <div class="grid c3" style="margin-top:12px">
+      <div class="kcard"><h4>Nsight Systems (nsys)</h4><p>看整条时间线：CPU 线程、CUDA API、kernel、memcpy、NCCL、OS runtime。先发现空泡和同步点，回答“GPU 为什么没活干”。</p></div>
+      <div class="kcard"><h4>Nsight Compute (ncu)</h4><p>看单个 kernel 内部：roofline、显存/计算吞吐、occupancy、warp stall。回答“这个 kernel 为什么慢”。</p></div>
+      <div class="kcard"><h4>DCGM / NVTX</h4><p>DCGM 做全集群持续指标；NVTX 在代码里打标记，让 nsys 时间线与训练阶段对齐，方便定位到具体模块。</p></div>
+    </div>
+    <div class="code"><span class="c"># 单机复现：先抓时间线，再钻进热点 kernel</span>
+nsys profile --trace=cuda,nvtx,osrt --stats=true -o /tmp/rank3 python train.py ...
+ncu --set full -k regex:gemm -o /tmp/kernel python bench.py ...
+<span class="c"># 多机通信问题：看拓扑与 NCCL 日志（只对排查用）</span>
+nvidia-smi topo -m
+NCCL_DEBUG=INFO NCCL_DEBUG_SUBSYS=INIT,NET python train.py ...</div>
+    <p class="note">生产建议：nsys/ncu 开销较大，优先在单机复现或抽单个 rank；大规模集群用 NVTX 埋点、CUPTI 指标与 DCGM 持续监控做日常观测。ncu 采集硬件计数器通常需要管理员权限或放开 perf counter 权限。</p>
+  </div>
+
+  <h2>四、把工具串成排查顺序</h2>
+  <div class="stage">
+    <div class="flow">
+      <div class="n"><b>① 告警/指标</b><span>DCGM、Prometheus、step time</span></div>
+      <span class="s">→</span>
+      <div class="n"><b>② 缩小范围</b><span>节点？rank？阶段？</span></div>
+      <span class="s">→</span>
+      <div class="n"><b>③ 日志/事件</b><span>XID、dmesg、NCCL、kubelet</span></div>
+      <span class="s">→</span>
+      <div class="n"><b>④ 单机复现</b><span>nsys / ncu / eBPF</span></div>
+      <span class="s">→</span>
+      <div class="n"><b>⑤ 回归验证</b><span>同一负载对比前后</span></div>
+    </div>
+    <ul class="must" style="margin-top:8px">
+      <li><b>先看相关性再下结论：</b>GPU util 掉零可能是 DataLoader/存储 IO，也可能是 CPU launch 太慢或 NCCL 等对端；nsys 时间线能直接区分“空泡在等谁”。</li>
+      <li><b>eBPF 和 Nsight 不互相替代：</b>eBPF 看内核/网络/syscall/调度；Nsight 看 CUDA 调用与 GPU kernel。两者时间线对齐，才能解释“跨层”问题。</li>
+      <li><b>一次只改一个变量：</b>采样间隔、batch、rank 数、拓扑、驱动版本都记录下来；否则优化后不可复现，也无法归因。</li>
+    </ul>
+  </div>
+
+  <h2>五、常问与必须掌握</h2>
+  <div class="stage">
+    <ul class="must">
+      <li><b>eBPF 的常见挂载点有哪些？</b> kprobe/kretprobe（内核函数）、tracepoint（内核稳定事件）、uprobe（用户态函数）、XDP（网卡收包早期）、cgroup/socket（容器与连接过滤）。</li>
+      <li><b>GPU 利用率低，如何区分 DataLoader 与通信问题？</b> nsys 时间线看 GPU 空泡前后是 CPU wait、H2D copy 还是 NCCL；eBPF 看文件 IO/网络 syscall；NCCL 日志看 rank 等待关系。</li>
+      <li><b>Nsight Systems 与 Compute 的区别？</b> Systems 看端到端时间线（系统级），Compute 看单个 kernel 的硬件计数器（微架构级）。</li>
+      <li><b>为什么不能在生产 1000 卡上常开 ncu？</b> 重放 kernel 和采集硬件计数器带来开销、暂停与权限要求，通常单卡/单机复现，线上用轻量指标和埋点。</li>
+      <li><b>排查网络拥塞，eBPF 看什么？</b> 重传、连接生命周期、socket 队列、软中断/调度、off-CPU 栈；再和 RDMA/交换机计数器、NCCL 日志交叉验证。</li>
+    </ul>
+  </div>
+
+  <h2>六、自测</h2>
+  <div class="quiz"><p>Q1 · 训练 step 变慢，nsys 时间线显示 GPU stream 每个 step 开头都有一段空泡，最应该优先检查什么？</p>
+    
+    <button class="opt" type="button" data-why="Tensor Core 利用率是结果指标，空泡说明 GPU 根本还没开始算。">直接调大 Tensor Core 频率</button>
+    <button class="opt" type="button" data-why="先确认空泡来源，再决定是否网络问题；不要盲目改 NCCL。">立刻把 NCCL 算法改成 Ring</button>
+    <button class="opt" type="button" data-ok="1" data-why="空泡在 kernel 之前，优先看 DataLoader、H2D copy、CPU launch 或同步等待。">看空泡前的 CPU/DataLoader、H2D 与同步点</button>
+    <button class="opt" type="button" data-why="换卡不能解释周期性空泡，且成本高。">直接更换所有 GPU</button>
+    <span class="verdict"></span>
+  </div>
+  <div class="quiz"><p>Q2 · 想分析某个 GEMM kernel 内部为什么占用率低、warp stall 严重，最合适的工具是？</p>
+    
+    <button class="opt" type="button" data-ok="1" data-why="Nsight Compute 采集 kernel 级硬件计数器，可看 roofline、occupancy 与 warp stall。">Nsight Compute</button>
+    <button class="opt" type="button" data-why="nsys 看时间线，不会细到 kernel 内部 stall 原因。">Nsight Systems</button>
+    <button class="opt" type="button" data-why="DCGM 给节点/卡级指标，不分析单个 kernel 微架构。">DCGM Exporter</button>
+    <button class="opt" type="button" data-why="bpftrace 主要看内核/用户态事件，不解析 GPU SM 内部计数器。">bpftrace</button>
+    <span class="verdict"></span>
+  </div>
+  <div class="quiz"><p>Q3 · 下面哪句话对 eBPF 的描述最准确？</p>
+    
+    <button class="opt" type="button" data-why="eBPF 恰恰可以低侵入挂探针，不需要改业务代码。">使用 eBPF 必须修改应用源码并重新编译</button>
+    <button class="opt" type="button" data-why="eBPF 运行在内核和网络等路径上，看不到 GPU SM 内部执行细节。">eBPF 可以直接分析每个 CUDA kernel 的 Tensor Core 利用率</button>
+    <button class="opt" type="button" data-why="eBPF 不是只支持网络抓包，也用于文件、调度、安全等可观测场景。">eBPF 只能用来抓网络包，不能看系统调用</button>
+    <button class="opt" type="button" data-ok="1" data-why="eBPF 通过内核校验后 JIT 执行，挂 kprobe/tracepoint/XDP 等事件，结果经 map 交给用户态工具。">eBPF 经内核校验后挂到内核/网络探针，结果通过 map 输出到用户态</button>
+    <span class="verdict"></span>
+  </div>
+
+  <div class="foot">
+    <p><b>继续看</b></p>
+    <ul>
+      <li>本站：<a href="/03_ai_cluster_ops/05_gpu_health_selfheal/">加餐 · GPU 节点巡检、自愈与告警治理</a> · <a href="/03_ai_cluster_ops/07_oncall_incident_lab/">实操 · 集群级事故指挥台</a> · <a href="/03_ai_cluster_ops/04_nccl_intro/">加餐 · NCCL 调优导读</a> · <a href="/05_model_training_and_fine_tuning/07_training_debug/">加餐 · 训练作业排障</a></li>
+      <li>Atlas：<a href="https://fadewalk.github.io/ai-infra-atlas/stability.html">稳定性工程专题</a> · <a href="https://fadewalk.github.io/ai-infra-atlas/index.html#c-ebpf">eBPF 组件</a> · <a href="https://fadewalk.github.io/ai-infra-atlas/index.html#c-nsight">NVIDIA Nsight 组件</a></li>
+      <li>官方：<a href="https://docs.nvidia.com/nsight-systems/">Nsight Systems</a> · <a href="https://docs.nvidia.com/nsight-compute/">Nsight Compute</a> · <a href="https://ebpf.io/what-is-ebpf/">eBPF 官方介绍</a> · <a href="https://github.com/iovisor/bcc">BCC</a></li>
+    </ul>
+  </div>
+</div>
+<script>
+(function(){
+  var syms = {
+    zero: {title:'GPU util 周期性掉零 / step 时间抖动', body:'先别急着加卡。用 <b>nsys</b> 抓 2–3 个 step，确认 GPU stream 空泡前谁在等：DataLoader（文件 IO/解码/锁）、H2D copy、CPU launch 还是 stream sync。<br>如果是 IO/系统调用导致的等待，再用 <b>eBPF</b>（biolatency / offcputime / 文件与调度）看内核里的真实阻塞点；单机复现时用同一 batch 与数据分片对比。', tool:'nsys → eBPF（biolatency / offcputime）', look:'空泡位置、H2D、CPU 同步、IO 延迟分布'},
+    kernel: {title:'Kernel 慢 / Tensor Core 利用率低', body:'先确认是某个 kernel 本身慢，而不是前面空泡造成平均利用率低。<b>Nsight Compute</b> 选一个热点 kernel 做 full set：看 roofline 判断 compute-bound 还是 memory-bound，看 warp stall、occupancy、显存与指令吞吐。<br>再看 dtype / layout / 对齐 / kernel 融合是否匹配硬件；不要用 DCGM 的平均 GPU util 直接判断 kernel 效率。', tool:'ncu --set full -k regex:<kernel>', look:'Roofline、memory/compute throughput、warp stall、occupancy'},
+    comm: {title:'多机训练变慢 / NCCL 超时', body:'先定位是哪个 rank/哪条链路慢：对比各 rank 的 step time 与 NCCL 日志，查 <code>nvidia-smi topo -m</code>、IB/RoCE 计数器、PFC/重传与拓扑。怀疑拥塞时用 eBPF 看重传/socket/softirq，再和交换机/网卡计数器交叉验证。<br>不要一上来改 NCCL 算法；先排除坏端口、慢 rank 和掉速链路。', tool:'NCCL_DEBUG=INFO + eBPF TCP/调度 + IB/RDMA 指标', look:'slow rank、retransmit、PFC/ECN、拓扑与链路速率'},
+    pod: {title:'Pod 卡住 / 网络不通', body:'先看 Pod Event 和 kubelet/CNI 日志，确认是 IP 分配、CNI ADD、路由还是 Service 规则问题。<b>eBPF</b>（或 Cilium/Tetragon 可观测）追踪 connect/accept/丢包路径；区分 CNI 数据面、kube-proxy/IPVS 或 eBPF Service 实现，以及 DNS 解析。', tool:'kubectl describe + CNI 日志 + eBPF socket/tracepoint', look:'Pod Event、IP/路由、DNS、连接跟踪与丢包点'}
+  };
+  var symPanel = document.getElementById('symPanel');
+  function renderSym(key){
+    var s = syms[key];
+    symPanel.innerHTML = '<b>'+s.title+'</b><br>'+s.body+'<br><span style="color:var(--muted)">先拿：'+s.tool+' · 重点看：'+s.look+'</span>';
+    Array.prototype.forEach.call(document.querySelectorAll('#symCtl button'), function(b){ b.classList.toggle('on', b.getAttribute('data-sym')===key); });
+  }
+  Array.prototype.forEach.call(document.querySelectorAll('#symCtl button'), function(b){ b.addEventListener('click', function(){ renderSym(b.getAttribute('data-sym')); }); });
+  renderSym('zero');
+
+  var hooks = {
+    kprobe: {title:'kprobe / kretprobe', body:'挂在内核函数入口/返回处，最灵活，适合追踪未导出稳定 tracepoint 的内部函数（如重传、调度、驱动路径）。代价是与内核实现耦合，升级内核后函数名可能变化；高频路径要注意采样与聚合。'},
+    tracepoint: {title:'tracepoint', body:'内核预定义的稳定事件点（syscall、sched、tcp、block 等），语义稳定、对内核版本更友好，优先用于系统调用、调度、网络事件统计。'},
+    uprobe: {title:'uprobe', body:'挂到用户态进程函数（如 libc、业务二进制）入口/返回，适合看应用内部调用与延迟；需要符号表，跨语言和编译优化可能影响可读性。'},
+    xdp: {title:'XDP', body:'在网卡驱动收包早期执行，可做丢包、重定向、DDoS 过滤与高速统计；适合数据面高性能处理，不是通用业务逻辑执行环境。'},
+    cgroup: {title:'cgroup / socket filter', body:'按 cgroup、socket 维度做过滤与统计，天然适配容器场景：按 Pod/容器聚合连接、字节数、错误与延迟，常与 Cilium/Tetragon 等结合。'}
+  };
+  var hookPanel = document.getElementById('hookPanel');
+  function renderHook(key){
+    var h = hooks[key];
+    hookPanel.innerHTML = '<b>'+h.title+'</b><br>'+h.body;
+    Array.prototype.forEach.call(document.querySelectorAll('#hookCtl button'), function(b){ b.classList.toggle('on', b.getAttribute('data-hook')===key); });
+  }
+  Array.prototype.forEach.call(document.querySelectorAll('#hookCtl button'), function(b){ b.addEventListener('click', function(){ renderHook(b.getAttribute('data-hook')); }); });
+  renderHook('kprobe');
+
+  var blocks = {
+    wait: {t:'DataLoader wait / CPU 阻塞', lv:'warn', d:'GPU 在等 CPU 把下一批数据准备好。看 DataLoader worker 数、磁盘/网络 IO、解码 CPU、锁竞争与数据分片；先修数据供给，再谈 kernel 优化。'},
+    launch: {t:'CPU launch', lv:'ok', d:'CPU 下发 CUDA API 与 kernel；如果 launch 过碎或 CPU 单线程瓶颈，GPU 可能在两个小 kernel 之间等。看是否能用 CUDA Graph、算子融合或增大 batch。'},
+    sync: {t:'CPU 等同步（cudaStreamSynchronize 等）', lv:'warn', d:'CPU 等 GPU 或 GPU 等 CPU 的同步点；频繁 .item()/打印/逐 step 同步会把流水线打断。看能否延迟同步或异步拷贝。'},
+    api: {t:'cudaLaunch 与 API 时间', lv:'ok', d:'CPU 侧 CUDA API 调用占用；量大不等于慢，但过密的小调用会拖住发射线程。'},
+    h2d: {t:'Host → Device copy', lv:'ok', d:'数据从 CPU 内存搬到显存；如果它在关键路径上且占比高，考虑 pinned memory、异步 copy、提前预取或数据驻留显存。'},
+    api2: {t:'stream sync / launch', lv:'ok', d:'等待或继续发射；结合时间线看是否有不必要同步。'},
+    bubble: {t:'GPU 空泡', lv:'warn', d:'GPU 空闲。沿着它前面对齐 CPU/IO 行：CPU 在等数据、等同步，还是没提交 kernel？空泡通常比 kernel 微优化更值得先修。'},
+    gemm: {t:'GEMM kernel', lv:'ok', d:'矩阵乘热点。想看它内部效率用 Nsight Compute：roofline 是否贴近硬件上限、dtype/tile 是否匹配、warp stall 在哪。'},
+    softmax: {t:'softmax 等小 kernel', lv:'ok', d:'小 kernel 频繁启动可能被 launch overhead 或显存读写拖累；看是否可融合或减少中间张量。'},
+    allreduce: {t:'NCCL AllReduce', lv:'ok', d:'集合通信阶段。关注等待占比、慢 rank、拓扑与链路；nsys 能看 kernel 时间，NCCL 日志/网络计数器解释为什么慢。'},
+    idle: {t:'等待其他 rank', lv:'warn', d:'这个 rank 已到通信点，但别的 rank 还没来：可能是慢节点、慢 rank 或调度不均。先找慢 rank，不要只优化本机。'},
+    rdma: {t:'RDMA 发送 / 接收', lv:'ok', d:'网卡在传数据；若吞吐低，查链路速率、PFC/ECN、重传与拥塞，和交换机/网卡计数器对照。'}
+  };
+  var tlPanel = document.getElementById('tlPanel');
+  function renderBlock(key){
+    var b = blocks[key];
+    tlPanel.innerHTML = '<span class="badge '+(b.lv==='warn'?'warn':'ok')+'">'+b.t+'</span><br>'+b.d;
+    Array.prototype.forEach.call(document.querySelectorAll('#timeline .blk'), function(el){ el.classList.toggle('sel', el.getAttribute('data-b')===key); });
+  }
+  Array.prototype.forEach.call(document.querySelectorAll('#timeline .blk'), function(el){ el.addEventListener('click', function(){ renderBlock(el.getAttribute('data-b')); }); });
+  renderBlock('bubble');
+})();
+</script>

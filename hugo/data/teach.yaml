@@ -183,3 +183,39 @@ ml_basics/03_rl_basics:
     - 算清分辨率与帧数上涨时 token、注意力和去噪开销的放大倍数
     - 说清视频 DiT 缓存跳步、量化、并行三块优化各自省什么
     - 面对 VLM / 语音 / 视频混合负载，能判断瓶颈在显存、带宽还是存储
+
+03_ai_cluster_ops/05_gpu_health_selfheal:
+  goals:
+    - 能说出 GPU 巡检的硬件/节点/K8s/业务四层信号，以及 DCGM、NPD、Node Condition 各自负责什么
+    - 按 cordon → drain → 修复 → 验证 → 回池描述自愈状态机，并区分 XID 79 与 ECC 双比特的不同处置
+    - 用分组、抑制、去重、静默和分级路由治理告警风暴，而不是靠堆阈值
+
+03_ai_cluster_ops/06_ebpf_nsight_profiling:
+  goals:
+    - 面对 GPU 利用率低，先区分 DataLoader/IO、CPU 同步还是 NCCL 通信，再选 eBPF 或 Nsight
+    - 说出 eBPF 常见挂载点（kprobe/tracepoint/uprobe/XDP/cgroup）与 bpftrace/BCC 工具用途
+    - 分清 Nsight Systems 看时间线、Nsight Compute 看单 kernel 微架构，以及生产使用的开销边界
+
+03_ai_cluster_ops/07_oncall_incident_lab:
+  goals:
+    - 按“先控场再定位”的顺序处理网络拥塞、调度热点、训练任务失败三类事故
+    - 能给出每类事故的第一手证据清单与止血动作，避免盲目重启或扩大影响面
+    - 用无责复盘产出时间线、根因/促成因素和可验证行动项
+
+04_cloud_native_ai_platform/09_k8s_plugin_internals:
+  goals:
+    - 画出 GPU Pod 创建链路中 API Server、scheduler、kubelet、Device Plugin、CNI、CSI、CRI 的顺序与边界
+    - 说清 Operator reconcile、Device Plugin gRPC、CNI ADD、CSI NodeStage/NodePublish 各自解决什么
+    - 看到 Pending / ContainerCreating / FailedMount / CR 无动作时能快速定位到对应环节
+
+04_cloud_native_ai_platform/10_large_cluster_scale:
+  goals:
+    - 用节点数、Pod 数、series 数和抓取间隔估算控制面心跳、指标采样率与存储量级
+    - 说出 1000 节点集群的 etcd、apiserver、scheduler、DNS、可观测性瓶颈与治理手段
+    - 能比较直接拉镜像、P2P 分发与懒加载/预拉取的适用场景与优化顺序
+
+04_cloud_native_ai_platform/11_platform_tooling_go:
+  goals:
+    - 根据场景选择 Go、Python 或 Rust，而不是只按喜好选语言
+    - 写出幂等 Reconcile 与低基数 /metrics 的骨架，并说清 RBAC、status、超时与 dry-run 边界
+    - 按从脚本到上线的清单规划测试、可观测性、GitOps 发布与灰度回滚

@@ -1,0 +1,222 @@
+<style>
+.lesson{--bg: var(--bs-body-bg); --fg: var(--bs-body-color); --muted: var(--bs-secondary-color); --card: color-mix(in srgb, var(--bs-body-color) 4%, var(--bs-body-bg)); --border: var(--bs-border-color);
+    --blue: var(--td-accent); --green: var(--bs-success); --orange:#d97706; --red:#dc2626; --purple:#7c3aed; --chip: color-mix(in srgb, var(--bs-body-color) 9%, var(--bs-body-bg));}
+.lesson .stage{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:18px;margin:12px 0}
+.lesson .ctl{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+.lesson button{font:inherit;cursor:pointer;border:1px solid var(--border);background:var(--card);color:var(--fg);border-radius:8px;padding:6px 13px}
+.lesson button:hover{border-color:var(--blue)}
+.lesson button.primary{background:var(--blue);border-color:var(--blue);color:#fff}
+.lesson .stages{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:8px 0 12px}
+.lesson .stagecard{text-align:left;padding:9px 10px;border:1px solid var(--border);border-radius:9px;background:var(--chip);cursor:pointer}
+.lesson .stagecard .num{font-size:10.5px;color:var(--muted);font-family:ui-monospace,Menlo,monospace}
+.lesson .stagecard b{display:block;font-size:13px;margin:2px 0}
+.lesson .stagecard span{font-size:11px;color:var(--muted)}
+.lesson .stagecard.sel{border-color:var(--blue);box-shadow:0 0 0 2px color-mix(in srgb,var(--blue) 18%,transparent);background:var(--card)}
+.lesson .stagecard.alert{border-color:var(--red);box-shadow:0 0 0 2px color-mix(in srgb,var(--red) 18%,transparent)}
+.lesson .panel{background:var(--chip);border:1px solid var(--border);border-radius:10px;padding:12px 14px;font-size:13px}
+.lesson .panel b{color:var(--blue)}
+.lesson .panel .sick{margin-top:8px;border-top:1px dashed var(--border);padding-top:8px;color:var(--muted)}
+.lesson .grid{display:grid;gap:12px;grid-template-columns:1fr}
+@media(min-width:700px){
+.lesson .grid.c2{grid-template-columns:repeat(2,1fr)}
+}
+.lesson .grid>*{min-width:0}
+.lesson .kcard{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:12px 14px;min-width:0;overflow-wrap:anywhere}
+.lesson .kcard h4{margin:0 0 6px;font-size:14px;color:var(--orange)}
+.lesson .kcard p{margin:0 0 6px;font-size:13px}
+.lesson .kcard .ana{font-size:12px;color:var(--muted);border-top:1px dashed var(--border);padding-top:6px;margin:0}
+.lesson .flow{display:flex;flex-wrap:wrap;align-items:center;gap:7px;font-size:12.5px;margin:10px 0}
+.lesson .flow .n{border:1px solid var(--border);background:var(--chip);border-radius:8px;padding:6px 9px;flex:1 1 105px}
+.lesson .flow .n b{display:block;font-size:12.5px}
+.lesson .flow .n span{font-size:11px;color:var(--muted)}
+.lesson .flow .s{color:var(--muted)}
+.lesson .code{background:var(--chip);border:1px solid var(--border);border-radius:10px;padding:12px 14px;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12px;line-height:1.65;overflow:auto;margin:10px 0;white-space:pre;max-width:100%}
+.lesson .code .c{color:var(--muted)}
+.lesson .badge{display:inline-block;font-size:11.5px;font-weight:600;border-radius:999px;padding:1px 10px;border:1px solid var(--border);background:var(--chip)}
+.lesson .badge.ok{color:var(--green);border-color:var(--green)}
+.lesson .badge.warn{color:var(--orange);border-color:var(--orange)}
+.lesson .badge.bad{color:var(--red);border-color:var(--red)}
+.lesson .quiz{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:14px 16px;margin:10px 0}
+.lesson .quiz p{margin:0 0 10px;font-size:14px}
+.lesson .opt{display:block;width:100%;text-align:left;margin:6px 0;padding:8px 12px}
+.lesson .opt.right{border-color:var(--green);color:var(--green)}
+.lesson .opt.wrong{border-color:var(--red);color:var(--red)}
+.lesson .verdict{display:block;margin-top:10px;font-size:13px;line-height:1.7}
+.lesson .verdict.ok{color:var(--green)}
+.lesson .verdict.bad{color:var(--red)}
+.lesson .must{margin:0;padding-left:20px;font-size:13.5px}
+.lesson .must li{margin:8px 0}
+.lesson .must b{color:var(--fg)}
+.lesson .note{font-size:12px;color:var(--muted)}
+.lesson .foot{margin-top:36px;padding-top:14px;border-top:1px solid var(--border);font-size:13px;color:var(--muted)}
+.lesson .foot ul{margin:6px 0;padding-left:18px}
+@media(max-width:720px){
+.lesson .stages{grid-template-columns:1fr 1fr}
+.lesson .stage{overflow-x:auto}
+}
+</style>
+<div class="wrap">
+
+  <h2>一、先看一条流水线：一个 GPU Pod 怎么被“装起来”</h2>
+  <p class="note" style="margin-top:-4px">点任意阶段看它负责什么、失败时长什么样；再点下面的“故障现场”按钮，直接跳到对应阶段。</p>
+  <div class="stage">
+    <div class="ctl">
+      <button class="primary" data-sick="device">故障：Pod 一直 Pending，提示没有 nvidia.com/gpu</button>
+      <button data-sick="cni">故障：ContainerCreating，failed to setup network</button>
+      <button data-sick="csi">故障：volume mount timeout / 卡在挂载</button>
+      <button data-sick="op">故障：CR 创建了但什么也没发生</button>
+    </div>
+    <div class="stages" id="stages"></div>
+    <div class="panel" id="stagePanel"></div>
+  </div>
+
+  <h2>二、四类插件，各管一段</h2>
+  <div class="grid c2">
+    <div class="kcard">
+      <h4>Operator · 扩展“控制器”</h4>
+      <p>CRD 定义一种新对象（如 <code>TrainJob</code>、<code>GPUHealthPolicy</code>），Operator 里跑一个 reconcile 循环：读期望状态 → 对比实际 → 调 K8s API 把实际拉向期望 → 写回 status。</p>
+      <p class="ana"><b>关键：</b>控制器是 level-triggered，不是“事件只处理一次”；所有操作要幂等，失败靠重新入队而不是内存状态。</p>
+      <div class="code" style="margin:8px 0 0"><span class="c">// controller-runtime 风格的最小骨架</span>
+func (r *GPUHealthReconciler) Reconcile(ctx context.Context, req ctrl.Request) (ctrl.Result, error) {
+  var policy v1.GPUHealthPolicy
+  if err := r.Get(ctx, req.NamespacedName, &policy); err != nil { return ctrl.Result{}, client.IgnoreNotFound(err) }
+  <span class="c">// 1. 观察：读 Node / DCGM 状态   2. 决策：哪些节点要 cordon</span>
+  <span class="c">// 3. 执行：更新 Node 标签/condition 4. 回写 status</span>
+  return ctrl.Result{RequeueAfter: 30 * time.Second}, nil
+}</div>
+    </div>
+    <div class="kcard">
+      <h4>Device Plugin · 设备分配</h4>
+      <p>kubelet 通过 gRPC 与插件通信（<code>/var/lib/kubelet/device-plugins/</code> 下的 socket）：<code>Registration</code> 注册、<code>ListAndWatch</code> 上报健康设备列表、<code>Allocate</code> 返回设备 ID 与注入容器的环境变量/挂载。</p>
+      <p class="ana"><b>边界：</b>原生 Device Plugin 只上报整数个扩展资源（如 <code>nvidia.com/gpu: 1</code>），不知道拓扑与 MIG 切分之外的复杂约束；这些由调度器扩展（如 HAMi/KAI）或 DRA（Dynamic Resource Allocation）补齐。</p>
+    </div>
+    <div class="kcard">
+      <h4>CNI · Pod 网络</h4>
+      <p>容器运行时创建 network namespace 后调用 CNI 配置里的插件二进制（<code>/opt/cni/bin/</code>，配置在 <code>/etc/cni/net.d/</code>），执行 ADD / DEL / CHECK：分配 IP（IPAM）、建 veth/路由、下发策略。</p>
+      <p class="ana"><b>边界：</b>CNI 负责 Pod 网络命名空间接入；Service 负载均衡通常由 kube-proxy（iptables/IPVS）或 eBPF 数据面实现。CNI 还可能串联 Multus、SR-IOV、带宽插件。</p>
+    </div>
+    <div class="kcard">
+      <h4>CSI · 存储卷</h4>
+      <p>CSI 驱动拆成 Identity / Controller / Node 三个 gRPC 服务，配合 sidecar：external-provisioner（建卷）、external-attacher（挂载到节点）、external-snapshotter、node-driver-registrar（注册到 kubelet）。</p>
+      <p class="ana"><b>链路：</b>PVC 绑定 → Controller 创建/挂载卷 → kubelet 在节点调用 NodeStage / NodePublish（挂到 Pod 路径）→ 容器启动。常见卡点是 attach 超时、ReadWriteOnce 多节点争用、挂载点权限与拓扑不匹配。</p>
+    </div>
+  </div>
+
+  <h2>三、10 分钟定位插件问题</h2>
+  <div class="stage">
+    <div class="flow">
+      <div class="n"><b>① 看 Pod 状态</b><span>Pending / ContainerCreating / Running</span></div>
+      <span class="s">→</span>
+      <div class="n"><b>② 看 Events</b><span>Insufficient 资源？挂载失败？CNI？</span></div>
+      <span class="s">→</span>
+      <div class="n"><b>③ 看对应组件</b><span>kubelet、CNI、CSI、Operator 日志</span></div>
+      <span class="s">→</span>
+      <div class="n"><b>④ 看节点现场</b><span>socket、配置、驱动、设备状态</span></div>
+    </div>
+    <div class="code"><span class="c"># 先看 Pod 事件与节点状态</span>
+kubectl describe pod &lt;pod&gt; -n &lt;ns&gt; | sed -n '/Events:/,$p'
+kubectl describe node &lt;node&gt; | grep -A12 'Allocatable' | grep -i gpu
+<span class="c"># Device Plugin 现场（在节点上）</span>
+ls -l /var/lib/kubelet/device-plugins/
+nvidia-smi -L
+kubectl get node &lt;node&gt; -o jsonpath='{.status.capacity.nvidia\.com/gpu}'
+<span class="c"># CNI 现场</span>
+ls /etc/cni/net.d/ /opt/cni/bin/
+kubectl get events -A --sort-by=.lastTimestamp | tail -30
+<span class="c"># CSI 现场</span>
+kubectl get csinodes,csidrivers
+kubectl get pvc,pv
+<span class="c"># Operator 现场</span>
+kubectl get &lt;crd&gt; -A
+kubectl logs deploy/&lt;operator&gt; -n &lt;ns&gt; --tail=100</div>
+  </div>
+
+  <h3>四类插件故障速查</h3>
+  <div class="stage" style="padding:0;overflow:auto">
+    <table>
+      <thead><tr><th>现象</th><th>最可能环节</th><th>第一排查动作</th></tr></thead>
+      <tbody>
+        <tr><td>Pod 一直 Pending，事件写 <code>Insufficient nvidia.com/gpu</code></td><td>Device Plugin / 节点资源上报</td><td>查节点容量是否上报、插件 socket 与日志、驱动是否加载；确认 GPU Operator 各 Pod 是否就绪</td></tr>
+        <tr><td>Pod 卡在 <code>ContainerCreating</code>，事件写 network plugin failed</td><td>CNI / IPAM</td><td>看 CNI 插件日志与 <code>/etc/cni/net.d</code> 配置；检查 IP 池耗尽、Multus/SR-IOV 资源是否就绪</td></tr>
+        <tr><td>Pod 卡住，事件写 failed to attach/mount volume</td><td>CSI / 存储后端</td><td>查 PVC/PV 状态、<code>csinodes</code>、Controller/Node 插件日志、节点挂载与网络存储连通性</td></tr>
+        <tr><td>CR 创建成功，但目标资源没有任何变化</td><td>Operator 控制器</td><td>看 Operator 日志、RBAC 权限、CRD schema、finalizer 是否卡住、watch 是否正常</td></tr>
+        <tr><td>Pod Running 但无法访问 Service / DNS 异常</td><td>CNI 之后的网络链路（kube-proxy/eBPF/CoreDNS 等）</td><td>先确认 CNI 正常拿到 IP；再查 Service Endpoint、kube-proxy/IPVS 或 eBPF 数据面、CoreDNS 日志</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h2>四、常问与必须掌握</h2>
+  <div class="stage">
+    <ul class="must">
+      <li><b>Operator 和普通 Deployment 的区别？</b> Operator 包含 CRD + 自定义控制器，把某个领域运维知识写成 reconcile 循环；普通 Deployment 只负责无状态副本管理。</li>
+      <li><b>Device Plugin 的 Allocate 返回什么？</b> 返回分配到的设备 ID、要注入容器的环境变量、挂载与 CDI 设备等；kubelet 据此启动容器。调度器只负责“数数量”，具体哪张卡由 kubelet 向插件要。</li>
+      <li><b>CNI 和 Service 是什么关系？</b> CNI 给 Pod 建网络接口和 IP；Service 负载均衡是另一层（kube-proxy/iptables/IPVS 或 eBPF），不能用“CNI 没装好”解释所有 Service 问题。</li>
+      <li><b>CSI 的 Controller 服务与 Node 服务分别做什么？</b> Controller 侧处理卷创建/删除/挂载/快照等集群级操作；Node 侧在目标节点执行 stage/publish/unpublish，把卷挂到 Pod 的目录。</li>
+      <li><b>插件的通用排障顺序？</b> Pod 状态 → Events → 节点 kubelet → 插件 Pod/日志 → socket/配置/权限 → 节点硬件或网络存储。</li>
+    </ul>
+  </div>
+
+  <h2>五、自测</h2>
+  <div class="quiz"><p>Q1 · 一个 Pod 一直 Pending，事件显示 <code>0/4 nodes are available: 4 Insufficient nvidia.com/gpu</code>，但节点上 nvidia-smi 能看到 8 张卡，最该先查什么？</p>
+    
+    <button class="opt" type="button" data-why="先确认资源有没有上报到 Node，再查插件；直接看调度器日志太早。">把 kube-scheduler 日志调到最详细</button>
+    <button class="opt" type="button" data-why="CSI 管存储，不能解释 GPU 扩展资源不足。">所有节点的 CSI 驱动版本</button>
+    <button class="opt" type="button" data-ok="1" data-why="节点有卡但容量没有 nvidia.com/gpu，优先查 Device Plugin 是否注册、运行正常并上报健康设备。">Device Plugin 是否正常运行并上报了节点 GPU 容量</button>
+    <button class="opt" type="button" data-why="CNI 管网络，与扩展资源上报无关。">CoreDNS 的副本数</button>
+    <span class="verdict"></span>
+  </div>
+  <div class="quiz"><p>Q2 · 自定义资源 CR 创建后没有任何 Pod 被创建，最应该先看什么？</p>
+    
+    <button class="opt" type="button" data-ok="1" data-why="Operator 控制器日志、RBAC、CRD 与 finalizer 是最直接的线索。">Operator 控制器日志、RBAC 与 CR 状态/事件</button>
+    <button class="opt" type="button" data-why="CNI 不影响 Operator 是否处理 CR。">集群 CNI 插件</button>
+    <button class="opt" type="button" data-why="Kubelet 不负责把 CR 转成 Pod。">Node 的 CPU 温度</button>
+    <button class="opt" type="button" data-why="Service 是网络抽象，与 CR reconcile 无直接关系。">Service 的 ClusterIP</button>
+    <span class="verdict"></span>
+  </div>
+  <div class="quiz"><p>Q3 · 关于 CSI 的 NodeStage 与 NodePublish，下面哪句正确？</p>
+    
+    <button class="opt" type="button" data-why="创建卷通常是 Controller 服务配合 external-provisioner 完成。">NodeStage 负责创建云盘并绑定 PVC</button>
+    <button class="opt" type="button" data-why="CNI 与 CSI 是不同接口，IP 分配不是 CSI 的职责。">NodePublish 负责给 Pod 分配 IP 地址</button>
+    <button class="opt" type="button" data-why="调度器不执行挂载操作。">kube-scheduler 直接调用 CSI 驱动完成挂载</button>
+    <button class="opt" type="button" data-ok="1" data-why="NodeStage 把卷挂到节点全局路径，NodePublish 再把该路径 bind mount 到 Pod 的 volume 目录。">NodeStage 先挂到节点全局路径，NodePublish 再挂到 Pod 专属目录</button>
+    <span class="verdict"></span>
+  </div>
+
+  <div class="foot">
+    <p><b>继续看</b></p>
+    <ul>
+      <li>本站：<a href="/04_cloud_native_ai_platform/01_k8s_gpu/">第 4 课 · K8s 上跑 GPU</a> · <a href="/04_cloud_native_ai_platform/10_large_cluster_scale/">加餐 · 1000 节点集群</a> · <a href="/04_cloud_native_ai_platform/11_platform_tooling_go/">实操 · 平台工具开发</a> · <a href="/04_cloud_native_ai_platform/05_storage/">导读 · AI 存储三篇</a></li>
+      <li>Atlas：<a href="https://fadewalk.github.io/ai-infra-atlas/extend.html">KubeBuilder 实战速通</a> · <a href="https://fadewalk.github.io/ai-infra-atlas/index.html#c-device-plugin">Device Plugin</a> · <a href="https://fadewalk.github.io/ai-infra-atlas/index.html#c-csi">CSI</a> · <a href="https://fadewalk.github.io/ai-infra-atlas/index.html#c-cilium">Cilium</a></li>
+      <li>官方：<a href="https://kubernetes.io/docs/concepts/extend-kubernetes/operator/">Kubernetes Operator</a> · <a href="https://github.com/containernetworking/cni">CNI Spec</a> · <a href="https://github.com/container-storage-interface/spec">CSI Spec</a> · <a href="https://github.com/kubernetes/kubernetes/tree/master/pkg/kubelet/cm/devicemanager">Device Manager</a></li>
+    </ul>
+  </div>
+</div>
+<script>
+(function(){
+  var stages = [
+    {id:'api', num:'01', name:'API Server', sub:'Pod 对象落库', body:'接收 kubectl/控制器创建的 Pod，校验、准入控制（webhook）后写入 etcd。此时 Pod 处于 Pending，等待调度。', sick:'常见问题：RBAC/准入 webhook 拦截、ResourceQuota 限制、Pod spec 不合法；看 Pod Events 与 API Server 审计日志。'},
+    {id:'sched', num:'02', name:'kube-scheduler', sub:'选节点', body:'根据 requests（含 nvidia.com/gpu）、节点亲和性、污点容忍、拓扑与打分选出节点，把结果写回 Pod 的 nodeName。', sick:'常见问题：Insufficient 资源、亲和性/污点不匹配、Gang 约束不满足；看 Pod Events 与调度器日志。'},
+    {id:'kubelet', num:'03', name:'kubelet', sub:'节点侧协调', body:'watch 到绑定到本节点的 Pod，创建 Pod sandbox、准备卷、网络与设备，再通过 CRI 启动容器。它是插件调用的总调度台。', sick:'常见问题：节点 NotReady、磁盘压力、容器运行时不可用；看 kubelet 日志与 Node Conditions。'},
+    {id:'device', num:'04', name:'Device Plugin', sub:'GPU 分配', body:'gRPC 上报健康 GPU 列表；Allocate 返回要分配给该容器的设备 ID 与环境变量/挂载，kubelet 据此启动容器。节点容量里的 nvidia.com/gpu 就来自这里。', sick:'故障现场：Pod Pending 提示 Insufficient nvidia.com/gpu，但节点 nvidia-smi 有卡 → 查 Device Plugin 是否 Running、socket 是否注册、驱动是否加载、GPU Operator 编排是否成功。'},
+    {id:'cni', num:'05', name:'CNI', sub:'Pod 网络', body:'运行时创建 network namespace 后调用 CNI ADD：IPAM 分配 IP、建 veth 与路由、应用策略；Pod 删除时调用 DEL。Multus 可串联多张网卡（管理面 + RDMA 数据面）。', sick:'故障现场：Pod 卡在 ContainerCreating，事件出现 failed to setup network / network plugin not ready → 看 CNI Pod 日志、/etc/cni/net.d、IP 池与 Multus/SR-IOV 资源。'},
+    {id:'csi', num:'06', name:'CSI', sub:'存储挂卷', body:'Controller 服务完成卷创建/attach；节点 kubelet 调用 NodeStage（挂到节点全局路径）与 NodePublish（bind mount 到 Pod 目录），容器才能看到持久卷。', sick:'故障现场：Pod 停留在 ContainerCreating，事件报 FailedMount / volume mount timeout → 查 PVC/PV、csinodes、Controller/Node 插件日志、存储网络与挂载点。'},
+    {id:'cri', num:'07', name:'CRI / 容器启动', sub:'sandbox + container', body:'kubelet 通过 CRI 创建 sandbox、拉镜像、启动容器；Device Plugin 注入的设备、CNI 网络和 CSI 卷都就位后 Pod 才进入 Running。', sick:'常见问题：镜像拉取失败/鉴权、运行时异常、启动命令报错；看 Pod Events、crictl 与容器日志。'},
+    {id:'op', num:'08', name:'Operator', sub:'扩展控制器', body:'持续 watch 自定义资源（如 TrainJob / GPUHealthPolicy），按 reconcile 循环创建/更新 Pod、Service、Node 标签等资源，并把状态写回 status。', sick:'故障现场：CR 创建了但没动作 → 看 Operator 日志、RBAC 权限、CRD schema/status、finalizer 是否卡住、watch 缓存是否正常。'}
+  ];
+  var byId = {}; stages.forEach(function(s){ byId[s.id]=s; });
+  var cur = 'api';
+  var box = document.getElementById('stages'), panel = document.getElementById('stagePanel');
+  function render(alertId){
+    box.innerHTML = stages.map(function(s){
+      return '<button type="button" class="stagecard'+(s.id===cur?' sel':'')+(alertId===s.id?' alert':'')+'" data-id="'+s.id+'"><div class="num">'+s.num+'</div><b>'+s.name+'</b><span>'+s.sub+'</span></button>';
+    }).join('');
+    Array.prototype.forEach.call(box.querySelectorAll('.stagecard'), function(b){ b.addEventListener('click', function(){ cur=b.getAttribute('data-id'); render(); }); });
+    var s = byId[cur];
+    panel.innerHTML = '<b>'+s.num+' · '+s.name+'</b> · <span style="color:var(--muted)">'+s.sub+'</span><br>'+s.body+'<div class="sick">'+s.sick+'</div>';
+  }
+  Array.prototype.forEach.call(document.querySelectorAll('[data-sick]'), function(b){
+    b.addEventListener('click', function(){ cur = b.getAttribute('data-sick'); render(cur); });
+  });
+  render();
+})();
+</script>

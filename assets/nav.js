@@ -36,6 +36,9 @@
       P('03_ai_cluster_ops/02_gpu_troubleshoot_sim.html', '实操 · GPU 排障模拟器', '实验', '伪终端亲手修三起"生产事故"：找隐形进程 / 读 XID / 识破假忙', '健康检查实操'),
       P('03_ai_cluster_ops/03_ib_rdma.html', '加餐 · InfiniBand 与 RDMA', '加餐', '让"跨机器"像"跨房间"：TCP vs RDMA 路径', 'IB 网络理论 / 健康检查'),
       P('03_ai_cluster_ops/04_nccl_intro.html', '加餐 · NCCL 调优导读', '加餐', 'AllReduce 快不快谁说了算：环形温习 + busbw 对照法', 'NCCL 理论 / 实战'),
+      P('03_ai_cluster_ops/05_gpu_health_selfheal.html', '加餐 · GPU 节点巡检、自愈与告警治理', '加餐', '四节点故障演练 · 巡检信号 / 自愈状态机 / XID 处置 / 告警降噪', 'GPU 健康巡检 / Node Problem Detector / Alertmanager'),
+      P('03_ai_cluster_ops/06_ebpf_nsight_profiling.html', '加餐 · eBPF 与 Nsight 性能剖析', '加餐', '症状 → 证据链 · eBPF 挂载点 · nsys/ncu 时间线 · 排查顺序', 'eBPF / Nsight Systems / Nsight Compute'),
+      P('03_ai_cluster_ops/07_oncall_incident_lab.html', '实操 · 集群级事故指挥台', '实验', '网络拥塞 / 调度热点 / 训练失败三场事故 · 4 步决策 · 时间线与复盘', 'OnCall / Incident Command / Postmortem'),
       R('中国数据中心模型精读（SemiAnalysis）', UP + '03_ai_cluster_ops/04_datacenter/china-dc-boom-semianalysis.md', '市场研究向，读原文即可')
     ]},
     { no: '04', name: '云原生 AI 平台', up: UP + '04_cloud_native_ai_platform/README.md', pages: [
@@ -47,7 +50,10 @@
       P('04_cloud_native_ai_platform/05_storage.html', '导读 · AI 存储三篇', '导读', 'JuiceFS / 3FS / ICMS 一页通', 'JuiceFS / 3FS / ICMS 存储三篇'),
       P('04_cloud_native_ai_platform/06_gitops_argocd.html', '加餐 · GitOps 与 Argo CD', '加餐', '对账回路交互 · Auto-Sync / Self-Heal · Flux 与 Argo Rollouts 选型', 'GitOps / Argo CD / Flux / Argo Rollouts'),
       P('04_cloud_native_ai_platform/07_governance_finops.html', '加餐 · 多租户安全与 FinOps', '加餐', '配额队列模拟器 · 七层隔离 · 安全红线 · GPU 成本分摊计算器', '多租户隔离 / Kueue / FinOps'),
-      P('04_cloud_native_ai_platform/08_mlops_workflow.html', '加餐 · MLOps 工作流', '加餐', 'DAG 五节点点击讲解 · JupyterHub/MLflow/Kubeflow/Argo/Ray 组件地图 · 最小闭环', 'MLOps / Kubeflow / MLflow / Argo Workflows')
+      P('04_cloud_native_ai_platform/08_mlops_workflow.html', '加餐 · MLOps 工作流', '加餐', 'DAG 五节点点击讲解 · JupyterHub/MLflow/Kubeflow/Argo/Ray 组件地图 · 最小闭环', 'MLOps / Kubeflow / MLflow / Argo Workflows'),
+      P('04_cloud_native_ai_platform/09_k8s_plugin_internals.html', '加餐 · K8s 四大插件原理', '加餐', 'GPU Pod 创建流水线 · Operator / Device Plugin / CNI / CSI 边界与故障现场', 'Operator / Device Plugin / CNI / CSI'),
+      P('04_cloud_native_ai_platform/10_large_cluster_scale.html', '加餐 · 1000 节点集群', '加餐', '规模账本计算器 · 控制面瓶颈 · 镜像 P2P/懒加载 · 指标与日志可观测性', 'K8s 大规模运维 / 镜像分发 / Prometheus / Loki'),
+      P('04_cloud_native_ai_platform/11_platform_tooling_go.html', '实操 · 平台工具开发', '实验', 'Go Operator · Python Exporter · 指标生成器 · 三阶实操项目', 'controller-runtime / client-go / Prometheus Exporter')
     ]},
     { no: '05', name: '模型训练与微调', up: UP + '05_model_training_and_fine_tuning/README.md', pages: [
       P('05_model_training_and_fine_tuning/01_training_loop.html', '第 2 课 · 训练是怎么回事', '课', '训练循环五步动画 · 学习率交互（会发散）· 8 卡 AllReduce · 显存账', '训练循环 / 梯度下降 / AllReduce'),
@@ -135,15 +141,19 @@
       '01_hardware_architecture/03_pcie_cxl.html', '01_hardware_architecture/05_nvlink.html',
       '01_hardware_architecture/04_gpudirect.html', '01_hardware_architecture/06_chips.html',
       '02_gpu_programming/01_cuda_primer.html', '02_npu_programming/01_overview.html' ] },
-    { n: '2', name: '单机运维', goal: 'nvidia-smi 时代基本功，亲手排障', pages: [
-      '03_ai_cluster_ops/01_gpu_ops.html', '03_ai_cluster_ops/02_gpu_troubleshoot_sim.html' ] },
+    { n: '2', name: '单机运维', goal: 'nvidia-smi 时代基本功，亲手排障与自动巡检', pages: [
+      '03_ai_cluster_ops/01_gpu_ops.html', '03_ai_cluster_ops/02_gpu_troubleshoot_sim.html',
+      '03_ai_cluster_ops/05_gpu_health_selfheal.html' ] },
     { n: '3', name: '集群与云原生', goal: '你的 K8s 主场移植到 GPU：网络、调度、存储', pages: [
       '03_ai_cluster_ops/03_ib_rdma.html', '03_ai_cluster_ops/04_nccl_intro.html',
       '04_cloud_native_ai_platform/02_scheduling_demo.html', '04_cloud_native_ai_platform/03_hami_kueue.html',
       '04_cloud_native_ai_platform/03b_scheduler_choice.html',
       '04_cloud_native_ai_platform/04_lws_llmd.html', '04_cloud_native_ai_platform/05_storage.html',
       '04_cloud_native_ai_platform/06_gitops_argocd.html', '04_cloud_native_ai_platform/07_governance_finops.html',
-      '04_cloud_native_ai_platform/08_mlops_workflow.html' ] },
+      '04_cloud_native_ai_platform/08_mlops_workflow.html',
+      '04_cloud_native_ai_platform/09_k8s_plugin_internals.html', '04_cloud_native_ai_platform/10_large_cluster_scale.html',
+      '04_cloud_native_ai_platform/11_platform_tooling_go.html',
+      '03_ai_cluster_ops/06_ebpf_nsight_profiling.html', '03_ai_cluster_ops/07_oncall_incident_lab.html' ] },
     { n: '4', name: '训练', goal: '看懂训练作业在干什么、显存花在哪', pages: [
       '05_model_training_and_fine_tuning/02_memory_calc.html', '05_model_training_and_fine_tuning/05_sft_primer.html',
       '05_model_training_and_fine_tuning/03_70b_lessons.html', '05_model_training_and_fine_tuning/06_framework_map.html',
@@ -173,8 +183,8 @@
   var EXTRA = [ { p: 'glossary.html', t: '术语图鉴', k: '参考', d: '90 个 AI Infra 黑话的一句话解释 + SRE 类比 · 可搜索 · 思维导图' },
                 { p: 'changelog.html', t: '更新日志', k: '参考', d: '基于 git log 的课程更新时间线' },
                 { p: 'plan.html', t: '实操计划', k: '工具', d: '四周实操清单 + SRE 锚点 + 看做讲留循环 · 勾选进度本机保存' },
-                { p: 'review.html', t: '间隔复习', k: '工具', d: '138 道题按记忆曲线抽题 · 跨章节混排 · 答错自动回队' },
-                { p: 'capstone.html', t: '端到端 Capstone', k: '实操', d: '三条可验收项目线 · 勾选进度本机保存 · 验收句式与证据清单' } ];
+                { p: 'review.html', t: '间隔复习', k: '工具', d: '156 道题按记忆曲线抽题 · 跨章节混排 · 答错自动回队' },
+                { p: 'capstone.html', t: '端到端 Capstone', k: '实操', d: '四条可验收项目线 · 勾选进度本机保存 · 验收句式与证据清单' } ];
 
   /* ---------- 主题（auto / dark / light；暗色为柔和的深灰蓝，不是纯黑） ---------- */
   var THEME_KEY = 'aivc_theme';

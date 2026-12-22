@@ -66,7 +66,7 @@
     </table>
   </div>
 
-  <h2>四、缺口速补：Slurm 一页通（面试够用版）</h2>
+  <h2>四、缺口速补：Slurm 一页通（速查版）</h2>
   <div class="stage">
     <div class="gapbox"><b>Slurm 是什么</b>：HPC 世界的作业调度器（比 K8s 年长 20 年）——大量训练集群（高校/研究所/部分云厂商裸金属）用它而非 K8s。核心心智：<b>K8s 管常驻服务，Slurm 管有始有终的批作业</b>——但 AI 时代两者正在融合（Slurm+K8s 混布、或 K8s 阵营用 Volcano/Kueue 补齐 Gang 语义）。</div>
     <table>
@@ -80,10 +80,30 @@
         <tr><td>优先级/抢占</td><td>PriorityType / QOS</td><td>多租户配额与优先级，和 Kueue 的 ClusterQueue 思想同源</td></tr>
       </tbody>
     </table>
-    <p class="note" style="margin-top:10px">面试一句话："Slurm 和 K8s 解决同一件事的两个面——批作业调度 vs 常驻服务编排；我的 K8s 经验里 Gang/配额/拓扑这一套，映射到 Slurm 就是它原生的作业模型 + gres + partition。" 深入：<a href="https://developer.nvidia.com/blog/job-statistics-nvidia-data-center-gpu-manager-slurm">NVIDIA DCGM×Slurm 作业级统计</a> · <a href="https://slurm.schedmd.com/quickstart.html">Slurm 官方 Quick Start</a></p>
+    <p class="note" style="margin-top:10px">一句话回答："Slurm 和 K8s 解决同一件事的两个面——批作业调度 vs 常驻服务编排；我的 K8s 经验里 Gang/配额/拓扑这一套，映射到 Slurm 就是它原生的作业模型 + gres + partition。" 深入：<a href="https://developer.nvidia.com/blog/job-statistics-nvidia-data-center-gpu-manager-slurm">NVIDIA DCGM×Slurm 作业级统计</a> · <a href="https://slurm.schedmd.com/quickstart.html">Slurm 官方 Quick Start</a></p>
   </div>
 
-  <h2>五、给你的投递策略（基于 JD 分布）</h2>
+  <h2>五、大规模 GPU 集群 SRE（月之暗面）能力对照</h2>
+  <div class="stage">
+    <p class="note" style="margin-top:0">这份 JD 的 4 条职责、5 条要求，已全部落到本站新增的 6 个专题页与 Atlas 稳定性专题中；按“能力 → 课程 → 必须掌握”对照复习。</p>
+    <table>
+      <thead><tr><th>JD 条目</th><th>对应教程</th><th>必须掌握 / 常问</th></tr></thead>
+      <tbody>
+        <tr><td>职责 1：大规模 GPU 训练与推理集群稳定性、7×24 高可用</td><td><a href="/03_ai_cluster_ops/07_oncall_incident_lab/">集群级事故指挥台</a> · <a href="/03_ai_cluster_ops/05_gpu_health_selfheal/">GPU 巡检、自愈与告警治理</a> · <a href="/04_cloud_native_ai_platform/10_large_cluster_scale/">1000 节点集群</a></td><td>用 SLO、告警分级、OnCall 与无责复盘串起稳定性闭环；事故中先控场再定位，避免扩大影响面。</td></tr>
+        <tr><td>职责 2：K8s 及周边（监控、日志、镜像分发、存储）运维保障、平台工具开发、疑难排查</td><td><a href="/04_cloud_native_ai_platform/10_large_cluster_scale/">1000 节点集群</a> · <a href="/04_cloud_native_ai_platform/05_storage/">存储</a> · <a href="/04_cloud_native_ai_platform/11_platform_tooling_go/">平台工具开发</a> · <a href="/04_cloud_native_ai_platform/06_gitops_argocd/">GitOps 与 Argo CD</a></td><td>指标/日志/链路/Profiling 的分工与成本；镜像瘦身 + P2P + 预拉取/懒加载；CSI 挂载与存储排障；平台能力通过 GitOps 灰度发布。</td></tr>
+        <tr><td>职责 3：GPU 节点硬件故障自动化巡检、自愈体系与告警治理</td><td><a href="/03_ai_cluster_ops/05_gpu_health_selfheal/">GPU 节点巡检、自愈与告警治理</a></td><td>四层巡检信号（DCGM/NPD/Node Condition/业务）；XID 79 与 ECC 双比特的处置差异；cordon → drain → 修复 → 验证 → 回池；告警分组、抑制、去重、静默。</td></tr>
+        <tr><td>职责 4：OnCall 响应集群级突发事件（网络拥塞、调度热点、训练任务失败）</td><td><a href="/03_ai_cluster_ops/07_oncall_incident_lab/">集群级事故指挥台</a> · <a href="/03_ai_cluster_ops/03_ib_rdma/">IB/RDMA</a> · <a href="/04_cloud_native_ai_platform/02_scheduling_demo/">调度演示</a> · <a href="/05_model_training_and_fine_tuning/07_training_debug/">训练排障</a></td><td>每类事故的第一手证据清单（ibstat/链路计数/NCCL 日志、Pending 与调度事件、checkpoint 与 loss/step 日志）和止血顺序。</td></tr>
+        <tr><td>要求 1：3 年+ 分布式/云原生 SRE，1000+ 节点 K8s 运维或建设经历</td><td><a href="/04_cloud_native_ai_platform/10_large_cluster_scale/">1000 节点集群</a> · <a href="/04_cloud_native_ai_platform/01_k8s_gpu/">K8s 跑 GPU</a></td><td>算清控制面心跳、活跃 series、指标存储与镜像带宽的数量级；说出 etcd、apiserver（APF）、scheduler、CoreDNS 的瓶颈与升级/容灾演练方式。</td></tr>
+        <tr><td>要求 2：理解 Operator、Device Plugin 或 CNI/CSI 插件工作原理</td><td><a href="/04_cloud_native_ai_platform/09_k8s_plugin_internals/">K8s 四大插件原理</a> · <a href="/04_cloud_native_ai_platform/03_hami_kueue/">HAMi / Kueue</a></td><td>画出 GPU Pod 创建流水线与各插件边界；遇到 Pending、ContainerCreating、FailedMount、CR 无动作时能定位到对应环节。</td></tr>
+        <tr><td>要求 3：Prometheus/Grafana/Loki/ELK 可观测体系；eBPF 或 NVIDIA Nsight 性能剖析</td><td><a href="/04_cloud_native_ai_platform/10_large_cluster_scale/">1000 节点集群</a> · <a href="/03_ai_cluster_ops/06_ebpf_nsight_profiling/">eBPF 与 Nsight 性能剖析</a> · <a href="/03_ai_cluster_ops/04_nccl_intro/">NCCL 调优导读</a></td><td>指标/日志/链路/Profiling 各管什么；Nsight Systems 看时间线、Nsight Compute 看单 kernel；eBPF 常见挂载点、工具与生产开销边界；GPU 利用率低时先验证 DataLoader/IO/同步/通信哪一段。</td></tr>
+        <tr><td>要求 4：Go/Python/Rust 至少一门，独立完成自动化运维工具、Operator 或 Exporter</td><td><a href="/04_cloud_native_ai_platform/11_platform_tooling_go/">平台工具开发</a> · <a href="https://fadewalk.github.io/ai-infra-atlas/extend.html">Atlas · KubeBuilder 实战速通</a></td><td>三阶实操：Python 巡检脚本 → Go Exporter → GPUHealthPolicy Operator；幂等 Reconcile、status 子资源、低基数指标、dry-run/最小 RBAC/超时与测试。</td></tr>
+        <tr><td>要求 5：沟通合作与扎实工程素养</td><td><a href="/04_cloud_native_ai_platform/07_governance_finops/">多租户治理与 FinOps</a> · <a href="/03_ai_cluster_ops/07_oncall_incident_lab/">事故指挥台</a></td><td>无责复盘、可验证行动项、Runbook 与变更评审；能用数据与业务方对齐容量、成本和风险。</td></tr>
+      </tbody>
+    </table>
+    <p class="note" style="margin:10px 0 0">配套生态地图：<a href="https://fadewalk.github.io/ai-infra-atlas/stability.html">AI Infra Atlas · 稳定性工程专题</a>（组件 L8 稳定性：DCGM、NPD、eBPF、Nsight、Prometheus、Grafana、Loki、OpenSearch、Dragonfly、Harbor、Nydus 等）。</p>
+  </div>
+
+  <h2>六、给你的投递策略（基于 JD 分布）</h2>
   <div class="stage">
     <ul style="font-size:13.5px;margin:0;padding-left:20px">
       <li><b>SRE 向入口</b>（腾讯 AI Infra SRE-推理）：主打"监控四层账本 + 排障模拟器的三起事故 + K8s 迁移经验"——你的差异化是<b>运维功底 × 推理原理</b>，别去拼 C++ 算子。</li>

@@ -1,0 +1,368 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>实操 · 平台工具开发：Go Operator 与 Python Exporter</title>
+<style>
+  :root{
+    --bg:#f6f7f9; --fg:#1a1d23; --muted:#5c6470; --card:#ffffff; --border:#e2e5ea;
+    --blue:#2563eb; --green:#059669; --orange:#d97706; --red:#dc2626; --purple:#7c3aed; --chip:#eef1f5;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{ --bg:#1b212b; --fg:#dce2ea; --muted:#9aa5b1; --card:#242c38; --border:#3b4654; --chip:#2b3440; }
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--fg);font-family:system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;line-height:1.7}
+  .wrap{max-width:1020px;margin:0 auto;padding:20px 16px 72px}
+  a{color:var(--blue)}
+  .crumbs{font-size:13px;color:var(--muted);margin-bottom:14px}
+  .crumbs a{color:var(--muted)}
+  h1{font-size:26px;margin:6px 0 4px}
+  .subtitle{color:var(--muted);margin:0 0 24px}
+  h2{font-size:19px;margin:36px 0 12px;border-left:4px solid var(--orange);padding-left:10px}
+  h3{font-size:15px;margin:0 0 8px}
+  .stage{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:18px;margin:12px 0}
+  .ctl{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+  button{font:inherit;cursor:pointer;border:1px solid var(--border);background:var(--card);color:var(--fg);border-radius:8px;padding:6px 13px}
+  button:hover{border-color:var(--blue)}
+  button.primary{background:var(--blue);border-color:var(--blue);color:#fff}
+  button.on{background:var(--blue);border-color:var(--blue);color:#fff}
+  .grid{display:grid;gap:12px;grid-template-columns:1fr}
+  @media(min-width:700px){.grid.c2{grid-template-columns:repeat(2,1fr)}.grid.c3{grid-template-columns:repeat(3,1fr)}}
+  .grid>*{min-width:0}
+  .kcard{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:12px 14px;min-width:0;overflow-wrap:anywhere}
+  .kcard h4{margin:0 0 6px;font-size:14px;color:var(--orange)}
+  .kcard p{margin:0 0 6px;font-size:13px}
+  .kcard .ana{font-size:12px;color:var(--muted);border-top:1px dashed var(--border);padding-top:6px;margin:0}
+  .panel{background:var(--chip);border:1px solid var(--border);border-radius:10px;padding:12px 14px;font-size:13px;margin-top:10px}
+  .panel b{color:var(--blue)}
+  .code{background:var(--chip);border:1px solid var(--border);border-radius:10px;padding:12px 14px;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12px;line-height:1.65;overflow:auto;margin:10px 0;white-space:pre;max-width:100%}
+  .code .c{color:var(--muted)}
+  .flow{display:flex;flex-wrap:wrap;align-items:center;gap:7px;font-size:12.5px;margin:10px 0}
+  .flow .n{border:1px solid var(--border);background:var(--chip);border-radius:8px;padding:6px 9px;flex:1 1 100px}
+  .flow .n b{display:block;font-size:12.5px}
+  .flow .n span{font-size:11px;color:var(--muted)}
+  .flow .s{color:var(--muted)}
+  .state{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0}
+  .stbox{border:1px solid var(--border);border-radius:9px;padding:9px 11px;background:var(--chip);font-size:12.5px}
+  .stbox .k{font-size:11px;color:var(--muted)}
+  .stbox b{display:block;font-size:14px;margin-top:2px}
+  .console{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12px;background:#0f1724;color:#d7e2f2;border-radius:10px;padding:10px 12px;min-height:96px;max-height:190px;overflow:auto;white-space:pre-wrap;line-height:1.7}
+  .console .ok{color:#78e0b0}.console .warn{color:#ffd184}.console .dim{color:#9fb0c8}
+  table{width:100%;border-collapse:collapse;font-size:13px}
+  th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--border);vertical-align:top}
+  th{color:var(--muted);font-weight:500;font-size:12px}
+  .badge{display:inline-block;font-size:11.5px;font-weight:600;border-radius:999px;padding:1px 10px;border:1px solid var(--border);background:var(--chip)}
+  .badge.ok{color:var(--green);border-color:var(--green)}
+  .badge.warn{color:var(--orange);border-color:var(--orange)}
+  .badge.bad{color:var(--red);border-color:var(--red)}
+  .quiz{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:14px 16px;margin:10px 0}
+  .quiz p{margin:0 0 10px;font-size:14px}
+  .opt{display:block;width:100%;text-align:left;margin:6px 0;padding:8px 12px}
+  .opt.right{border-color:var(--green);color:var(--green)}
+  .opt.wrong{border-color:var(--red);color:var(--red)}
+  .verdict{display:block;margin-top:10px;font-size:13px;line-height:1.7}
+  .verdict.ok{color:var(--green)} .verdict.bad{color:var(--red)}
+  .must{margin:0;padding-left:20px;font-size:13.5px}
+  .must li{margin:8px 0}
+  .must b{color:var(--fg)}
+  .note{font-size:12px;color:var(--muted)}
+  .opts-inline{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+  .opts-inline label{display:inline-flex;align-items:center;gap:5px;border:1px solid var(--border);border-radius:8px;padding:4px 9px;font-size:12px;background:var(--chip);cursor:pointer}
+  .foot{margin-top:36px;padding-top:14px;border-top:1px solid var(--border);font-size:13px;color:var(--muted)}
+  .foot ul{margin:6px 0;padding-left:18px}
+  .nav{display:flex;justify-content:space-between;gap:12px;margin-top:24px;flex-wrap:wrap}
+  @media(max-width:720px){
+    .wrap{padding:14px 12px 56px}
+    h1{font-size:22px}
+    h2{font-size:17px}
+    .state{grid-template-columns:1fr}
+    .stage{overflow-x:auto}
+    table{font-size:12px}
+    th,td{padding:6px 8px}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="crumbs"><a href="../index.html">← 返回课程目录</a> · 实操 · 云原生 AI 平台</div>
+  <h1>平台工具开发：Go Operator 与 Python Exporter</h1>
+  <p class="subtitle">“能独立完成自动化运维工具、Operator 或监控 Exporter”不是让你写业务系统，而是把运维判断写成可以重复执行、可观测、可回滚的小工具。</p>
+
+  <h2>一、先选对工具：Go / Python / Rust</h2>
+  <div class="stage">
+    <div class="ctl" id="langCtl">
+      <button class="primary on" data-lang="go">Go · Operator / Exporter</button>
+      <button data-lang="py">Python · 巡检 / 自动化</button>
+      <button data-lang="rs">Rust · 高性能 Agent</button>
+    </div>
+    <div class="panel" id="langPanel"></div>
+    <div class="grid c3" style="margin-top:12px">
+      <div class="kcard"><h4>Go 的主场</h4><p><code>client-go</code>、<code>controller-runtime</code>、<code>prometheus/client_golang</code>：K8s 生态原生语言，Operator、Admission Webhook、Exporter、DaemonSet Agent 都顺手。</p></div>
+      <div class="kcard"><h4>Python 的主场</h4><p><code>kubernetes</code> client、<code>prometheus_client</code>、<code>subprocess</code>、<code>requests</code>：写巡检脚本、一次性修复、报表、飞书通知、原型验证最快。</p></div>
+      <div class="kcard"><h4>Rust 的主场</h4><p><code>kube-rs</code>、<code>tokio</code>：对内存安全、延迟、资源占用敏感的节点 Agent/网络数据面；生态和团队熟悉度是前提。</p></div>
+    </div>
+  </div>
+
+  <h2>二、Operator：把运维判断写成 Reconcile 循环</h2>
+  <p>一个 Operator 的最小闭环：<b>CRD 定义期望</b> → Informer watch 对象变化 → 工作队列 → Reconciler 读当前状态、做决策、调 K8s API → 写回 status。控制器必须幂等：同一对象被处理 10 次，结果一样。</p>
+  <div class="stage">
+    <div class="flow">
+      <div class="n"><b>CR</b><span>GPUHealthPolicy</span></div>
+      <span class="s">→</span>
+      <div class="n"><b>Watch / Cache</b><span>informer + workqueue</span></div>
+      <span class="s">→</span>
+      <div class="n"><b>Reconcile</b><span>读现状 → 决策</span></div>
+      <span class="s">→</span>
+      <div class="n"><b>K8s API</b><span>patch label / status</span></div>
+      <span class="s">→</span>
+      <div class="n"><b>Status</b><span>可观测结果</span></div>
+    </div>
+    <p class="note">点按钮模拟一次 Reconcile。观察：即使标签被人改回去（漂移），控制器也会在下一次对账把它拉回期望状态。</p>
+    <div class="ctl">
+      <button class="primary" id="rCreate">① 创建策略（阈值 80）</button>
+      <button id="rFail">② 节点健康跌到 45</button>
+      <button id="rDrift">③ 人工把标签改回 healthy</button>
+      <button id="rFix">④ 节点修复，健康回到 96</button>
+      <button id="rReset">重置</button>
+    </div>
+    <div class="state">
+      <div class="stbox"><div class="k">期望（CR Spec）</div><b id="sDesired">未创建</b></div>
+      <div class="stbox"><div class="k">实际（Node 状态 / 标签）</div><b id="sActual">—</b></div>
+      <div class="stbox"><div class="k">上次 Reconcile 决策</div><b id="sAction">等待事件</b></div>
+    </div>
+    <div class="console" id="recLog">等待创建 GPUHealthPolicy…</div>
+    <div class="code"><span class="c">// controller-runtime 风格：读 CR 与 Node，算差异，patch 标签并写 status</span>
+func (r *GPUHealthPolicyReconciler) Reconcile(ctx context.Context, req ctrl.Request) (ctrl.Result, error) {
+    var p v1alpha1.GPUHealthPolicy
+    if err := r.Get(ctx, req.NamespacedName, &p); err != nil {
+        return ctrl.Result{}, client.IgnoreNotFound(err)
+    }
+    var nodes corev1.NodeList
+    if err := r.List(ctx, &nodes, client.MatchingLabels{"gpu": "true"}); err != nil {
+        return ctrl.Result{}, err
+    }
+    <span class="c">// 伪代码：根据节点健康分决定 gpu.health 标签；变更走 Patch，避免整对象覆盖</span>
+    <span class="c">// 返回 RequeueAfter 做周期对账，避免只靠事件触发</span>
+    return ctrl.Result{RequeueAfter: 30 * time.Second}, nil
+}</div>
+  </div>
+
+  <h3>Operator 工程清单</h3>
+  <div class="grid c2">
+    <div class="kcard"><h4>必须做对</h4><p>幂等；status 用 subresource 更新；失败返回 error 让队列限速重试；所有状态以集群现状为准；CRD schema 校验；RBAC 最小权限；finalizer 清理外部资源并在必要时人工移除。</p></div>
+    <div class="kcard"><h4>上线前验证</h4><p>单元测试（fake client）+ envtest 集成测试；至少覆盖“创建、漂移、删除、权限不足、API 冲突（resourceVersion 冲突）”。默认提供 dry-run 模式，别一上线就自动重启节点。</p></div>
+  </div>
+
+  <h2>三、Exporter：把 GPU 状态变成 /metrics</h2>
+  <p>Exporter 是一个 HTTP 服务：Prometheus 周期性抓取 <code>/metrics</code> 的文本格式。关键不是“把数吐出来”，而是指标语义稳定、标签基数可控、失败时不让抓取卡死。</p>
+  <div class="stage">
+    <div class="ctl">
+      <span class="note" style="margin-right:4px">选择要暴露的指标：</span>
+      <label style="font-size:12.5px"><input type="checkbox" checked data-m="health"> gpu_health_score</label>
+      <label style="font-size:12.5px"><input type="checkbox" checked data-m="temp"> gpu_temperature_celsius</label>
+      <label style="font-size:12.5px"><input type="checkbox" checked data-m="ecc"> gpu_ecc_uncorrected_errors_total</label>
+      <label style="font-size:12.5px"><input type="checkbox" data-m="nvlink"> gpu_nvlink_errors_total</label>
+      <label style="font-size:12.5px"><input type="checkbox" data-m="power"> gpu_power_watts</label>
+      <label style="font-size:12.5px;color:var(--red)"><input type="checkbox" id="mPod"> 加高基数 pod_uid 标签（反例）</label>
+    </div>
+    <div class="grid c2">
+      <div class="metric" style="border:1px solid var(--border);border-radius:10px;padding:9px 11px;background:var(--chip)"><div class="note">每次抓取生成的 sample 数（2 台节点 × 各 2 卡）</div><div style="font-size:20px;font-weight:700" id="exCount">—</div><div class="note" id="exWarn"></div></div>
+      <div class="metric" style="border:1px solid var(--border);border-radius:10px;padding:9px 11px;background:var(--chip)"><div class="note">命名规范检查</div><div style="font-size:13px;margin-top:4px">counter 用 <code>_total</code> 结尾；gauge 表示当前值；不要暴露“当前时间戳”或“随机分数”</div></div>
+    </div>
+    <div class="code" id="expOut"></div>
+    <div class="grid c2">
+      <div class="kcard"><h4>Python：最快落地巡检</h4>
+        <div class="code" style="margin:6px 0 0"><span class="c"># pip install prometheus-client</span>
+from prometheus_client import Gauge, start_http_server
+
+GPU_HEALTH = Gauge('gpu_health_score', 'GPU health score 0-100',
+                   ['node', 'gpu', 'pci'])
+
+def collect():
+    for row in scan_gpus():
+        GPU_HEALTH.labels(node=row['node'], gpu=row['idx'], pci=row['pci']).set(row['score'])
+
+start_http_server(9401)
+while True:
+    collect()
+    time.sleep(15)</div>
+      </div>
+      <div class="kcard"><h4>Exporter 设计红线</h4>
+        <p>一次抓取要有超时（<code>scrape_timeout</code>）和缓存；采集失败保留上次值或置为明确错误指标，不要阻塞 HTTP handler；标签只放稳定低基数字段；不要把 Pod UID、请求 ID、文件路径塞进 label。</p>
+        <p class="ana">Go 用 <code>prometheus.NewDesc</code>/自定义 Collector 或 <code>MustNewConstMetric</code>；Python 用 <code>Gauge/Counter/Histogram</code>；都要加自身运行指标（采集耗时、错误数）。</p>
+      </div>
+    </div>
+  </div>
+
+  <h2>四、从脚本到上线：交付清单</h2>
+  <div class="stage" style="padding:0;overflow:auto">
+    <table>
+      <thead><tr><th>阶段</th><th>最低要求</th><th>生产化加项</th></tr></thead>
+      <tbody>
+        <tr><td>原型</td><td>能跑、输出可读、有 dry-run</td><td>参数校验、结构化日志、退出码、错误分类</td></tr>
+        <tr><td>集成</td><td>使用 kubeconfig 或 in-cluster config；权限清单明确</td><td>最小 RBAC、超时/重试/限速、并发控制、幂等</td></tr>
+        <tr><td>可观测</td><td>打印关键动作与结果</td><td>自身指标（处理次数、耗时、错误）、健康检查、告警与 runbook</td></tr>
+        <tr><td>发布</td><td>容器镜像、可版本化的配置</td><td>Helm/Kustomize/GitOps 管理、灰度策略、回滚与降级开关</td></tr>
+        <tr><td>验证</td><td>手工验收</td><td>单测 + envtest/fake client + 集成测试 + 故障演练</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3>三个递进小项目（照着做就能写进履历）</h3>
+  <div class="grid c3">
+    <div class="kcard">
+      <h4>L1 · Python GPU 巡检脚本</h4>
+      <p>用 <code>nvidia-smi --query-gpu=index,pci.bus_id,temperature.gpu,ecc.errors.uncorrected.volatile.total --format=csv,noheader,nounits</code> 读卡状态；超过阈值时打印结构化 JSON，并支持 <code>--dry-run</code>（默认）与 <code>--cordon</code> 调 K8s API。</p>
+      <p class="ana">验收：单测解析样例输出；dry-run 不改集群；日志含 node/GPU PCI/原因。</p>
+    </div>
+    <div class="kcard">
+      <h4>L2 · Go Exporter</h4>
+      <p>实现自定义 Collector，暴露 <code>gpu_health_score{node,gpu,pci}</code> 和 <code>gpu_temperature_celsius</code>；HTTP server 带 <code>/metrics</code> 与 <code>/healthz</code>；采集超时不阻塞 scrape。</p>
+      <p class="ana">验收：<code>curl localhost:9401/metrics | promtool check metrics</code>；用 fake collector 做单测。</p>
+    </div>
+    <div class="kcard">
+      <h4>L3 · GPUHealthPolicy Operator</h4>
+      <p>CRD 带 <code>threshold</code>、<code>mode: dryRun|enforce</code>；Reconcile 根据健康分给 Node patch <code>gpu.health=degraded</code> 标签并更新 status；支持漂移自动纠正与节点恢复后清标签。</p>
+      <p class="ana">验收：envtest 覆盖创建/漂移/恢复；dry-run 不写标签；RBAC 仅 nodes patch + CR status。</p>
+    </div>
+  </div>
+
+  <h2>五、常问与必须掌握</h2>
+  <div class="stage">
+    <ul class="must">
+      <li><b>为什么 Operator 的 Reconcile 必须幂等？</b> 同一事件可能重复投递、控制器重启会重新 list 全量对象；Reconcile 只能依据集群当前状态推导动作，不能依赖内存里的“上次做过什么”。</li>
+      <li><b>Exporter 和 Controller 都是 Go 写的，关注点有什么不同？</b> Exporter 面向 Prometheus 拉取模型，重点是 HTTP 超时、指标语义和标签基数；Controller 面向 K8s 事件队列，重点是幂等、重试、RBAC 与状态回写。</li>
+      <li><b>Exporter 采集慢怎么办？</b> 加缓存与超时，抓取时返回最近一次快照和采集时间；不要让单个慢驱动卡住整个 <code>/metrics</code>；暴露采集耗时和失败计数。</li>
+      <li><b>Operator 删 CR 时怎么清理外部资源？</b> 用 finalizer：删除时执行清理逻辑，成功后再移除 finalizer；清理逻辑也要幂等，并支持人工解除卡住的 finalizer 的 runbook。</li>
+      <li><b>自动化工具如何安全上线？</b> 默认 dry-run；分级权限；限速与并发上限；操作审计日志；先在灰度节点池启用，再配合 GitOps 与回滚开关。</li>
+    </ul>
+  </div>
+
+  <h2>六、自测</h2>
+  <div class="quiz"><p>Q1 · 写一个给 Prometheus 抓取的 GPU Exporter，下面哪个设计最合理？</p>
+    
+    <button class="opt" type="button" data-why="每次抓取都同步跑耗时的 nvidia-smi/驱动查询容易超时并拖垮 exporter。">每次 /metrics 请求都现场执行最耗时的全部查询且不设超时</button>
+    <button class="opt" type="button" data-why="Pod UID 会随重建变化，是典型高基数标签，容易打爆 TSDB。">把 Pod UID、请求 ID 全部塞进 label</button>
+    <button class="opt" type="button" data-ok="1" data-why="缓存快照 + 超时 + 低基数字段，既稳定抓取又避免标签爆炸。">后台周期采集并缓存，/metrics 返回快照，标签只用 node/gpu/pci 等稳定低基数字段</button>
+    <button class="opt" type="button" data-why="Exporter 应采用 Prometheus 拉取模型，主动 push 通常由 Pushgateway 处理特定场景。">要求 Prometheus 改成主动 push</button>
+    <span class="verdict"></span>
+  </div>
+  <div class="quiz"><p>Q2 · Operator 中，人工把 Node 标签从 degraded 改回 healthy，控制器应该怎么做？</p>
+    
+    <button class="opt" type="button" data-ok="1" data-why="下一次 Reconcile 读出节点实际状态并重新 patch 回期望，同时可在 status 里记录纠正次数。">在下一次 Reconcile 时重新 patch 回期望状态</button>
+    <button class="opt" type="button" data-why="控制器以期望状态为准，不能因为人工漂移就忽略 CR。">不管，因为人工修改优先级更高</button>
+    <button class="opt" type="button" data-why="重启 Operator 不能解决漂移，且会丢失处理连续性。">立即重启 Operator 清空所有缓存</button>
+    <button class="opt" type="button" data-why="删除 CR 违背了声明式管理，也丢失策略。">删除 GPUHealthPolicy CR</button>
+    <span class="verdict"></span>
+  </div>
+  <div class="quiz"><p>Q3 · 以下哪项最应该在自动化工具上线前就具备？</p>
+    
+    <button class="opt" type="button" data-why="先上生产再补安全性风险很高，尤其涉及节点隔离/重启。">直接对全部 1000 节点开启自动修复</button>
+    <button class="opt" type="button" data-why="只写日志不是自动化可观测性，必要的自身指标仍需要。">只记录日志，不需要暴露自身指标</button>
+    <button class="opt" type="button" data-why="单元测试不能替代集成测试与幂等/漂移验证。">只要本地能跑通就不需要测试</button>
+    <button class="opt" type="button" data-ok="1" data-why="dry-run、最小权限、幂等、限速与回滚开关是上线前的最低安全边界。">默认 dry-run、最小 RBAC、幂等限速与回滚开关</button>
+    <span class="verdict"></span>
+  </div>
+
+  <div class="foot">
+    <p><b>继续看</b></p>
+    <ul>
+      <li>本站：<a href="09_k8s_plugin_internals.html">加餐 · K8s 四大插件原理</a> · <a href="10_large_cluster_scale.html">加餐 · 1000 节点集群</a> · <a href="../03_ai_cluster_ops/05_gpu_health_selfheal.html">加餐 · GPU 节点巡检、自愈与告警治理</a> · <a href="06_gitops_argocd.html">加餐 · GitOps 与 Argo CD</a></li>
+      <li>Atlas：<a href="https://fadewalk.github.io/ai-infra-atlas/extend.html">KubeBuilder 实战速通</a> · <a href="https://fadewalk.github.io/ai-infra-atlas/stability.html">稳定性工程专题</a> · <a href="https://fadewalk.github.io/ai-infra-atlas/index.html#c-prometheus">Prometheus</a></li>
+      <li>官方：<a href="https://book.kubebuilder.io/">Kubebuilder Book</a> · <a href="https://pkg.go.dev/sigs.k8s.io/controller-runtime">controller-runtime</a> · <a href="https://prometheus.io/docs/instrumenting/writing_exporters/">Writing Exporters</a></li>
+    </ul>
+    <div class="nav"><a href="10_large_cluster_scale.html">← 上一页：1000 节点集群</a><a href="../03_ai_cluster_ops/05_gpu_health_selfheal.html">回看：GPU 节点巡检、自愈与告警治理 →</a></div>
+  </div>
+</div>
+<script>
+(function(){
+  var langs = {
+    go: {title:'Go · 控制器与 Exporter 的主力语言', body:'K8s 本身、controller-runtime、client-go、prometheus/client_golang 都是 Go 生态。做 CRD/Operator、Admission Webhook、Exporter、DaemonSet Agent 时，类型安全、并发模型和生态支持最完整。<br><b>适合：</b>平台控制器、监控 Exporter、高并发 agent。<b>注意：</b>RBAC、重试队列、状态回写和测试（envtest）要按工程规范补齐。'},
+    py: {title:'Python · 自动化和巡检的最快路径', body:'kubernetes client、prometheus_client、requests、subprocess 让脚本很快落地：巡检 GPU、调 K8s API cordon、生成日报、调飞书通知。<br><b>适合：</b>运维脚本、临时修复、数据巡检、PoC。<b>注意：</b>上线前补异常处理、dry-run、超时/重试、结构化日志；长期服务化再考虑 Go。'},
+    rs: {title:'Rust · 高性能、资源敏感的节点 Agent', body:'kube-rs + tokio 可写 K8s 控制器与节点级 Agent，内存安全、无 GC、延迟可控；也常用于 eBPF/网络数据面工具。<br><b>适合：</b>高频采样、低开销 agent、安全敏感场景。<b>注意：</b>团队学习成本、生态成熟度和编译发布链路要提前评估，不要为了“快”而增加维护风险。'}
+  };
+  var lp = document.getElementById('langPanel');
+  function renderLang(k){
+    lp.innerHTML = '<b>'+langs[k].title+'</b><br>'+langs[k].body;
+    Array.prototype.forEach.call(document.querySelectorAll('#langCtl button'), function(b){ b.classList.toggle('on', b.getAttribute('data-lang')===k); });
+  }
+  Array.prototype.forEach.call(document.querySelectorAll('#langCtl button'), function(b){ b.addEventListener('click', function(){ renderLang(b.getAttribute('data-lang')); }); });
+  renderLang('go');
+
+  /* ---- Reconcile 模拟器 ---- */
+  var st = {created:false, threshold:80, health:95, label:'', logs:[]};
+  var sDesired=document.getElementById('sDesired'), sActual=document.getElementById('sActual'), sAction=document.getElementById('sAction'), recLog=document.getElementById('recLog');
+  function drawRec(){
+    sDesired.textContent = st.created ? ('threshold='+st.threshold+'，health < 阈值 → 打 degraded') : '未创建';
+    sActual.textContent = 'health='+st.health+' · label='+(st.label || '（无）');
+    recLog.innerHTML = st.logs.join('\n');
+  }
+  function reconcile(trigger){
+    if(!st.created){
+      sAction.textContent = '缺少 CR，无期望'; st.logs.push('<span class="warn">'+trigger+'：没有 GPUHealthPolicy，控制器不动</span>'); drawRec(); return;
+    }
+    var want = st.health < st.threshold ? 'degraded' : '';
+    if(st.label === want){
+      sAction.textContent = '已一致，无需变更'; st.logs.push('<span class="dim">'+trigger+'：reconcile 比较期望=实际，不写 API</span>');
+    } else {
+      st.label = want;
+      sAction.textContent = want ? 'patch Node label → degraded' : '清除 degraded 标签';
+      st.logs.push('<span class="ok">'+trigger+'：patch 标签为 "'+(want||'（空）')+'" → status 已更新</span>');
+    }
+    drawRec();
+  }
+  document.getElementById('rCreate').addEventListener('click', function(){ st.created=true; st.logs=[]; st.logs.push('<span class="dim">创建 GPUHealthPolicy{threshold:80, mode:enforce}</span>'); reconcile('Reconcile'); });
+  document.getElementById('rFail').addEventListener('click', function(){ st.health=45; reconcile('节点健康跌到 45'); });
+  document.getElementById('rDrift').addEventListener('click', function(){ st.label='healthy'; st.logs.push('<span class="warn">外部修改：有人把标签手动改成 healthy（漂移）</span>'); reconcile('漂移后被 watch 事件触发'); });
+  document.getElementById('rFix').addEventListener('click', function(){ st.health=96; reconcile('节点修复，健康回到 96'); });
+  document.getElementById('rReset').addEventListener('click', function(){ st={created:false,threshold:80,health:95,label:'',logs:[]}; sAction.textContent='等待事件'; drawRec(); recLog.textContent='等待创建 GPUHealthPolicy…'; });
+  drawRec();
+
+  /* ---- Exporter 指标生成器 ---- */
+  var exCount=document.getElementById('exCount'), exWarn=document.getElementById('exWarn'), expOut=document.getElementById('expOut');
+  function drawExp(){
+    var nodes = [
+      {node:'gpu-a01', gpus:[{i:0,pci:'0000:1b:00.0',s:98,t:61,e:0,nv:0,p:302},{i:1,pci:'0000:1c:00.0',s:94,t:64,e:0,nv:2,p:315}]},
+      {node:'gpu-a02', gpus:[{i:0,pci:'0000:3d:00.0',s:42,t:83,e:3,nv:0,p:350},{i:1,pci:'0000:3e:00.0',s:97,t:59,e:0,nv:0,p:298}]}
+    ];
+    var picked = {}; Array.prototype.forEach.call(document.querySelectorAll('[data-m]'), function(c){ picked[c.getAttribute('data-m')] = c.checked; });
+    var pod = document.getElementById('mPod').checked;
+    var lines = [], samples = 0, help = {
+      health:'GPU health score 0-100', temp:'GPU temperature in Celsius', ecc:'Uncorrected ECC errors total', nvlink:'NVLink errors total', power:'GPU power draw in watts'
+    };
+    var emitted = {};
+    nodes.forEach(function(nd){
+      nd.gpus.forEach(function(g){
+        var lbl = '{node="'+nd.node+'",gpu="'+g.i+'",pci="'+g.pci+'"'+(pod?',pod_uid="9f1e-'+nd.node+'-'+g.i+'"':'')+'}';
+        var metrics = {
+          health: ['gpu_health_score', 'gauge', g.s],
+          temp: ['gpu_temperature_celsius', 'gauge', g.t],
+          ecc: ['gpu_ecc_uncorrected_errors_total', 'counter', g.e],
+          nvlink: ['gpu_nvlink_errors_total', 'counter', g.nv],
+          power: ['gpu_power_watts', 'gauge', g.p]
+        };
+        Object.keys(metrics).forEach(function(k){
+          if(!picked[k]) return;
+          var m = metrics[k];
+          if(!emitted[k]){ emitted[k]=1; lines.push('# HELP '+m[0]+' '+help[k]); lines.push('# TYPE '+m[0]+' '+m[1]); }
+          lines.push(m[0]+lbl+' '+m[2]); samples++;
+        });
+      });
+    });
+    expOut.textContent = lines.length ? lines.join('\n') : '# 未选择任何指标';
+    exCount.textContent = samples;
+    if(pod){ exWarn.textContent = '⚠ pod_uid 是高基数标签：Pod 重建就换值，每次变化生成新时间序列，容易把 TSDB 打爆。'; exWarn.style.color='var(--red)'; }
+    else { exWarn.textContent = '标签只有 node/gpu/pci，基数受物理 GPU 数量约束，可控。'; exWarn.style.color='var(--green)'; }
+  }
+  Array.prototype.forEach.call(document.querySelectorAll('[data-m]'), function(c){ c.addEventListener('change', drawExp); });
+  document.getElementById('mPod').addEventListener('change', drawExp);
+  drawExp();
+})();
+</script>
+<script src="../assets/quiz.js"></script>
+<script src="../assets/nav.js"></script>
+</body>
+</html>

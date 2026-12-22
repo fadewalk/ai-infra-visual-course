@@ -1,0 +1,454 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>加餐 · GPU 节点巡检、自愈与告警治理 —— 让坏卡自己进维修站</title>
+<style>
+  :root{
+    --bg:#f6f7f9; --fg:#1a1d23; --muted:#5c6470; --card:#ffffff; --border:#e2e5ea;
+    --blue:#2563eb; --green:#059669; --orange:#d97706; --red:#dc2626; --purple:#7c3aed; --chip:#eef1f5;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{ --bg:#1b212b; --fg:#dce2ea; --muted:#9aa5b1; --card:#242c38; --border:#3b4654; --chip:#2b3440; }
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--fg);font-family:system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;line-height:1.7}
+  .wrap{max-width:1020px;margin:0 auto;padding:20px 16px 72px}
+  a{color:var(--blue)}
+  .crumbs{font-size:13px;color:var(--muted);margin-bottom:14px}
+  .crumbs a{color:var(--muted)}
+  h1{font-size:26px;margin:6px 0 4px}
+  .subtitle{color:var(--muted);margin:0 0 24px}
+  h2{font-size:19px;margin:36px 0 12px;border-left:4px solid var(--orange);padding-left:10px}
+  h3{font-size:15px;margin:0 0 8px}
+  .stage{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:18px;margin:12px 0}
+  .ctl{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+  button{font:inherit;cursor:pointer;border:1px solid var(--border);background:var(--card);color:var(--fg);border-radius:8px;padding:6px 13px}
+  button:hover{border-color:var(--blue)}
+  button.primary{background:var(--blue);border-color:var(--blue);color:#fff}
+  button.warn{background:var(--orange);border-color:var(--orange);color:#fff}
+  button.danger{background:var(--red);border-color:var(--red);color:#fff}
+  button:disabled{opacity:.45;cursor:not-allowed}
+  .switch{display:inline-flex;align-items:center;gap:5px;font-size:12.5px;border:1px solid var(--border);border-radius:8px;padding:5px 10px;background:var(--chip);cursor:pointer}
+  .fleet{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:8px 0 12px}
+  .node{border:1px solid var(--border);border-radius:10px;padding:10px 11px;background:var(--chip);cursor:pointer;position:relative;transition:.15s}
+  .node.sel{border-color:var(--blue);box-shadow:0 0 0 2px color-mix(in srgb,var(--blue) 22%,transparent)}
+  .node .id{font-family:ui-monospace,Menlo,monospace;font-size:12px;color:var(--muted)}
+  .node b{display:block;font-size:14px;margin:2px 0 4px}
+  .node .state{font-size:12px;font-weight:600}
+  .node .score{font-size:11px;color:var(--muted);margin-top:2px}
+  .node.healthy{border-top:3px solid var(--green)}
+  .node.suspect{border-top:3px solid var(--orange)}
+  .node.isolated{border-top:3px solid var(--red)}
+  .node.repair{border-top:3px solid var(--purple)}
+  .node .flag{display:inline-block;font-size:10.5px;border-radius:99px;padding:1px 7px;margin-top:5px;border:1px solid var(--border);background:var(--card)}
+  .pipe{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin:10px 0}
+  .pstep{position:relative;border:1px solid var(--border);border-radius:8px;padding:7px 6px;text-align:center;font-size:11.5px;color:var(--muted);background:var(--card)}
+  .pstep b{display:block;font-size:12px;color:var(--fg)}
+  .pstep.done{border-color:var(--green);color:var(--green);background:color-mix(in srgb,var(--green) 9%,var(--card))}
+  .pstep.active{border-color:var(--blue);color:var(--blue);background:color-mix(in srgb,var(--blue) 9%,var(--card))}
+  .pstep.skip{opacity:.45;border-style:dashed}
+  .console{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12px;background:var(--chip);border:1px solid var(--border);border-radius:8px;padding:10px 12px;min-height:92px;max-height:170px;overflow:auto;white-space:pre-wrap;line-height:1.7}
+  .console .ok{color:var(--green)} .console .warn{color:var(--orange)} .console .bad{color:var(--red)} .console .dim{color:var(--muted)}
+  .badge{display:inline-block;font-size:11.5px;font-weight:600;border-radius:999px;padding:1px 10px;border:1px solid var(--border);background:var(--chip)}
+  .badge.ok{color:var(--green);border-color:var(--green)}
+  .badge.warn{color:var(--orange);border-color:var(--orange)}
+  .badge.bad{color:var(--red);border-color:var(--red)}
+  .grid{display:grid;gap:12px;grid-template-columns:1fr}
+  @media(min-width:700px){.grid.c2{grid-template-columns:repeat(2,1fr)}.grid.c3{grid-template-columns:repeat(3,1fr)}}
+  .kcard{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:12px 14px}
+  .kcard h4{margin:0 0 6px;font-size:14px;color:var(--orange)}
+  .kcard p{margin:0 0 6px;font-size:13px}
+  .kcard .ana{font-size:12px;color:var(--muted);border-top:1px dashed var(--border);padding-top:6px;margin:0}
+  .flow{display:flex;flex-wrap:wrap;align-items:center;gap:7px;font-size:12.5px;margin:10px 0}
+  .flow .n{border:1px solid var(--border);background:var(--chip);border-radius:8px;padding:6px 9px;flex:1 1 110px;min-width:0}
+  .flow .n b{display:block;font-size:12.5px}
+  .flow .n span{font-size:11px;color:var(--muted)}
+  .flow .s{color:var(--muted);font-size:12px}
+  .code{background:var(--chip);border:1px solid var(--border);border-radius:10px;padding:12px 14px;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12px;line-height:1.65;overflow:auto;margin:10px 0;white-space:pre}
+  .code .c{color:var(--muted)}
+  table{width:100%;border-collapse:collapse;font-size:13px}
+  th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--border);vertical-align:top}
+  th{color:var(--muted);font-weight:500;font-size:12px}
+  .verdictbox{border:1px solid var(--border);border-left:4px solid var(--blue);border-radius:10px;padding:12px 14px;background:var(--card);font-size:13px}
+  .verdictbox b{color:var(--blue)}
+  .alerts{display:grid;gap:7px;margin-top:10px}
+  .alertrow{display:flex;gap:8px;align-items:center;justify-content:space-between;border:1px solid var(--border);border-radius:8px;padding:7px 10px;background:var(--chip);font-size:12.5px}
+  .alertrow .l{font-family:ui-monospace,Menlo,monospace;font-size:11.5px;color:var(--muted)}
+  .quiz{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:14px 16px;margin:10px 0}
+  .quiz p{margin:0 0 10px;font-size:14px}
+  .opt{display:block;width:100%;text-align:left;margin:6px 0;padding:8px 12px}
+  .opt.right{border-color:var(--green);color:var(--green)}
+  .opt.wrong{border-color:var(--red);color:var(--red)}
+  .verdict{display:block;margin-top:10px;font-size:13px;line-height:1.7}
+  .verdict.ok{color:var(--green)} .verdict.bad{color:var(--red)}
+  .must{margin:0;padding-left:20px;font-size:13.5px}
+  .must li{margin:8px 0}
+  .must b{color:var(--fg)}
+  .note{font-size:12px;color:var(--muted)}
+  .foot{margin-top:36px;padding-top:14px;border-top:1px solid var(--border);font-size:13px;color:var(--muted)}
+  .foot ul{margin:6px 0;padding-left:18px}
+  .nav{display:flex;justify-content:space-between;gap:12px;margin-top:24px;flex-wrap:wrap}
+  @media(max-width:720px){
+    .wrap{padding:14px 12px 56px}
+    h1{font-size:22px}
+    h2{font-size:17px}
+    .fleet{grid-template-columns:1fr 1fr}
+    .pipe{grid-template-columns:repeat(3,1fr)}
+    .stage{overflow-x:auto}
+    table{font-size:12px}
+    th,td{padding:6px 8px}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="crumbs"><a href="../index.html">← 返回课程目录</a> · 加餐 · 集群运维与通信</div>
+  <h1>GPU 节点巡检、自愈与告警治理</h1>
+  <p class="subtitle">1000 张卡里每天坏几张是常态。稳定性不是“修得快”，而是让故障自动被发现、被隔离、被验证，并且只给值班的人发一条真正值得看的告警。</p>
+
+  <h2>一、先动手：四节点 GPU 池的故障演练</h2>
+  <p class="note" style="margin-top:-4px">点一张节点卡片选中目标，再注入故障。观察「采集 → 判定 → 隔离 → 修复 → 验证 → 回池」每一步做了什么；关掉自动隔离/自愈开关，看风险如何变化。</p>
+  <div class="stage">
+    <div class="ctl">
+      <button class="danger" data-fault="xid79">注入：XID 79 掉卡</button>
+      <button class="danger" data-fault="ecc">注入：ECC 双比特</button>
+      <button class="warn" data-fault="nvlink">注入：NVLink 降速</button>
+      <button class="warn" data-fault="thermal">注入：温度墙</button>
+      <label class="switch"><input type="checkbox" id="autoIso" checked> 自动隔离</label>
+      <label class="switch"><input type="checkbox" id="autoHeal" checked> 自动自愈</label>
+      <button id="btnReset">重置池</button>
+    </div>
+    <div class="fleet" id="fleet"></div>
+    <div class="pipe" id="pipe">
+      <div class="pstep" data-step="0"><b>采集</b>DCGM / dmesg</div>
+      <div class="pstep" data-step="1"><b>判定</b>故障等级</div>
+      <div class="pstep" data-step="2"><b>隔离</b>cordon / drain</div>
+      <div class="pstep" data-step="3"><b>修复</b>reset / 维修</div>
+      <div class="pstep" data-step="4"><b>验证</b>dcgmi diag</div>
+      <div class="pstep" data-step="5"><b>回池</b>观察标记</div>
+    </div>
+    <div class="console" id="demoLog"></div>
+    <p class="note" id="fleetHint" style="margin:10px 0 0"></p>
+  </div>
+
+  <h2>二、巡检不是只看 GPU 利用率</h2>
+  <div class="grid c2">
+    <div class="kcard">
+      <h4>硬件层 · GPU 自己怎么说</h4>
+      <p>DCGM 指标 + <code>nvidia-smi</code> + <code>dmesg</code>：ECC 可纠正/不可纠正错误、XID 事件、NVLink 错误与降速、PCIe replay、温度/功耗墙、retired pages。</p>
+      <p class="ana">看趋势也看突增：单卡 ECC 可纠正错误持续爬升，比某一次瞬时值更值得建单。</p>
+    </div>
+    <div class="kcard">
+      <h4>节点层 · Node Problem Detector</h4>
+      <p>NPD 把内核日志、磁盘、内存、网络、容器运行时异常翻译成 Node Condition / Event：如 <code>KernelDeadlock</code>、<code>DiskPressure</code>、<code>ContainerRuntimeUnhealthy</code>。</p>
+      <p class="ana">NPD 是“节点医生”，负责发现问题；真正隔离和修复由 GPU Operator / 自定义 Operator / 运维编排执行。</p>
+    </div>
+    <div class="kcard">
+      <h4>Kubernetes 层 · 调度面信号</h4>
+      <p>Node Ready 状态、kubelet Lease 心跳、Pod 启动失败、Device Plugin 分配失败、GPU 资源上报为 0、Pod 被驱逐事件。</p>
+      <p class="ana">节点失联后，Node Controller 会打 <code>node.kubernetes.io/unreachable</code> 污点并驱逐 Pod，但这不等于 GPU 已完成隔离。</p>
+    </div>
+    <div class="kcard">
+      <h4>业务层 · 训练/推理的真实体感</h4>
+      <p>训练 step time 抖动、MFU 下降、NCCL timeout / allreduce 慢、checkpoint 失败；推理 P99 TTFT/TPOT 升高、错误率上升。</p>
+      <p class="ana">硬件告警要和作业影响关联：同一个 XID，在一个空闲节点和在一个 256 卡训练作业里，处置优先级不同。</p>
+    </div>
+  </div>
+
+  <h2>三、自愈状态机：隔离、排空、修复、验证、回池</h2>
+  <div class="stage">
+    <div class="flow">
+      <div class="n"><b>① 发现</b><span>指标 / 日志 / 事件</span></div>
+      <span class="s">→</span>
+      <div class="n"><b>② 判定</b><span>能不能软恢复？</span></div>
+      <span class="s">→</span>
+      <div class="n"><b>③ Cordon</b><span>停止新调度</span></div>
+      <span class="s">→</span>
+      <div class="n"><b>④ Drain</b><span>等 checkpoint 再驱逐</span></div>
+      <span class="s">→</span>
+      <div class="n"><b>⑤ 修复</b><span>reset / reboot / 换机</span></div>
+      <span class="s">→</span>
+      <div class="n"><b>⑥ 验证</b><span>dcgmi diag + 自检</span></div>
+      <span class="s">→</span>
+      <div class="n"><b>⑦ 回池</b><span>解除污点，观察窗口</span></div>
+    </div>
+    <div class="grid c2" style="margin-top:12px">
+      <div class="kcard">
+        <h4>能自动做的</h4>
+        <p>Cordon 隔离节点、等待安全时间后 Drain、重启 kubelet/containerd、GPU reset（在无进程且驱动支持时）、执行 <code>dcgmi diag</code>、恢复后打观察标签并小流量回池。</p>
+      </div>
+      <div class="kcard">
+        <h4>不能无脑自动做的</h4>
+        <p><b>XID 79（GPU 掉总线）</b>不要用反复重启“自愈”，通常是供电/PCIe/硬件问题，直接隔离并走维修；<b>多节点同时故障</b>要先评估训练容量和共同故障域（同 NVLink 域、同交换机、同机柜）；<b>运行中的训练节点</b>要配合 checkpoint 与作业重调度，不能直接断电式重启。</p>
+      </div>
+    </div>
+    <div class="code"><span class="c"># 巡检与隔离的常用动作（示意）</span>
+dcgmi diag -r 2                         <span class="c"># 健康检查：短自检，看 GPU/NVLink/PCIe</span>
+nvidia-smi --query-gpu=index,pci.bus_id,ecc.errors.uncorrected.volatile.total,temperature.gpu --format=csv
+kubectl cordon gpu-a03                  <span class="c"># 先停止新 Pod 调度</span>
+kubectl drain gpu-a03 --ignore-daemonsets --delete-emptydir-data --timeout=15m
+kubectl label node gpu-a03 gpu.health=degraded --overwrite   <span class="c"># 让调度器避开</span>
+<span class="c"># 需要把节点状态写回时，用 Operator 更新 Node condition / 自定义 CRD</span></div>
+  </div>
+
+  <h3>常见 XID 与处置口径</h3>
+  <div class="stage" style="padding:0;overflow:auto">
+    <table>
+      <thead><tr><th>XID / 现象</th><th>常见含义</th><th>推荐处置</th></tr></thead>
+      <tbody>
+        <tr><td><code>48</code> / <code>94</code> / <code>95</code></td><td>ECC 双比特/不可纠正错误相关</td><td>先隔离并排查同机其他卡；评估 reset/reboot 后 diag，反复出现则换卡/换机（以厂商文档为准）</td></tr>
+        <tr><td><code>63</code> / <code>64</code></td><td>ECC 页面退休/行重映射事件</td><td>记录并观察是否累积；结合 retire page 计数与 dcgmi 结果决定是否下线</td></tr>
+        <tr><td><code>74</code></td><td>NVLink 相关错误</td><td>检查 NVLink 拓扑与对端 GPU/交换机；先禁止其承担多机集合通信任务，必要时隔离整机</td></tr>
+        <tr><td><code>79</code></td><td>GPU 从 PCIe 总线掉落</td><td>不要反复自动重启；cordon + drain + 开维修单，重启/重新插卡只是验证手段</td></tr>
+        <tr><td><code>119</code></td><td>GSP RPC 超时</td><td>记录上下文与驱动版本；结合节点负载、温度、dmesg 判断，必要时隔离并升级/回退驱动</td></tr>
+        <tr><td>温度墙 / 降频</td><td>散热或功耗限制</td><td>检查风扇、风道、机房温度、功耗封顶配置；不要用自动重启制造重启风暴</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="note">XID 编号在不同驱动/架构下含义可能有差异，生产处置以 NVIDIA 官方文档、节点 dmesg 与自身复盘为准；本表用于建立分类直觉。</p>
+
+  <h2>四、告警治理：少告警，而不是多告警</h2>
+  <p>一条好告警必须具备三件事：<b>可行动</b>（知道该做什么）、<b>有归属</b>（谁处理）、<b>有上下文</b>（哪台节点、哪张卡、哪个作业）。告警规则不是“指标超过阈值”就完事，后面还要经过 Alertmanager 的分组、抑制、去重和静默。</p>
+  <div class="stage">
+    <div class="ctl">
+      <button class="primary" id="btnStorm">模拟一分钟告警风暴</button>
+      <label class="switch"><input type="checkbox" id="gGroup" checked> 分组 grouping</label>
+      <label class="switch"><input type="checkbox" id="gInhibit" checked> 抑制 inhibition</label>
+      <label class="switch"><input type="checkbox" id="gDedup" checked> 去重 dedup</label>
+      <label class="switch"><input type="checkbox" id="gRunbook" checked> 带 runbook</label>
+    </div>
+    <div class="grid c3">
+      <div class="kcard"><h4>原始告警</h4><p id="rawCount" style="font-size:22px;margin:0">0</p><p class="ana">Prometheus 规则产生的 firing events</p></div>
+      <div class="kcard"><h4>值班通知</h4><p id="notifyCount" style="font-size:22px;margin:0">0</p><p class="ana">真正发到手机/群里的消息</p></div>
+      <div class="kcard"><h4>降噪效果</h4><p id="reduceRate" style="font-size:22px;margin:0">—</p><p class="ana">同样故障，减少多少打扰</p></div>
+    </div>
+    <div class="alerts" id="alertList"></div>
+  </div>
+  <div class="grid c2">
+    <div class="kcard"><h4>分组（group_by）</h4><p>同一个集群、同一条规则、同一个节点的告警合成一条通知，避免 100 张卡同时异常时手机被打爆。</p></div>
+    <div class="kcard"><h4>抑制（inhibit_rules）</h4><p>高等级故障成立时，压掉由它派生出的低等级告警：节点已 <code>GPUHealthCritical</code>，就不用再单独通知它的 <code>GPUHighTemp</code>。</p></div>
+    <div class="kcard"><h4>去重 / 静默（silence）</h4><p>Alertmanager 对相同标签集合做去重；已知维修窗口用 silence 临时静默，但要设置过期时间，避免“永久静音”。</p></div>
+    <div class="kcard"><h4>告警分级与 SLO</h4><p>P0 立刻电话：集群级、影响多作业、可能丢训练进度；P1 工作时间内处理：单节点/单卡故障但业务可降级；P2 建单；P3 周报。SLO burn-rate 告警比静态阈值更少误报。</p></div>
+  </div>
+
+  <h2>五、常问与必须掌握</h2>
+  <div class="stage">
+    <ul class="must">
+      <li><b>为什么要“先 cordon 再 drain”？</b> Cordon 立即阻止新 Pod 调度；Drain 才是驱逐存量 Pod。直接 drain 会出现“边驱逐边有新任务落进来”的抖动。</li>
+      <li><b>自动重启的边界在哪里？</b> 一次 GPU reset/reboot 可能救回 ECC/驱动状态异常，但不能把硬件掉总线当成可反复重启的故障；要有重试上限、维修单和人工兜底。</li>
+      <li><b>告警风暴怎么降噪？</b> 分组聚合、抑制派生告警、去重、静默窗口、runbook 链接、分级路由；指标告警要少而准，业务 SLO 用 burn-rate。</li>
+      <li><b>如何衡量自愈是否真的有效？</b> 看 MTTR、自动处置成功率、误隔离率/回滚率、重复故障率、告警到确认时长，以及“被自动恢复后 24h 内再次故障”的比例。</li>
+      <li><b>训练节点自愈和推理节点自愈有什么不同？</b> 训练作业通常跨多节点同步，单节点重启要先让作业安全 checkpoint/重调度；推理节点可配合 PDB 与副本冗余滚动隔离，更看重不打断在线 SLO。</li>
+    </ul>
+  </div>
+
+  <h2>六、自测</h2>
+  <div class="quiz"><p>Q1 · GPU 节点报 XID 79（GPU 从总线掉落），最合适的自动处置是什么？</p>
+    
+    <button class="opt" type="button" data-why="反复重启通常会陷入无效重启循环，还可能与训练任务互相拖累。">自动循环重启，直到 GPU 重新出现</button>
+    <button class="opt" type="button" data-why="只删除 Pod 不会修好 GPU，节点仍会承接新任务。">删除节点上的所有 Pod 后继续调度</button>
+    <button class="opt" type="button" data-ok="1" data-why="先隔离避免继续调度，再交给人工验证供电/PCIe/硬件并走维修；重启只能作为验证手段。">立即 cordon + drain，隔离并生成维修单</button>
+    <button class="opt" type="button" data-why="XID 79 通常不是显存碎片问题，重装驱动不能解决硬件掉总线。">重装 CUDA 驱动后直接回池</button>
+    <span class="verdict"></span>
+  </div>
+  <div class="quiz"><p>Q2 · 告警治理里，节点已经触发 GPUHealthCritical，又触发了 GPUHighTemp，应该怎么处理？</p>
+    
+    <button class="opt" type="button" data-ok="1" data-why="用 inhibition 规则让高等级告警抑制派生低等级告警，只保留一条有行动价值的通知。">用抑制规则压掉 GPUHighTemp，只通知根因告警</button>
+    <button class="opt" type="button" data-why="两个都发会让值班人收到重复噪音，高温是结果之一。">两条都分别电话通知</button>
+    <button class="opt" type="button" data-why="静默所有 GPU 告警会漏掉真正的新故障。">把整个集群 GPU 告警永久静默</button>
+    <button class="opt" type="button" data-why="删掉高温指标会丢失诊断信息，也不符合治理目标。">删除 GPUHighTemp 指标</button>
+    <span class="verdict"></span>
+  </div>
+  <div class="quiz"><p>Q3 · 以下哪个指标最适合作为“需要人工关注”的巡检信号？</p>
+    
+    <button class="opt" type="button" data-why="GPU 利用率高不一定异常，可能正是业务高峰。">GPU 利用率超过 80%</button>
+    <button class="opt" type="button" data-why="瞬时温度高可能由短期负载导致，单看一个瞬时值没有上下文。">某时刻 GPU 温度为 80°C</button>
+    <button class="opt" type="button" data-why="队列为空是正常状态，不是故障。">调度队列为空</button>
+    <button class="opt" type="button" data-ok="1" data-why="不可纠正 ECC 持续增长是可行动、有趋势的硬件退化信号。">单卡不可纠正 ECC 错误在 24 小时内持续增长</button>
+    <span class="verdict"></span>
+  </div>
+
+  <div class="foot">
+    <p><b>继续看</b></p>
+    <ul>
+      <li>本站：<a href="02_gpu_troubleshoot_sim.html">实操 · GPU 排障模拟器</a> · <a href="06_ebpf_nsight_profiling.html">加餐 · eBPF 与 Nsight 性能剖析</a> · <a href="07_oncall_incident_lab.html">实操 · 集群级事故指挥台</a></li>
+      <li>平台：<a href="../04_cloud_native_ai_platform/01_k8s_gpu.html">第 4 课 · K8s 上跑 GPU</a> · <a href="../04_cloud_native_ai_platform/10_large_cluster_scale.html">加餐 · 1000 节点集群</a></li>
+      <li>Atlas：<a href="https://fadewalk.github.io/ai-infra-atlas/stability.html">稳定性工程专题（巡检/自愈/告警）</a> · <a href="https://fadewalk.github.io/ai-infra-atlas/index.html#c-dcgm">DCGM Exporter 组件</a></li>
+      <li>官方：<a href="https://docs.nvidia.com/datacenter/dcgm/latest/">NVIDIA DCGM</a> · <a href="https://github.com/kubernetes/node-problem-detector">Node Problem Detector</a> · <a href="https://prometheus.io/docs/alerting/latest/alertmanager/">Alertmanager</a></li>
+    </ul>
+    <div class="nav"><a href="04_nccl_intro.html">← 上一页：NCCL 调优导读</a><a href="06_ebpf_nsight_profiling.html">下一页：eBPF 与 Nsight 性能剖析 →</a></div>
+  </div>
+</div>
+<script>
+(function(){
+  var faults = {
+    xid79: {t:'XID 79 · GPU 从总线掉落', lv:'P0', score:35, state:'isolated', action:'cordon + drain，转维修', canSoft:false,
+      log:['dmesg: NVRM: Xid 79, GPU has fallen off the bus','DCGM_FI_DEV_GPU_UTIL 掉到 0；Device Plugin 仍上报卡数但 CUDA 不可用','判定：硬件级故障，软恢复成功率低','cordon + drain：停止新任务并等待 checkpoint 完成','自动自愈拒绝循环重启：隔离节点并生成维修单','进入验证：更换/重插后跑 dcgmi diag -r 2 才允许回池']},
+    ecc: {t:'ECC 双比特错误 (DBE)', lv:'P0', score:52, state:'isolated', action:'隔离 → reset → diag → 观察回池', canSoft:true,
+      log:['dmesg: NVRM: Xid 48/94/95，ECC uncorrectable error','判定：先确认是否影响同机其他卡与同训练作业 rank','cordon + drain：把作业安全迁走','执行 GPU reset（无进程占用）并观察驱动恢复','dcgmi diag -r 2 通过：先打 degraded/观察标记再回池','若复位后错误仍累计：升级为换卡/换机工单']},
+    nvlink: {t:'NVLink 降速 / 错误', lv:'P1', score:68, state:'suspect', action:'降级隔离，禁止多机通信', canSoft:true,
+      log:['DCGM: NVLink 错误计数上升 / 带宽下降','判定：单机内 GPU 互联降级，先禁止它承担多机集合通信','cordon：调度器不再把新的多卡作业放上来','drain：等待已有作业退出','执行 reset 后复测 NVLink 计数与带宽','验证通过后解除隔离；仍异常则整机维修']},
+    thermal: {t:'温度墙 / 持续降频', lv:'P1', score:74, state:'suspect', action:'查散热，禁止重启风暴', canSoft:false,
+      log:['DCGM: GPU 温度触及上限，SM 时钟被降频','判定：散热/风道/机房温度问题，不是简单重启能修','cordon：避免继续堆训练负载','drain：降低该节点负载','不自动重启：开检修单检查风扇、滤网、机柜进出风','恢复温度后跑一轮压测再回池']}
+  };
+  var nodes = [
+    {id:'gpu-a01', st:'healthy', issue:'', score:98, flags:[]},
+    {id:'gpu-a02', st:'healthy', issue:'', score:97, flags:[]},
+    {id:'gpu-a03', st:'healthy', issue:'', score:96, flags:[]},
+    {id:'gpu-a04', st:'healthy', issue:'', score:99, flags:[]}
+  ];
+  var sel = 0, logs = [], stepIdx = -1;
+  var fleet = document.getElementById('fleet'), logEl = document.getElementById('demoLog');
+  var autoIso = document.getElementById('autoIso'), autoHeal = document.getElementById('autoHeal');
+  var hint = document.getElementById('fleetHint');
+  var pipe = document.querySelectorAll('#pipe .pstep');
+  function stLabel(s){ return s==='healthy'?'Healthy':s==='suspect'?'Suspect':'Isolated'; }
+  function renderNodes(){
+    fleet.innerHTML = nodes.map(function(n,i){
+      return '<div class="node '+n.st+(i===sel?' sel':'')+'" data-i="'+i+'">'+
+        '<div class="id">'+n.id+' · node</div><b>'+(n.st==='healthy'?'健康在线':n.st==='suspect'?'待确认/降级':'已隔离')+'</b>'+
+        '<div class="state">health score '+n.score+'</div>'+
+        '<div class="score">'+(n.issue || '巡检信号正常')+'</div>'+
+        (n.flags.length ? '<span class="flag">'+n.flags[n.flags.length-1]+'</span>' : '')+
+      '</div>';
+    }).join('');
+    Array.prototype.forEach.call(fleet.querySelectorAll('.node'), function(el){
+      el.addEventListener('click', function(){ sel = Number(el.getAttribute('data-i')); renderNodes(); updateHint(); });
+    });
+  }
+  function renderPipe(idx){
+    Array.prototype.forEach.call(pipe, function(el){
+      var n = Number(el.getAttribute('data-step'));
+      el.classList.remove('done','active','skip');
+      if(idx<0) return;
+      if(n<idx) el.classList.add('done');
+      else if(n===idx) el.classList.add('active');
+      else if(idx===4 && n===3) el.classList.add('skip');
+    });
+  }
+  function log(msg, cls){ logs.push('<span class="'+(cls||'')+'">'+msg+'</span>'); if(logs.length>40) logs=logs.slice(-30); logEl.innerHTML=logs.join('\n'); logEl.scrollTop = logEl.scrollHeight; }
+  function updateHint(){
+    var n = nodes[sel];
+    hint.textContent = '当前目标：'+n.id+'（'+stLabel(n.st)+'）。自动隔离：'+(autoIso.checked?'开':'关')+'；自动自愈：'+(autoHeal.checked?'开':'关')+'。';
+  }
+  function reset(){
+    nodes = nodes.map(function(n,i){ return {id:n.id, st:'healthy', issue:'', score:98-i, flags:[]}; });
+    sel = 0; logs = []; stepIdx = -1;
+    renderNodes(); renderPipe(-1); updateHint();
+    log('就绪：4 台 GPU 节点健康，巡检与告警流水线待命。','dim');
+  }
+  function inject(fkey){
+    var f = faults[fkey], n = nodes[sel];
+    if(n.st !== 'healthy'){
+      var idx = -1;
+      for(var k=0;k<nodes.length;k++){ if(nodes[k].st==='healthy'){ idx=k; break; } }
+      if(idx < 0){ log('当前没有健康节点可演练，请先重置或稍等自愈完成。','warn'); return; }
+      sel = idx; n = nodes[sel]; logs = [];
+      log('当前节点正在隔离/修复，自动切换到健康节点 '+n.id+' 继续演练。','dim');
+    }
+    n.issue = f.t; n.score = f.score; n.flags = [f.lv+' · '+f.action];
+    logs = [];
+    log('▶ 注入故障：'+f.t+' → '+n.id);
+    log(f.log[0], f.lv==='P0'?'bad':'warn');
+    log(f.log[1], 'dim');
+    n.st = 'suspect'; renderNodes(); updateHint(); renderPipe(1); log(f.log[2]);
+    setTimeout(function(){
+      if(!autoIso.checked){
+        stepIdx = 1; renderPipe(2);
+        log('⚠ 自动隔离关闭：节点仍保持 Suspect，调度器可能继续把新任务放上来（风险）','warn');
+        n.flags.push('需人工 cordon'); renderNodes(); updateHint(); return;
+      }
+      n.st = 'isolated'; n.score = f.score; n.flags.push('cordon + drain'); renderNodes(); updateHint();
+      renderPipe(3); log(f.log[3], 'warn');
+      setTimeout(function(){
+        if(!f.canSoft){
+          renderPipe(4); log(f.log[4], 'bad');
+          log(f.log[5], 'dim');
+          n.flags.push(fkey==='xid79' ? '待维修' : '人工检修'); renderNodes(); updateHint();
+          log('结论：已隔离，等待人工修复并验证后回池。','ok'); return;
+        }
+        if(!autoHeal.checked){
+          renderPipe(3); log('⚠ 自动自愈关闭：已隔离，等待人工 reset/验证。','warn');
+          n.flags.push('待人工自愈'); renderNodes(); updateHint(); return;
+        }
+        n.st = 'repair'; n.score = Math.min(99, f.score+12); n.flags.push('自动 reset'); renderNodes(); updateHint();
+        renderPipe(4); log(f.log[4]);
+        setTimeout(function(){
+          renderPipe(5); log(f.log[5]);
+          n.st = 'healthy'; n.score = fkey==='ecc'? 88 : 93; n.issue = '已自愈，观察窗口 24h';
+          n.flags = ['观察中 · 已回池']; renderNodes(); updateHint();
+          renderPipe(6); log('✔ 验证通过，回池（带观察标记）。若 24h 内重复出现，升级为硬件工单。','ok');
+        }, 450);
+      }, 400);
+    }, 350);
+  }
+  Array.prototype.forEach.call(document.querySelectorAll('[data-fault]'), function(b){
+    b.addEventListener('click', function(){ inject(b.getAttribute('data-fault')); });
+  });
+  document.getElementById('btnReset').addEventListener('click', reset);
+  autoIso.addEventListener('change', updateHint); autoHeal.addEventListener('change', updateHint);
+  reset();
+
+  /* ---- 告警治理演示 ---- */
+  var raw = [
+    ['GPUHealthCritical','gpu-a03','P0','XID 79 掉卡'],
+    ['GPUHealthCritical','gpu-a03','P0','XID 79 掉卡'],
+    ['GPUHealthCritical','gpu-a03','P0','XID 79 掉卡'],
+    ['GPUHealthCritical','gpu-a03','P0','XID 79 掉卡'],
+    ['GPUHealthCritical','gpu-a03','P0','XID 79 掉卡'],
+    ['GPUHealthCritical','gpu-a03','P0','XID 79 掉卡'],
+    ['GPUHighTemp','gpu-a03','P2','GPU 温度 87°C'],
+    ['GPUHighTemp','gpu-a03','P2','GPU 温度 87°C'],
+    ['GPUHighTemp','gpu-a03','P2','GPU 温度 88°C'],
+    ['NodeNotReady','gpu-a03','P1','节点失联'],
+    ['NodeNotReady','gpu-a03','P1','节点失联'],
+    ['GPUECCError','gpu-a03','P1','ECC 不可纠正错误'],
+    ['GPUECCError','gpu-a03','P1','ECC 不可纠正错误'],
+    ['PrometheusTargetDown','gpu-a03:9400','P2','dcgm-exporter 抓取失败']
+  ];
+  var gGroup=document.getElementById('gGroup'), gInhibit=document.getElementById('gInhibit'), gDedup=document.getElementById('gDedup'), gRunbook=document.getElementById('gRunbook');
+  var rawCount=document.getElementById('rawCount'), notifyCount=document.getElementById('notifyCount'), reduceRate=document.getElementById('reduceRate'), alertList=document.getElementById('alertList');
+  function renderAlerts(){
+    var events = raw.slice();
+    var seen = {}, deduped = [];
+    events.forEach(function(e){
+      var key = [e[0],e[1],e[2]].join('|');
+      if(gDedup.checked && seen[key]) return; seen[key]=1; deduped.push(e);
+    });
+    var out = deduped.slice();
+    if(gInhibit.checked){
+      var hasP0 = deduped.some(function(e){ return e[1]==='gpu-a03' && e[2]==='P0'; });
+      if(hasP0) out = out.filter(function(e){ return !(e[1].indexOf('gpu-a03')===0 && (e[2]==='P1'||e[2]==='P2')); });
+    }
+    var groups = {};
+    out.forEach(function(e){
+      var key = gGroup.checked ? (e[0]+'|'+e[1]) : (e[0]+'|'+e[1]+'|'+Math.random());
+      if(!groups[key]) groups[key] = {name:e[0], node:e[1], lv:e[2], desc:e[3], n:0};
+      groups[key].n++;
+    });
+    var list = Object.keys(groups).map(function(k){ return groups[k]; });
+    var notify = list.length;
+    rawCount.textContent = raw.length;
+    notifyCount.textContent = notify;
+    reduceRate.textContent = raw.length ? Math.round((1 - notify/raw.length)*100)+'%' : '—';
+    alertList.innerHTML = list.map(function(g){
+      var lv = g.lv==='P0'?'bad':g.lv==='P1'?'warn':'';
+      return '<div class="alertrow"><div><span class="badge '+lv+'">'+g.lv+'</span> <b>'+g.name+'</b> <span class="l">'+g.node+'</span>'+
+        (g.n>1?' <span class="l">×'+g.n+' 合并</span>':'')+
+        '<div class="l">'+g.desc+(gRunbook.checked?' · runbook: 先 cordon + drain，再跑 dcgmi diag':'')+'</div></div><div><span class="badge ok">'+g.lv+'</span></div></div>';
+    }).join('');
+  }
+  function drawAlerts(){ renderAlerts(); }
+  // bind after definition
+  [gGroup,gInhibit,gDedup,gRunbook].forEach(function(el){ el.addEventListener('change', drawAlerts); });
+  document.getElementById('btnStorm').addEventListener('click', drawAlerts);
+  drawAlerts();
+})();
+</script>
+<script src="../assets/quiz.js"></script>
+<script src="../assets/nav.js"></script>
+</body>
+</html>

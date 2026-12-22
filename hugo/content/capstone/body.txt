@@ -26,7 +26,7 @@
 </style>
 <div class="wrap">
 
-  <h2>先看总览：三条线各练什么</h2>
+  <h2>先看总览：四条线各练什么</h2>
   <div class="stage">
     <table>
       <thead><tr><th>Capstone</th><th>练到的能力</th><th>核心组件</th><th>验收产物</th><th>难度</th></tr></thead>
@@ -34,6 +34,7 @@
         <tr><td><b>A · 7B 模型从 0 到上线</b></td><td>数据供给、分布式训练、评测门禁、推理部署、可观测</td><td>PyTorch / DeepSpeed / vLLM / Registry / Prometheus</td><td>训练与评测报告 + 推理服务 SLO 面板 + 故障复盘</td><td>中</td></tr>
         <tr><td><b>B · 多租户 GPU 平台</b></td><td>K8s GPU 调度、配额、隔离、GitOps、FinOps</td><td>Kueue / HAMi / Argo CD / KubeVirt 或 NetworkPolicy / cost exporter</td><td>两租户配额演示 + GitOps 自愈录屏 + 成本分摊表</td><td>中高</td></tr>
         <tr><td><b>C · 生产级 RAG / Agent</b></td><td>检索链路、Agent Runtime、评测、沙箱、trace、成本控制</td><td>LLM Gateway / 向量库 / Agent Runtime / OpenTelemetry / 沙箱</td><td>评测集报告 + 全链路 trace + 成本与护栏策略</td><td>高</td></tr>
+        <tr><td><b>D · 大规模 GPU 集群稳定性</b></td><td>GPU 巡检、告警降噪、自愈状态机、OnCall 指挥、规模与可观测性、Operator/Exporter</td><td>DCGM / NPD / Prometheus / Alertmanager / eBPF &amp; Nsight / Go Operator 或 Python Exporter</td><td>告警降噪前后对比 + 自愈状态机录屏 + 三场事故指挥记录 + 规模账本</td><td>中高</td></tr>
       </tbody>
     </table>
     <p class="note">时间有限就只做一条；但每一步都要留证据：命令、指标、截图、trace、复盘文字。没有证据不算完成。</p>
@@ -94,6 +95,22 @@
     <div class="links"><a href="/08_agentic_system/03_agent_rag_infra/">Agent 与 RAG 基础设施</a><a href="/09_inference_system/13_eval_release_loop/">评测与发布闭环</a><a href="/04_cloud_native_ai_platform/07_governance_finops/">安全与 FinOps</a><a href="/07_rag_and_tools/01_rag_basics/">RAG 是怎么回事</a></div>
   </section>
 
+  <h2>Capstone D · 大规模 GPU 集群稳定性</h2>
+  <section class="cap">
+    <span class="tag">稳定性运维线</span>
+    <h3>目标：做出一条“巡检 → 告警降噪 → 自动隔离/自愈 → OnCall 指挥 → 复盘”的完整闭环</h3>
+    <p>这条线直接对应大规模 GPU 集群 SRE 的日常：不是堆告警，而是让每个告警都能落到证据、动作与验证，让软故障自动闭环、硬故障有人接得住。</p>
+    <div class="meta">建议环境：kind / k3s 或 2–3 节点 GPU 集群 · DCGM Exporter + node-exporter / NPD · Prometheus + Alertmanager + Grafana · 一个故障注入脚本 · 可选 Loki / Python 巡检器 / GPUHealthPolicy Operator。</div>
+    <label class="task"><input type="checkbox" data-c="d1"><b>四层巡检信号</b>：为硬件（DCGM/XID/ECC）、节点（内核/磁盘/NPD）、K8s（Node Condition/Pod 事件）、业务（训练/推理指标）各定义至少 1 个信号，并写出对应 Runbook。</label>
+    <label class="task"><input type="checkbox" data-c="d2"><b>告警降噪</b>：在 Alertmanager 配置 group_by、inhibit_rules、repeat_interval 与带过期时间的 silence；用脚本模拟同一节点 14 条告警，展示降噪前后通知数量与值班可行动性。</label>
+    <label class="task"><input type="checkbox" data-c="d3"><b>自愈状态机</b>：实现或演示 healthy → suspect → cordon → drain → 修复 → 验证 → 回池；软故障可自动 reset 并验证，XID 79/双比特 ECC 等硬故障必须隔离建单，不做循环重启。</label>
+    <label class="task"><input type="checkbox" data-c="d4"><b>Operator 或 Exporter</b>：用 Go 写一个最小 Exporter（或 GPUHealthPolicy Operator），暴露低基数 <code>gpu_health_score</code> 或幂等 Reconcile；带 dry-run、最小 RBAC、超时与单测。</label>
+    <label class="task"><input type="checkbox" data-c="d5"><b>三场 OnCall 演练</b>：分别模拟网络拥塞、调度热点、训练任务失败；每场保留第一手证据、止血动作、恢复路径与复盘行动项，记录耗时和影响面。</label>
+    <label class="task"><input type="checkbox" data-c="d6"><b>规模账本与性能剖析</b>：用 1000 节点 × 30 Pod × 3000 series 算清指标采样与存储量级；比较 20GB 镜像直接拉取 / P2P / 懒加载；说明一个 GPU 利用率低场景如何用 eBPF 与 Nsight 分工定位。</label>
+    <div class="outcard"><b>验收写一句：</b>「我在 ___ 集群上接入了 ___ 层巡检，把 ___ 条原始告警降到 ___ 条可行动通知，自愈状态机覆盖 ___ 类故障（硬故障人工闸门 ___ 类），完成 3 场 OnCall 演练，并交付 1 个可测试的 ___ Exporter/Operator。」</div>
+    <div class="links"><a href="/03_ai_cluster_ops/05_gpu_health_selfheal/">GPU 巡检、自愈与告警治理</a><a href="/03_ai_cluster_ops/06_ebpf_nsight_profiling/">eBPF 与 Nsight 剖析</a><a href="/03_ai_cluster_ops/07_oncall_incident_lab/">集群级事故指挥台</a><a href="/04_cloud_native_ai_platform/09_k8s_plugin_internals/">K8s 四大插件原理</a><a href="/04_cloud_native_ai_platform/10_large_cluster_scale/">1000 节点集群</a><a href="/04_cloud_native_ai_platform/11_platform_tooling_go/">平台工具开发</a></div>
+  </section>
+
   <h2>怎么验收：四看一问</h2>
   <div class="stage">
     <table>
@@ -110,7 +127,7 @@
 
   <p class="note">配套阅读：<a href="/plan/">四周实操计划</a> · <a href="/review/">间隔复习</a> · <a href="/glossary/">术语图鉴</a> · Atlas 掌握蓝图（<a href="https://fadewalk.github.io/ai-infra-atlas/blueprint.html">blueprint.html</a>）。</p>
 
-  <div class="foot">AI Infra 可视化课程 · 端到端 Capstone · 三条线可单独完成，建议至少做完一条并保留验收证据。</div>
+  <div class="foot">AI Infra 可视化课程 · 端到端 Capstone · 四条线可单独完成，建议至少做完一条并保留验收证据。</div>
 </div>
 <script>
 (function () {

@@ -169,8 +169,8 @@
       <span class="verdict"></span>
     </div>
   <div class="quiz"><p>Q2 · 8 卡训练只起了 3 个 Pod，另外 5 个一直 Pending，最可能缺哪层？</p>
-      <button class="opt" data-why="gang 要所有 Pod 同时放置，缺了它先到的会把卡占死。">放置层，缺 gang 抢占</button>
-      <button class="opt" data-ok="1" data-why="显存配额是切分层的问题，表现为 OOM，不是 Pending。">切分层，显存配额没配到位</button>
+      <button class="opt" data-ok="1" data-why="gang 要所有 Pod 同时放置，缺了它先到的会把卡占死。">放置层，缺 gang 抢占</button>
+      <button class="opt" data-why="显存配额是切分层的问题，表现为 OOM，不是 Pending。">切分层，显存配额没配到位</button>
       <button class="opt" data-why="Checkpoint 没挂会卡在存储，不是卡在 GPU 放置。">存储层，检查点卷没挂上去</button>
       <span class="verdict"></span>
     </div>

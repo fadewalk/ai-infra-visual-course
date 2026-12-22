@@ -191,13 +191,13 @@ MFU = 实际 FLOPs/s ÷ 峰值 FLOPs/s = 6 × N × tokens/s ÷ peak_FLOPS
     <button class="opt" type="button" data-why="DP=8 每卡要放完整 140GB 权重，单卡 80GB 直接装不下。">纯 DP=8，每卡整份权重</button>
   </div>
   <div class="quiz"><p>Q2 · 后训练 GRPO 相比 PPO 主要省掉了什么？</p>
-    <button class="opt" type="button" data-why="GRPO 用同一 prompt 的多次采样做组内相对优势，不需要独立的 Critic。">省掉了 Critic 模型</button>
+    <button class="opt" type="button" data-ok="1" data-why="GRPO 用同一 prompt 的多次采样做组内相对优势，不需要独立的 Critic。">省掉了 Critic 模型</button>
     <button class="opt" type="button" data-why="参考模型仍要保留并计算 KL，防止策略跑太远；省掉的是 Critic。">省掉了参考模型 KL 项</button>
-    <button class="opt" type="button" data-ok="1" data-why="GRPO 仍需要奖励信号（规则或奖励模型），不是省掉奖励设计。">省掉了奖励函数的设计工作</button>
+    <button class="opt" type="button" data-why="GRPO 仍需要奖励信号（规则或奖励模型），不是省掉奖励设计。">省掉了奖励函数的设计工作</button>
   </div>
   <div class="quiz"><p>Q3 · TP 为什么尽量不跨机器？</p>
-    <button class="opt" type="button" data-why="TP 每层都要 AllReduce/AllGather，跨机 IB 带宽远低于 NVLink。">每层都通信，跨机带宽不够</button>
-    <button class="opt" type="button" data-ok="1" data-why="CUDA 可以跨机通信，只是带宽和延迟不如机内 NVLink。">跨机后 CUDA 无法使用</button>
+    <button class="opt" type="button" data-ok="1" data-why="TP 每层都要 AllReduce/AllGather，跨机 IB 带宽远低于 NVLink。">每层都通信，跨机带宽不够</button>
+    <button class="opt" type="button" data-why="CUDA 可以跨机通信，只是带宽和延迟不如机内 NVLink。">跨机后 CUDA 无法使用</button>
     <button class="opt" type="button" data-why="参数量由模型决定，不会因为跨机而增加；变化的是通信开销。">跨机后模型参数量会翻倍</button>
   </div>
 

@@ -176,10 +176,10 @@ NCCL_DEBUG=INFO NCCL_DEBUG_SUBSYS=INIT,NET python train.py ...</div>
   <h2>六、自测</h2>
   <div class="quiz"><p>Q1 · 训练 step 变慢，nsys 时间线显示 GPU stream 每个 step 开头都有一段空泡，最应该优先检查什么？</p>
     
-    <button class="opt" type="button" data-why="Tensor Core 利用率是结果指标，空泡说明 GPU 根本还没开始算。">直接调大 Tensor Core 频率</button>
-    <button class="opt" type="button" data-why="先确认空泡来源，再决定是否网络问题；不要盲目改 NCCL。">立刻把 NCCL 算法改成 Ring</button>
-    <button class="opt" type="button" data-ok="1" data-why="空泡在 kernel 之前，优先看 DataLoader、H2D copy、CPU launch 或同步等待。">看空泡前的 CPU/DataLoader、H2D 与同步点</button>
-    <button class="opt" type="button" data-why="换卡不能解释周期性空泡，且成本高。">直接更换所有 GPU</button>
+    <button class="opt" type="button" data-why="Tensor Core 利用率是结果指标，空泡说明 GPU 根本还没开始算。">直接调大TensorCore运行频率</button>
+    <button class="opt" type="button" data-why="先确认空泡来源，再决定是否网络问题；不要盲目改 NCCL。">立刻把NCCL算法切换成Ring模式</button>
+    <button class="opt" type="button" data-ok="1" data-why="空泡在 kernel 之前，优先看 DataLoader、H2D copy、CPU launch 或同步等待。">查DataLoader与H2D同步点</button>
+    <button class="opt" type="button" data-why="换卡不能解释周期性空泡，且成本高。">直接更换所有节点的GPU重新训练</button>
     <span class="verdict"></span>
   </div>
   <div class="quiz"><p>Q2 · 想分析某个 GEMM kernel 内部为什么占用率低、warp stall 严重，最合适的工具是？</p>
@@ -187,15 +187,15 @@ NCCL_DEBUG=INFO NCCL_DEBUG_SUBSYS=INIT,NET python train.py ...</div>
     <button class="opt" type="button" data-ok="1" data-why="Nsight Compute 采集 kernel 级硬件计数器，可看 roofline、occupancy 与 warp stall。">Nsight Compute</button>
     <button class="opt" type="button" data-why="nsys 看时间线，不会细到 kernel 内部 stall 原因。">Nsight Systems</button>
     <button class="opt" type="button" data-why="DCGM 给节点/卡级指标，不分析单个 kernel 微架构。">DCGM Exporter</button>
-    <button class="opt" type="button" data-why="bpftrace 主要看内核/用户态事件，不解析 GPU SM 内部计数器。">bpftrace</button>
+    <button class="opt" type="button" data-why="bpftrace 主要看内核/用户态事件，不解析 GPU SM 内部计数器。">bpftrace调试工具</button>
     <span class="verdict"></span>
   </div>
   <div class="quiz"><p>Q3 · 下面哪句话对 eBPF 的描述最准确？</p>
     
-    <button class="opt" type="button" data-why="eBPF 恰恰可以低侵入挂探针，不需要改业务代码。">使用 eBPF 必须修改应用源码并重新编译</button>
-    <button class="opt" type="button" data-why="eBPF 运行在内核和网络等路径上，看不到 GPU SM 内部执行细节。">eBPF 可以直接分析每个 CUDA kernel 的 Tensor Core 利用率</button>
-    <button class="opt" type="button" data-why="eBPF 不是只支持网络抓包，也用于文件、调度、安全等可观测场景。">eBPF 只能用来抓网络包，不能看系统调用</button>
-    <button class="opt" type="button" data-ok="1" data-why="eBPF 通过内核校验后 JIT 执行，挂 kprobe/tracepoint/XDP 等事件，结果经 map 交给用户态工具。">eBPF 经内核校验后挂到内核/网络探针，结果通过 map 输出到用户态</button>
+    <button class="opt" type="button" data-why="eBPF 恰恰可以低侵入挂探针，不需要改业务代码。">eBPF需要修改应用源码后重编译</button>
+    <button class="opt" type="button" data-why="eBPF 运行在内核和网络等路径上，看不到 GPU SM 内部执行细节。">eBPF能分析CUDA内核利用率</button>
+    <button class="opt" type="button" data-why="eBPF 不是只支持网络抓包，也用于文件、调度、安全等可观测场景。">eBPF只能抓包不能看系统调用</button>
+    <button class="opt" type="button" data-ok="1" data-why="eBPF 通过内核校验后 JIT 执行，挂 kprobe/tracepoint/XDP 等事件，结果经 map 交给用户态工具。">eBPF经校验后挂探针输出到map</button>
     <span class="verdict"></span>
   </div>
 

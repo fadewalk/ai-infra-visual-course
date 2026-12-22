@@ -153,8 +153,8 @@
   </div>
   <div class="quiz"><p>Q3 · 单位 Token 成本怎么算更合理？</p>
     <button class="opt" type="button" data-why="延迟是体验指标，成本和吞吐、利用率相关，不除以延迟。">用月租成本除以平均延迟</button>
-    <button class="opt" type="button" data-why="每百万 token 成本 = 单卡小时成本 ÷（有效吞吐 × 3600）× 1M。">用卡成本除以有效吞吐</button>
-    <button class="opt" type="button" data-ok="1" data-why="参数量与卡数只能估算权重占用，不能直接得出 token 成本。">用模型参数量除以卡数</button>
+    <button class="opt" type="button" data-ok="1" data-why="每百万 token 成本 = 单卡小时成本 ÷（有效吞吐 × 3600）× 1M。">用卡成本除以有效吞吐</button>
+    <button class="opt" type="button" data-why="参数量与卡数只能估算权重占用，不能直接得出 token 成本。">用模型参数量除以卡数</button>
   </div>
 
   <div class="anchor" id="sources"></div>

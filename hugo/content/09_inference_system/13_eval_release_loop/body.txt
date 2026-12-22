@@ -138,8 +138,8 @@
   <h2>六、常问自测</h2>
   <div class="quiz"><p>Q1 · 离线评测全过，上线还是翻车，最该补什么？</p>
     <button class="opt" type="button" data-why="换 judge 只能改离线判断，补不上线上分布与延迟等盲区。">换一个更大的裁判模型重评</button>
-    <button class="opt" type="button" data-why="灰度小流量 + 线上 SLO + 真实坏例回流，才能发现离线看不到的问题。">加灰度、线上观测和回流</button>
-    <button class="opt" type="button" data-ok="1" data-why="调低阈值只会让门禁更松，无法解释或发现上线翻车原因。">把评测通过阈值调低些</button>
+    <button class="opt" type="button" data-ok="1" data-why="灰度小流量 + 线上 SLO + 真实坏例回流，才能发现离线看不到的问题。">加灰度、线上观测和回流</button>
+    <button class="opt" type="button" data-why="调低阈值只会让门禁更松，无法解释或发现上线翻车原因。">把评测通过阈值调低些</button>
   </div>
   <div class="quiz"><p>Q2 · LLM-as-judge 上线前必须做什么？</p>
     <button class="opt" type="button" data-ok="1" data-why="固定 judge 模型版本与 rubric，并用人工标注集校准一致率，否则裁判口味会漂移。">固定 judge 版本并校准</button>
@@ -147,8 +147,8 @@
     <button class="opt" type="button" data-why="单样本无法评估一致率，也覆盖不了回归风险。">只保留一个测试样本就够了</button>
   </div>
   <div class="quiz"><p>Q3 · 线上 TTFT 和 TPOT 分别指什么？</p>
-    <button class="opt" type="button" data-why="TTFT 是从请求到首 token 的时间，TPOT 是后续每个输出 token 的平均耗时。">首字响应时间与逐字耗时</button>
-    <button class="opt" type="button" data-ok="1" data-why="总延迟是端到端时间，请求数是吞吐指标，都不是这两个名字。">端到端总延迟与每秒请求数</button>
+    <button class="opt" type="button" data-ok="1" data-why="TTFT 是从请求到首 token 的时间，TPOT 是后续每个输出 token 的平均耗时。">首字响应时间与逐字耗时</button>
+    <button class="opt" type="button" data-why="总延迟是端到端时间，请求数是吞吐指标，都不是这两个名字。">端到端总延迟与每秒请求数</button>
     <button class="opt" type="button" data-why="排队时间只是 TTFT 的一段，显存占用率是资源指标。">排队时间和显存占用率</button>
   </div>
 

@@ -248,26 +248,26 @@ kubectl label node gpu-a03 gpu.health=degraded --overwrite   <span class="c"># �
   <h2>六、自测</h2>
   <div class="quiz"><p>Q1 · GPU 节点报 XID 79（GPU 从总线掉落），最合适的自动处置是什么？</p>
     
-    <button class="opt" type="button" data-why="反复重启通常会陷入无效重启循环，还可能与训练任务互相拖累。">自动循环重启，直到 GPU 重新出现</button>
-    <button class="opt" type="button" data-why="只删除 Pod 不会修好 GPU，节点仍会承接新任务。">删除节点上的所有 Pod 后继续调度</button>
-    <button class="opt" type="button" data-ok="1" data-why="先隔离避免继续调度，再交给人工验证供电/PCIe/硬件并走维修；重启只能作为验证手段。">立即 cordon + drain，隔离并生成维修单</button>
-    <button class="opt" type="button" data-why="XID 79 通常不是显存碎片问题，重装驱动不能解决硬件掉总线。">重装 CUDA 驱动后直接回池</button>
+    <button class="opt" type="button" data-why="反复重启通常会陷入无效重启循环，还可能与训练任务互相拖累。">反复地重启节点直到GPU再次出现</button>
+    <button class="opt" type="button" data-why="只删除 Pod 不会修好 GPU，节点仍会承接新任务。">删除节点上全部Pod后再继续调度</button>
+    <button class="opt" type="button" data-ok="1" data-why="先隔离避免继续调度，再交给人工验证供电/PCIe/硬件并走维修；重启只能作为验证手段。">先cordon、drain隔离送修</button>
+    <button class="opt" type="button" data-why="XID 79 通常不是显存碎片问题，重装驱动不能解决硬件掉总线。">重装CUDA驱动后直接放回资源池</button>
     <span class="verdict"></span>
   </div>
   <div class="quiz"><p>Q2 · 告警治理里，节点已经触发 GPUHealthCritical，又触发了 GPUHighTemp，应该怎么处理？</p>
     
-    <button class="opt" type="button" data-ok="1" data-why="用 inhibition 规则让高等级告警抑制派生低等级告警，只保留一条有行动价值的通知。">用抑制规则压掉 GPUHighTemp，只通知根因告警</button>
-    <button class="opt" type="button" data-why="两个都发会让值班人收到重复噪音，高温是结果之一。">两条都分别电话通知</button>
-    <button class="opt" type="button" data-why="静默所有 GPU 告警会漏掉真正的新故障。">把整个集群 GPU 告警永久静默</button>
-    <button class="opt" type="button" data-why="删掉高温指标会丢失诊断信息，也不符合治理目标。">删除 GPUHighTemp 指标</button>
+    <button class="opt" type="button" data-ok="1" data-why="用 inhibition 规则让高等级告警抑制派生低等级告警，只保留一条有行动价值的通知。">用抑制规则压掉高温只留根因告警</button>
+    <button class="opt" type="button" data-why="两个都发会让值班人收到重复噪音，高温是结果之一。">两条告警分别打电话通知值班人</button>
+    <button class="opt" type="button" data-why="静默所有 GPU 告警会漏掉真正的新故障。">把整个集群GPU告警永久静默</button>
+    <button class="opt" type="button" data-why="删掉高温指标会丢失诊断信息，也不符合治理目标。">删除GPUHighTemp指标</button>
     <span class="verdict"></span>
   </div>
   <div class="quiz"><p>Q3 · 以下哪个指标最适合作为“需要人工关注”的巡检信号？</p>
     
-    <button class="opt" type="button" data-why="GPU 利用率高不一定异常，可能正是业务高峰。">GPU 利用率超过 80%</button>
-    <button class="opt" type="button" data-why="瞬时温度高可能由短期负载导致，单看一个瞬时值没有上下文。">某时刻 GPU 温度为 80°C</button>
-    <button class="opt" type="button" data-why="队列为空是正常状态，不是故障。">调度队列为空</button>
-    <button class="opt" type="button" data-ok="1" data-why="不可纠正 ECC 持续增长是可行动、有趋势的硬件退化信号。">单卡不可纠正 ECC 错误在 24 小时内持续增长</button>
+    <button class="opt" type="button" data-why="GPU 利用率高不一定异常，可能正是业务高峰。">GPU利用率超过百分之八十以上</button>
+    <button class="opt" type="button" data-why="瞬时温度高可能由短期负载导致，单看一个瞬时值没有上下文。">某时刻GPU温度达到80°C上下</button>
+    <button class="opt" type="button" data-why="队列为空是正常状态，不是故障。">调度队列为空本来就是一种正常状态</button>
+    <button class="opt" type="button" data-ok="1" data-why="不可纠正 ECC 持续增长是可行动、有趋势的硬件退化信号。">不可纠正ECC错误24小时持续增长</button>
     <span class="verdict"></span>
   </div>
 

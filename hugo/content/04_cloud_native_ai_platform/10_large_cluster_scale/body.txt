@@ -205,26 +205,26 @@ kubectl get pods -n dragonfly-system</div>
   <h2>七、自测</h2>
   <div class="quiz"><p>Q1 · 1000 节点集群 Prometheus 抓取越来越慢，磁盘写入飙升，最先应该检查什么？</p>
     
-    <button class="opt" type="button" data-why="先看 cardinality，而不是先扩容；高基数往往是根因。">直接给 Prometheus 换更大的磁盘</button>
-    <button class="opt" type="button" data-why="Grafana 面板不决定采集量，问题在数据源。">把所有 Grafana 面板删掉</button>
-    <button class="opt" type="button" data-ok="1" data-why="活跃 series 和抓取 QPS 决定采样率与存储；高基数标签、过多 per-pod 指标通常是主因。">活跃 series 基数、抓取间隔与高基数标签</button>
-    <button class="opt" type="button" data-why="先确认监控瓶颈来自采集与存储，盲目停告警风险大。">关闭所有告警规则</button>
+    <button class="opt" type="button" data-why="先看 cardinality，而不是先扩容；高基数往往是根因。">直接给Prometheus换更大的磁盘</button>
+    <button class="opt" type="button" data-why="Grafana 面板不决定采集量，问题在数据源。">先把所有Grafana监控面板全部删掉</button>
+    <button class="opt" type="button" data-ok="1" data-why="活跃 series 和抓取 QPS 决定采样率与存储；高基数标签、过多 per-pod 指标通常是主因。">活跃series基数、抓取间隔与高基数标签</button>
+    <button class="opt" type="button" data-why="先确认监控瓶颈来自采集与存储，盲目停告警风险大。">先关闭整个集群中全部告警规则与通知渠道</button>
     <span class="verdict"></span>
   </div>
   <div class="quiz"><p>Q2 · etcd 的 DB 大小持续增长接近 quota，下面哪个组合最合理？</p>
     
-    <button class="opt" type="button" data-ok="1" data-why="先排查大对象/事件/历史版本，开启 compaction 并低峰 defrag，同时做容量告警与备份。">排查对象/事件增长，执行 compaction/defrag 并设置容量告警</button>
-    <button class="opt" type="button" data-why="直接删数据目录会破坏集群，绝不可取。">直接删除 etcd 数据目录重建</button>
-    <button class="opt" type="button" data-why="etcd 数据库不会自动缩小，且 NOSPACE 会在 quota 到达时发生。">调大 quota 到无限即可</button>
-    <button class="opt" type="button" data-why="重启不会清理历史 revision，反而可能增加恢复风险。">不断重启 etcd 清空缓存</button>
+    <button class="opt" type="button" data-ok="1" data-why="先排查大对象/事件/历史版本，开启 compaction 并低峰 defrag，同时做容量告警与备份。">排查大对象/事件并做压缩整理与容量告警</button>
+    <button class="opt" type="button" data-why="直接删数据目录会破坏集群，绝不可取。">直接删掉etcd的数据目录然后重建</button>
+    <button class="opt" type="button" data-why="etcd 数据库不会自动缩小，且 NOSPACE 会在 quota 到达时发生。">直接把quota容量调到无限大就可以</button>
+    <button class="opt" type="button" data-why="重启不会清理历史 revision，反而可能增加恢复风险。">通过反复重启etcd节点来清空缓存</button>
     <span class="verdict"></span>
   </div>
   <div class="quiz"><p>Q3 · 大规模集群冷启动拉起大量相同大模型镜像，哪种优化组合最有效？</p>
     
-    <button class="opt" type="button" data-why="提高单节点带宽不能降低中心仓库总出口压力。">只提高每台机器的带宽上限</button>
-    <button class="opt" type="button" data-why="增加镜像层数通常让分发和拉取更慢。">把镜像拆成更多层并同时拉取所有层</button>
-    <button class="opt" type="button" data-why="关闭缓存会导致每次都从仓库重新下载。">关闭节点镜像缓存</button>
-    <button class="opt" type="button" data-ok="1" data-why="减少每节点下载字节 + 降低中心仓库压力 + 减少冷启动等待，分别对应瘦身、P2P、预拉取/懒加载。">镜像瘦身与层复用 + P2P 分发 + 预拉取/懒加载</button>
+    <button class="opt" type="button" data-why="提高单节点带宽不能降低中心仓库总出口压力。">只是单纯提高每台机器网卡的带宽上限</button>
+    <button class="opt" type="button" data-why="增加镜像层数通常让分发和拉取更慢。">把镜像拆成更多层并同时并发拉取全部层</button>
+    <button class="opt" type="button" data-why="关闭缓存会导致每次都从仓库重新下载。">先把所有节点上的镜像缓存全部关闭</button>
+    <button class="opt" type="button" data-ok="1" data-why="减少每节点下载字节 + 降低中心仓库压力 + 减少冷启动等待，分别对应瘦身、P2P、预拉取/懒加载。">镜像瘦身、P2P分发、预拉取与懒加载</button>
     <span class="verdict"></span>
   </div>
 

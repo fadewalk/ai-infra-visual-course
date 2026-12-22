@@ -176,26 +176,26 @@ nvidia-smi topo -m</div>
   <h2>六、自测</h2>
   <div class="quiz"><p>Q1 · 训练作业突然大量 NCCL timeout，多个节点同时报错，第一步最合适的是？</p>
     
-    <button class="opt" type="button" data-why="盲目全量重启会丢现场，也可能再次踩到同一网络/硬件故障。">立即重启所有训练任务</button>
-    <button class="opt" type="button" data-why="NCCL 参数只是可能优化项，未确认根因前全量改会引入新变量。">全集群修改 NCCL 算法参数</button>
-    <button class="opt" type="button" data-ok="1" data-why="先找最早报错 rank 与对应节点日志，判断是硬件、网络还是单 rank 慢，同时控制影响面。">定位最早报错的 rank 和节点，保留日志并评估影响面</button>
-    <button class="opt" type="button" data-why="设备插件不负责集合通信超时定位。">重启所有节点的 Device Plugin</button>
+    <button class="opt" type="button" data-why="盲目全量重启会丢现场，也可能再次踩到同一网络/硬件故障。">立即把集群全部训练任务重启再恢复</button>
+    <button class="opt" type="button" data-why="NCCL 参数只是可能优化项，未确认根因前全量改会引入新变量。">在全集群统一修改NCCL算法参数</button>
+    <button class="opt" type="button" data-ok="1" data-why="先找最早报错 rank 与对应节点日志，判断是硬件、网络还是单 rank 慢，同时控制影响面。">定位最早报错rank和节点并保留日志</button>
+    <button class="opt" type="button" data-why="设备插件不负责集合通信超时定位。">重启各节点的DevicePlugin</button>
     <span class="verdict"></span>
   </div>
   <div class="quiz"><p>Q2 · 很多训练 Pod 一直 Pending，某个机架 GPU 100% 占用，其他机架空闲，首先应该看什么？</p>
     
-    <button class="opt" type="button" data-ok="1" data-why="查看 Pod Events、队列配额、节点/机架利用率与亲和性约束，区分没容量、配额卡住还是约束过紧。">检查 Pending 事件、队列配额、节点分布与亲和性约束</button>
-    <button class="opt" type="button" data-why="先看调度器给出的 Pending 原因，才能知道是配额、亲和性还是容量问题。">直接扩容全部节点池</button>
-    <button class="opt" type="button" data-why="修改调度器代码风险极高，且没有证据表明是调度器 bug。">重启 kube-scheduler 并清空缓存</button>
-    <button class="opt" type="button" data-why="删除队列会丢失配额语义并影响所有租户。">清空所有队列重新创建</button>
+    <button class="opt" type="button" data-ok="1" data-why="查看 Pod Events、队列配额、节点/机架利用率与亲和性约束，区分没容量、配额卡住还是约束过紧。">先查Pending事件配额节点亲和性</button>
+    <button class="opt" type="button" data-why="先看调度器给出的 Pending 原因，才能知道是配额、亲和性还是容量问题。">直接给全部GPU节点池加机器扩容重试</button>
+    <button class="opt" type="button" data-why="修改调度器代码风险极高，且没有证据表明是调度器 bug。">立即重启调度器并清空全部缓存文件</button>
+    <button class="opt" type="button" data-why="删除队列会丢失配额语义并影响所有租户。">清空全部队列后逐个重新创建任务提交</button>
     <span class="verdict"></span>
   </div>
   <div class="quiz"><p>Q3 · 节点 dmesg 出现 XID 79，且它是某 256 卡训练作业的 rank 187，正确处置顺序是？</p>
     
-    <button class="opt" type="button" data-why="原地循环重启通常会继续失败，并浪费恢复时间。">不停重启节点直到 GPU 重新出现</button>
-    <button class="opt" type="button" data-why="忽略 XID 会导致作业反复失败甚至影响同机其他任务。">忽略 XID，只重新提交整个作业</button>
-    <button class="opt" type="button" data-why="卸载 GPU Operator 会让整批节点失去 GPU 管理能力。">卸载全集群 GPU Operator</button>
-    <button class="opt" type="button" data-ok="1" data-why="先隔离故障节点保业务，保留日志与 checkpoint，再从健康节点恢复作业并走硬件维修。">标记并 cordon/drain 该节点，保留现场，协调 checkpoint 恢复后转维修</button>
+    <button class="opt" type="button" data-why="原地循环重启通常会继续失败，并浪费恢复时间。">不停重启该节点直到GPU再次重新出现</button>
+    <button class="opt" type="button" data-why="忽略 XID 会导致作业反复失败甚至影响同机其他任务。">忽略XID错误只重新提交整个训练作业</button>
+    <button class="opt" type="button" data-why="卸载 GPU Operator 会让整批节点失去 GPU 管理能力。">把全集群GPU节点管理组件全部卸载</button>
+    <button class="opt" type="button" data-ok="1" data-why="先隔离故障节点保业务，保留日志与 checkpoint，再从健康节点恢复作业并走硬件维修。">隔离cordon节点保现场后送修</button>
     <span class="verdict"></span>
   </div>
 

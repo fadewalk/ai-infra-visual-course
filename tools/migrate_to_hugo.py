@@ -75,7 +75,7 @@ STANDALONE = {
     'capstone': dict(title='端到端 Capstone', link='Capstone', weight=215, width='wide',
                      desc='三条可验收项目线：7B 上线、多租户 GPU 平台、生产级 RAG/Agent。'),
     'review': dict(title='间隔复习', link='间隔复习', weight=220, width='normal',
-                   desc='138 道测验按 10 分钟到 30 天抽题，跨章节混排；答错自动回到队首。'),
+                   desc='156 道测验按 10 分钟到 30 天抽题，跨章节混排；答错自动回到队首。'),
 }
 
 # 演示密度高的页面放宽版心，纯阅读页保持主题默认行宽

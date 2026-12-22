@@ -90,8 +90,8 @@
     </div>
   <div class="quiz"><p>Q3 · TTFT 均值 0.8s 很健康，但 P99 到了 9s，最可能的画像？</p>
       <button class="opt" data-why="均值健康、P99 很差，说明不是所有用户都慢。">所有用户都变慢</button>
-      <button class="opt" data-why="长上下文请求的 prefill 阻塞了解码，形成长尾。">长上下文长尾被阻塞</button>
-      <button class="opt" data-ok="1" data-why="监控坏了不会只体现在 P99。">监控系统本身坏了</button>
+      <button class="opt" data-ok="1" data-why="长上下文请求的 prefill 阻塞了解码，形成长尾。">长上下文长尾被阻塞</button>
+      <button class="opt" data-why="监控坏了不会只体现在 P99。">监控系统本身坏了</button>
       <span class="verdict"></span>
     </div>
 

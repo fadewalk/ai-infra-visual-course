@@ -151,14 +151,14 @@
     <button class="opt" type="button" data-why="温度高会让输出随机，但根因是检索没召回，不是采样。">生成温度设置得太高了</button>
   </div>
   <div class="quiz"><p>Q2 · Agent 的工具为什么必须放沙箱？</p>
-    <button class="opt" type="button" data-ok="1" data-why="沙箱是隔离执行环境，不是为了 UI 样式统一。">方便统一界面和主题样式</button>
-    <button class="opt" type="button" data-why="模型生成的代码/命令不可信，prompt 约束可被绕过，需要系统级隔离。">提示词约束可能被绕过</button>
+    <button class="opt" type="button" data-why="沙箱是隔离执行环境，不是为了 UI 样式统一。">方便统一界面和主题样式</button>
+    <button class="opt" type="button" data-ok="1" data-why="模型生成的代码/命令不可信，prompt 约束可被绕过，需要系统级隔离。">提示词约束可能被绕过</button>
     <button class="opt" type="button" data-why="沙箱提升的是安全性与稳定性，不提升模型准确率。">能提高模型推理准确率</button>
   </div>
   <div class="quiz"><p>Q3 · 估算 Agent 任务成本时，除了 token 还要算什​​么？</p>
     <button class="opt" type="button" data-why="模型 token 只是成本的一部分，多步与工具耗时会显著放大。">只看模型单价和上下文长度</button>
-    <button class="opt" type="button" data-why="Agent 成本按任务算：步数 × token + 工具耗时 + 排队/卡时，才能看清单任务成本。">步数、工具耗时与卡时占用</button>
-    <button class="opt" type="button" data-ok="1" data-why="首 token 只是体验指标，不代表任务总成本。">只看首个 token 的延迟</button>
+    <button class="opt" type="button" data-ok="1" data-why="Agent 成本按任务算：步数 × token + 工具耗时 + 排队/卡时，才能看清单任务成本。">步数、工具耗时与卡时占用</button>
+    <button class="opt" type="button" data-why="首 token 只是体验指标，不代表任务总成本。">只看首个 token 的延迟</button>
   </div>
 
   <div class="anchor" id="sources"></div>

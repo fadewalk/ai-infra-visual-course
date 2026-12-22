@@ -112,8 +112,8 @@ y = my_op(x)                    # Python 侧直接调用你的 CUDA Kernel</div>
     </div>
   <div class="quiz"><p>Q3 · 共享内存版矩阵乘比朴素版快的本质原因？</p>
       <button class="opt" data-why="线程多不等于快，访存没减少照样等。">启动的线程数量更多了</button>
-      <button class="opt" data-why="共享内存把块内数据复用起来，减少 HBM 往返，这是本质。">共享内存复用减少访存</button>
-      <button class="opt" data-ok="1" data-why="CPU 不参与 GPU kernel 的矩阵乘。">CPU 帮忙做矩阵乘</button>
+      <button class="opt" data-ok="1" data-why="共享内存把块内数据复用起来，减少 HBM 往返，这是本质。">共享内存复用减少访存</button>
+      <button class="opt" data-why="CPU 不参与 GPU kernel 的矩阵乘。">CPU 帮忙做矩阵乘</button>
       <span class="verdict"></span>
     </div>
 

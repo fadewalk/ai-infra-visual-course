@@ -192,26 +192,26 @@ kubectl logs deploy/&lt;operator&gt; -n &lt;ns&gt; --tail=100</div>
   <h2>五、自测</h2>
   <div class="quiz"><p>Q1 · 一个 Pod 一直 Pending，事件显示 <code>0/4 nodes are available: 4 Insufficient nvidia.com/gpu</code>，但节点上 nvidia-smi 能看到 8 张卡，最该先查什么？</p>
     
-    <button class="opt" type="button" data-why="先确认资源有没有上报到 Node，再查插件；直接看调度器日志太早。">把 kube-scheduler 日志调到最详细</button>
-    <button class="opt" type="button" data-why="CSI 管存储，不能解释 GPU 扩展资源不足。">所有节点的 CSI 驱动版本</button>
-    <button class="opt" type="button" data-ok="1" data-why="节点有卡但容量没有 nvidia.com/gpu，优先查 Device Plugin 是否注册、运行正常并上报健康设备。">Device Plugin 是否正常运行并上报了节点 GPU 容量</button>
-    <button class="opt" type="button" data-why="CNI 管网络，与扩展资源上报无关。">CoreDNS 的副本数</button>
+    <button class="opt" type="button" data-why="先确认资源有没有上报到 Node，再查插件；直接看调度器日志太早。">先把调度器日志级别全部开到最详细模式</button>
+    <button class="opt" type="button" data-why="CSI 管存储，不能解释 GPU 扩展资源不足。">逐一检查所有节点上的CSI驱动版本号</button>
+    <button class="opt" type="button" data-ok="1" data-why="节点有卡但容量没有 nvidia.com/gpu，优先查 Device Plugin 是否注册、运行正常并上报健康设备。">DevicePlugin是否上报GPU</button>
+    <button class="opt" type="button" data-why="CNI 管网络，与扩展资源上报无关。">先检查一下CoreDNS全部副本数量</button>
     <span class="verdict"></span>
   </div>
   <div class="quiz"><p>Q2 · 自定义资源 CR 创建后没有任何 Pod 被创建，最应该先看什么？</p>
     
-    <button class="opt" type="button" data-ok="1" data-why="Operator 控制器日志、RBAC、CRD 与 finalizer 是最直接的线索。">Operator 控制器日志、RBAC 与 CR 状态/事件</button>
-    <button class="opt" type="button" data-why="CNI 不影响 Operator 是否处理 CR。">集群 CNI 插件</button>
-    <button class="opt" type="button" data-why="Kubelet 不负责把 CR 转成 Pod。">Node 的 CPU 温度</button>
-    <button class="opt" type="button" data-why="Service 是网络抽象，与 CR reconcile 无直接关系。">Service 的 ClusterIP</button>
+    <button class="opt" type="button" data-ok="1" data-why="Operator 控制器日志、RBAC、CRD 与 finalizer 是最直接的线索。">Operator日志、RBAC、CR状态</button>
+    <button class="opt" type="button" data-why="CNI 不影响 Operator 是否处理 CR。">去逐一排查集群CNI插件的运行状态和配置</button>
+    <button class="opt" type="button" data-why="Kubelet 不负责把 CR 转成 Pod。">查看Node节点的CPU和GPU温度</button>
+    <button class="opt" type="button" data-why="Service 是网络抽象，与 CR reconcile 无直接关系。">Service的ClusterIP配置</button>
     <span class="verdict"></span>
   </div>
   <div class="quiz"><p>Q3 · 关于 CSI 的 NodeStage 与 NodePublish，下面哪句正确？</p>
     
-    <button class="opt" type="button" data-why="创建卷通常是 Controller 服务配合 external-provisioner 完成。">NodeStage 负责创建云盘并绑定 PVC</button>
-    <button class="opt" type="button" data-why="CNI 与 CSI 是不同接口，IP 分配不是 CSI 的职责。">NodePublish 负责给 Pod 分配 IP 地址</button>
-    <button class="opt" type="button" data-why="调度器不执行挂载操作。">kube-scheduler 直接调用 CSI 驱动完成挂载</button>
-    <button class="opt" type="button" data-ok="1" data-why="NodeStage 把卷挂到节点全局路径，NodePublish 再把该路径 bind mount 到 Pod 的 volume 目录。">NodeStage 先挂到节点全局路径，NodePublish 再挂到 Pod 专属目录</button>
+    <button class="opt" type="button" data-why="创建卷通常是 Controller 服务配合 external-provisioner 完成。">NodeStage建卷并绑定PVC</button>
+    <button class="opt" type="button" data-why="CNI 与 CSI 是不同接口，IP 分配不是 CSI 的职责。">NodePublish给Pod分IP</button>
+    <button class="opt" type="button" data-why="调度器不执行挂载操作。">调度器直接调用CSI存储驱动挂载卷</button>
+    <button class="opt" type="button" data-ok="1" data-why="NodeStage 把卷挂到节点全局路径，NodePublish 再把该路径 bind mount 到 Pod 的 volume 目录。">先挂节点全局路径再挂进Pod的目录</button>
     <span class="verdict"></span>
   </div>
 

@@ -244,26 +244,26 @@ while True:
   <h2>六、自测</h2>
   <div class="quiz"><p>Q1 · 写一个给 Prometheus 抓取的 GPU Exporter，下面哪个设计最合理？</p>
     
-    <button class="opt" type="button" data-why="每次抓取都同步跑耗时的 nvidia-smi/驱动查询容易超时并拖垮 exporter。">每次 /metrics 请求都现场执行最耗时的全部查询且不设超时</button>
-    <button class="opt" type="button" data-why="Pod UID 会随重建变化，是典型高基数标签，容易打爆 TSDB。">把 Pod UID、请求 ID 全部塞进 label</button>
-    <button class="opt" type="button" data-ok="1" data-why="缓存快照 + 超时 + 低基数字段，既稳定抓取又避免标签爆炸。">后台周期采集并缓存，/metrics 返回快照，标签只用 node/gpu/pci 等稳定低基数字段</button>
-    <button class="opt" type="button" data-why="Exporter 应采用 Prometheus 拉取模型，主动 push 通常由 Pushgateway 处理特定场景。">要求 Prometheus 改成主动 push</button>
+    <button class="opt" type="button" data-why="每次抓取都同步跑耗时的 nvidia-smi/驱动查询容易超时并拖垮 exporter。">每次/metrics请求现场跑全部慢查询不设超时</button>
+    <button class="opt" type="button" data-why="Pod UID 会随重建变化，是典型高基数标签，容易打爆 TSDB。">把PodUID与请求ID全部塞进label标签</button>
+    <button class="opt" type="button" data-ok="1" data-why="缓存快照 + 超时 + 低基数字段，既稳定抓取又避免标签爆炸。">后台采集缓存，/metrics返回快照且标签低基数</button>
+    <button class="opt" type="button" data-why="Exporter 应采用 Prometheus 拉取模型，主动 push 通常由 Pushgateway 处理特定场景。">要求把Prometheus改成主动push模式</button>
     <span class="verdict"></span>
   </div>
   <div class="quiz"><p>Q2 · Operator 中，人工把 Node 标签从 degraded 改回 healthy，控制器应该怎么做？</p>
     
-    <button class="opt" type="button" data-ok="1" data-why="下一次 Reconcile 读出节点实际状态并重新 patch 回期望，同时可在 status 里记录纠正次数。">在下一次 Reconcile 时重新 patch 回期望状态</button>
-    <button class="opt" type="button" data-why="控制器以期望状态为准，不能因为人工漂移就忽略 CR。">不管，因为人工修改优先级更高</button>
-    <button class="opt" type="button" data-why="重启 Operator 不能解决漂移，且会丢失处理连续性。">立即重启 Operator 清空所有缓存</button>
-    <button class="opt" type="button" data-why="删除 CR 违背了声明式管理，也丢失策略。">删除 GPUHealthPolicy CR</button>
+    <button class="opt" type="button" data-ok="1" data-why="下一次 Reconcile 读出节点实际状态并重新 patch 回期望，同时可在 status 里记录纠正次数。">下次Reconcile重新patch回期望状态</button>
+    <button class="opt" type="button" data-why="控制器以期望状态为准，不能因为人工漂移就忽略 CR。">选择完全不管因为人工修改的优先级本来就更高</button>
+    <button class="opt" type="button" data-why="重启 Operator 不能解决漂移，且会丢失处理连续性。">立即重启Operator并清空它的所有缓存</button>
+    <button class="opt" type="button" data-why="删除 CR 违背了声明式管理，也丢失策略。">直接删除GPUHealthPolicy这个CR</button>
     <span class="verdict"></span>
   </div>
   <div class="quiz"><p>Q3 · 以下哪项最应该在自动化工具上线前就具备？</p>
     
-    <button class="opt" type="button" data-why="先上生产再补安全性风险很高，尤其涉及节点隔离/重启。">直接对全部 1000 节点开启自动修复</button>
-    <button class="opt" type="button" data-why="只写日志不是自动化可观测性，必要的自身指标仍需要。">只记录日志，不需要暴露自身指标</button>
-    <button class="opt" type="button" data-why="单元测试不能替代集成测试与幂等/漂移验证。">只要本地能跑通就不需要测试</button>
-    <button class="opt" type="button" data-ok="1" data-why="dry-run、最小权限、幂等、限速与回滚开关是上线前的最低安全边界。">默认 dry-run、最小 RBAC、幂等限速与回滚开关</button>
+    <button class="opt" type="button" data-why="先上生产再补安全性风险很高，尤其涉及节点隔离/重启。">直接对全部1000个节点开启自动故障修复</button>
+    <button class="opt" type="button" data-why="只写日志不是自动化可观测性，必要的自身指标仍需要。">只记录日志即可完全不需要暴露自身指标数据</button>
+    <button class="opt" type="button" data-why="单元测试不能替代集成测试与幂等/漂移验证。">认为只要本地能跑通就完全不需要做测试验证</button>
+    <button class="opt" type="button" data-ok="1" data-why="dry-run、最小权限、幂等、限速与回滚开关是上线前的最低安全边界。">默认dry-run、最小RBAC与幂等回滚</button>
     <span class="verdict"></span>
   </div>
 

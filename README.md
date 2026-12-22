@@ -74,7 +74,7 @@ tools/gen_changelog.py     生成 hugo/content/changelog/{index.md,body.txt}
 tools/check_quizzes.py     测验体检：选项长度、正确项位置、data-why 覆盖率（--core 只查 14 节核心课）
 tools/build_review_bank.py 把全站测验抽成 review.html 的内嵌题库（--check 供 CI）
 QUIZ-STYLE.md              测验设计规范（选项等长、位置轮换、每题一句解释）
-review.html                间隔复习：138 题按 10 分钟→30 天抽题，跨章节混排
+review.html                间隔复习：156 题按 10 分钟→30 天抽题，跨章节混排
 hugo/                  Hugo 源站：hugo.yaml、layouts、assets/css/project.css、data/home/zh.yaml
 ```
 

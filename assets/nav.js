@@ -86,7 +86,7 @@
       P('09_inference_system/01_inference_pipeline.html', '第 3 课 · 推理是怎么回事', '课', 'Prefill / Decode 动画 · KV Cache 开关对比 · 并发×显存红线 · TTFT/TPOT', 'Prefill / Decode / KV Cache 基础'),
       P('09_inference_system/02_parallelism.html', '第 6 课 · 并行策略', '课', '70B 怎么塞进 8 张卡 · DP/TP/PP/EP 切法动画 · 显存计算器', '并行策略系列'),
       P('09_inference_system/04_batching_attention.html', '加餐 · Continuous Batching 与 PagedAttention', '加餐', '吞吐翻倍的两根杠杆（双交互）', 'PagedAttention / Prefix Caching / Continuous Batching'),
-      P('09_inference_system/09_pd_disaggregation.html', '加餐 · PD 分离小白版', '加餐', 'Prefill 与 Decode 为什么分家：负载波形交互 + KV 搬家权衡', 'PD 分离（面试高频）'),
+      P('09_inference_system/09_pd_disaggregation.html', '加餐 · PD 分离小白版', '加餐', 'Prefill 与 Decode 为什么分家：负载波形交互 + KV 搬家权衡', 'PD 分离重点'),
       P('09_inference_system/10_spec_quant.html', '加餐 · 投机解码与量化', '加餐', '推理加速两大必考（双交互）', '投机解码 / 量化实战'),
       P('09_inference_system/03_kv_capacity_calc.html', '实验室 · KV Cache 容量计算器', '实验', '模型 × 会话长度 × 显存 → 并发上限，公式实时拆解', 'KV 容量规划'),
       P('09_inference_system/05_cost_calc.html', '加餐 · $/token 成本速算', '加餐', '用 CFO 的语言聊 GPU', '成本分析（$/token）'),

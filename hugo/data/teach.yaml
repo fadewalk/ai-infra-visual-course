@@ -4,11 +4,15 @@
 # front matter 会被覆盖，这里的内容不会。
 
 01_hardware_architecture/01_gpu_vs_cpu:
-  diagram:
-    file: gpu-card
-    title: 一张 GPU 里有什么
-    height: 1010
-    caption: 拖一拖看图：SM 负责算，HBM 负责喂，PCIe 是最窄的一段路
+  diagrams:
+    - file: gpu-card
+      title: 一张 GPU 里有什么
+      height: 1010
+      caption: 拖一拖看图：SM 负责算，HBM 负责喂，PCIe 是最窄的一段路
+    - file: gpu-arch
+      title: GPU 内部架构：从 Block 到 Warp
+      height: 900
+      caption: 顺着箭头走一遍：GigaThread 派 Block → Warp 调度 32 线程 → CUDA / Tensor Core → 共享内存、L1、L2 → HBM
   goals:
     - 用一句话说清 CPU 和 GPU 的分工：一个换延迟，一个换吞吐
     - 记住三个数——显存 80 GB、HBM 3.3 TB/s、PCIe 64 GB/s——并知道各自卡住什么
@@ -203,6 +207,11 @@ ml_basics/03_rl_basics:
     - 用无责复盘产出时间线、根因/促成因素和可验证行动项
 
 04_cloud_native_ai_platform/09_k8s_plugin_internals:
+  diagram:
+    file: k8s-plugins
+    title: K8s 的 GPU Pod 是怎么被装起来的
+    height: 1010
+    caption: 调度器只管数量，kubelet 逐个找 Device Plugin / CNI / CSI 要设备、网络、存储
   goals:
     - 画出 GPU Pod 创建链路中 API Server、scheduler、kubelet、Device Plugin、CNI、CSI、CRI 的顺序与边界
     - 说清 Operator reconcile、Device Plugin gRPC、CNI ADD、CSI NodeStage/NodePublish 各自解决什么
@@ -221,18 +230,33 @@ ml_basics/03_rl_basics:
     - 按从脚本到上线的清单规划测试、可观测性、GitOps 发布与灰度回滚
 
 01_hardware_architecture/07_nvidia_stack:
+  diagram:
+    file: nvidia-stack
+    title: NVIDIA 软件栈：一张图从驱动看到行业方案
+    height: 900
+    caption: 自下往上读：驱动 → CUDA → 加速库 → 框架 / 推理 → 平台与行业方案；点节点看排障落点
   goals:
     - 画出 NVIDIA 软件栈的分层：CUDA / cuDNN / TensorRT / NCCL / DOCA / NIM 各管哪一段
     - 面对「AI 怎么做」，能按场景说出对应的 NVIDIA 解决方案与产品
     - 说清 AI 开发部署生命周期里每个阶段用到哪些软件组件
 
 01_hardware_architecture/08_datacenter_facility:
+  diagram:
+    file: dc-power
+    title: 一个 GPU 机柜的电与热：从市电到冷板
+    height: 900
+    caption: 左边电从上往下走，右边热从下往上排；约 120 kW/柜是液冷的入场券
   goals:
     - 算清一个机柜的供电账：单卡功耗 × 8 卡 × 节点数，并知道风冷与液冷的边界
     - 说清数据中心设施的关键要求（供电、制冷、承重、网络接入）
     - 对比 On-Prem 与云在成本、弹性、合规、控制权上的差异
 
 02_dpu_programming/01_overview:
+  diagram:
+    file: dpu-arch
+    title: DPU / BlueField 架构：网卡里的一台小电脑
+    height: 780
+    caption: Host 是 x86 的 Linux，DPU 是 Arm 的 Linux：Arm 跑控制面、加速引擎跑数据面
   goals:
     - 说清 DPU 的三种形态与 BlueField 在 AI 集群里承担的四个角色
     - 分清 DOCA 服务跑在 DPU 的 Arm 侧、与主机侧 NVIDIA 驱动的关系
@@ -246,30 +270,55 @@ ml_basics/03_rl_basics:
     - 知道换卡/换 GPU/换电源的标准动作与 BIOS 性能调优的几个关键开关
 
 03_ai_cluster_ops/09_nvswitch_fabric_manager:
+  diagram:
+    file: nvlink-fm
+    title: NVSwitch 服务面与 Magnum IO：谁在管 NVLink，谁在用它
+    height: 700
+    caption: Fabric Manager 把 NVSwitch 初始化成全互联 fabric，上面一层才是 NCCL、NVSHMEM 与 GPUDirect
   goals:
     - 说清 NVSwitch 为什么需要 Fabric Manager：谁在初始化 NVSwitch、谁在管理 NVLink 分区
     - 会用 nvidia-smi 看 NVLink / NVSwitch 状态，区分 FM 挂了、NVLink 降级、拓扑不对三种现象
     - 知道 Magnum IO 是一组库的集合（NCCL / NVSHMEM / GPUDirect Storage 等）而不是一个产品
 
 03_ai_cluster_ops/10_gpu_host_software:
+  diagram:
+    file: host-sw
+    title: GPU 主机安装顺序：从裸机到容器跑通 nvidia-smi
+    height: 760
+    caption: 驱动和 Fabric Manager 必须同版本一起升；最后用 docker run --gpus all 验收
   goals:
     - 背出 GPU 主机软件安装顺序：驱动 → CUDA / 容器工具包 → Docker/containerd → NGC
     - 说清驱动、CUDA Toolkit、容器工具包、NGC CLI 各自解决什么问题，什么时候需要重装驱动
     - 会配 MIG、会跑一个带 GPU 的容器，并能排查「docker run --gpus all 失败」的常见原因
 
 03_ai_cluster_ops/11_ai_factory_network:
+  diagram:
+    file: aif-net
+    title: AI 工厂四张网：算力、存储、带内、带外
+    height: 980
+    caption: 点节点看分工：四张网物理分开，第 i 张 GPU 接第 i 个 rail 平面
   goals:
     - 分清 AI 工厂的四张网：计算网、存储网、管理网、带外网，各跑什么流量
     - 说清 GPU 间通信的三条路（NVLink / PCIe / 网络）与什么时候走哪条
     - 画出轨道优化（rail-optimized）拓扑，并解释它为什么能减少跨交换机跳数
 
 03_ai_cluster_ops/12_spectrum_roce:
+  diagram:
+    file: roce-flow
+    title: 一次 RoCE 拥塞，五个开关怎么接住
+    height: 760
+    caption: 从 GPU 发包到 WJH 遥测：QoS → ECN → DCQCN → PFC → 自适应路由
   goals:
     - 说清 RoCE 的关键调优参数：MTU、PFC、ECN、速率与队列映射
     - 知道 Spectrum-X 在 RoCE 之上加了什么（自适应路由、遥测、拥塞控制）
     - 会用 WJH / NetQ / cl-resource-query / NVIDIA Air 定位拥塞与丢包，能写 NVUE 模板与 Ansible
 
 03_ai_cluster_ops/13_infiniband_ufm:
+  diagram:
+    file: ib-fabric
+    title: InfiniBand Fabric：HCA、交换机与 UFM 子网管理
+    height: 760
+    caption: IB 自带 RDMA 和信用流控；UFM 内嵌 SM，下发 LID / 路由表 / PKey
   goals:
     - 说清 UFM 管什么、HA 怎么部署，能看出链路状态与带宽利用率
     - 知道 PKey 如何做多租户分区隔离，QoS 与自适应路由如何按拥塞调路径

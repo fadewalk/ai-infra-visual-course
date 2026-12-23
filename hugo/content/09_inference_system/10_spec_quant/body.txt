@@ -114,8 +114,8 @@
   <div class="foot">
     <b>延伸阅读</b>
     <ul>
-      <li>上游：<a href="https://github.com/ForceInjection/AI-fundamentals/blob/main/09_inference_system/model_optimization/illustrated-speculative-decoding.md">图解投机解码</a> · <a href="https://github.com/ForceInjection/AI-fundamentals/blob/main/09_inference_system/model_optimization/dflash-block-diffusion-speculative-decoding.md">DFlash 块扩散投机解码</a> · <a href="https://github.com/ForceInjection/AI-fundamentals/blob/main/06_llm_theory_and_fundamentals/llm_basic_concepts/quantization/visual_guide_to_quantization.md">量化可视化指南</a> · <a href="https://github.com/ForceInjection/AI-fundamentals/blob/main/09_inference_system/deployment/b300-deployment-and-kv-cache.md">B300 部署（KV 量化官方精度表）</a></li>
-      <li>本站关联：<a href="/09_inference_system/01_inference_pipeline/">第 3 课</a>（为什么 Decode 吃带宽）· <a href="/09_inference_system/05_cost_calc/">$/token 速算</a>（每招拧哪个变量）</li>
+      <li>上游：<a href="https://github.com/ForceInjection/AI-fundamentals/blob/main/09_inference_system/model_optimization/01_illustrated-speculative-decoding.md">图解投机解码</a> · <a href="https://github.com/ForceInjection/AI-fundamentals/blob/main/09_inference_system/model_optimization/03_dflash-block-diffusion-speculative-decoding.md">DFlash 块扩散投机解码</a> · <a href="https://github.com/ForceInjection/AI-fundamentals/blob/main/06_llm_theory_and_fundamentals/llm_basic_concepts/quantization/visual_guide_to_quantization.md">量化可视化指南</a> · <a href="https://github.com/ForceInjection/AI-fundamentals/blob/main/09_inference_system/deployment/b300-deployment-and-kv-cache.md">B300 部署（KV 量化官方精度表）</a></li>
+      <li>本站关联：<a href="/09_inference_system/01_inference_pipeline/">第 3 课</a>（为什么 Decode 吃带宽）· <a href="/09_inference_system/05_cost_calc/">$/token 速算</a>（每招拧哪个变量）· <a href="/09_inference_system/15_moe_consumer/">消费级 GPU 跑 MoE</a></li>
     </ul>
   </div>
 </div>

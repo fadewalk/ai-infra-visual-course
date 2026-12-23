@@ -38,9 +38,11 @@ toc_hide: true
 1. [加餐 · PCIe 与 CXL](/01_hardware_architecture/03_pcie_cxl/)
 2. [加餐 · NVLink / NVSwitch](/01_hardware_architecture/05_nvlink/)
 3. [加餐 · GPUDirect](/01_hardware_architecture/04_gpudirect/)
-4. [加餐 · TPU / GPGPU / NPU 三路线](/01_hardware_architecture/06_chips/)
-5. [加餐 · CUDA 算子开发入门](/02_gpu_programming/01_cuda_primer/)
-6. [导读 · NPU 与 CUDA 生态对照](/02_npu_programming/01_overview/)
+4. [加餐 · GDRCopy 与 GPUDirect RDMA](/01_hardware_architecture/09_gpudirect_rdma/)
+5. [加餐 · TPU / GPGPU / NPU 三路线](/01_hardware_architecture/06_chips/)
+6. [加餐 · CUDA 算子开发入门](/02_gpu_programming/01_cuda_primer/)
+7. [加餐 · SASS 级 GPU 编程](/02_gpu_programming/02_sass_primer/)
+8. [导读 · NPU 与 CUDA 生态对照](/02_npu_programming/01_overview/)
 
 ## 第 2 段 · 单机运维
 
@@ -95,6 +97,8 @@ toc_hide: true
 7. [加餐 · 推理引擎三选一](/09_inference_system/11_engine_choice/)
 8. [加餐 · 推理控制面](/09_inference_system/12_serving_control_plane/)
 9. [加餐 · 评测与发布闭环](/09_inference_system/13_eval_release_loop/)
+10. [加餐 · OSDI 2026 论文地图](/09_inference_system/14_osdi2026/)
+11. [加餐 · 消费级 GPU 跑 753B MoE](/09_inference_system/15_moe_consumer/)
 
 ## 第 6 段 · 成本与容量
 

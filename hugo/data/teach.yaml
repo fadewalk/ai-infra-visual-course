@@ -394,3 +394,27 @@ cert/terms:
   goals:
     - 掌握 140 个 AI 基础设施常用英文术语与缩写的中文含义
     - 区分 Partition、Triton、Fabric、Node、Quota 等一词多义词在具体语境下的含义
+
+01_hardware_architecture/09_gpudirect_rdma:
+  goals:
+    - 说清显存直通的两个方向：CPU 经 BAR1 直访（GDRCopy）与网卡经 peermem 直读写（GPUDirect RDMA）
+    - 记住 GDRCopy 的读写不对称（写几十 GB/s vs 读几百 MB/s）与它适合的区间：小数据、标志位往返
+    - 拿到 peermem 加载失败 / 性能退化时，能按四道门排查：ib_core 符号、IOMMU、ACS、拓扑
+
+02_gpu_programming/02_sass_primer:
+  goals:
+    - 说清 CUDA → PTX → ptxas → SASS 的链路，以及为什么要绕过 ptxas
+    - 记住 cubit / sasskit / blackwell-isa 三件工具各自的分工
+    - 知道改动发货前的四道认证门，以及「更少 stall 不等于更快」的反例
+
+09_inference_system/14_osdi2026:
+  goals:
+    - 用一句话说出 OSDI 2026 推理侧 12 篇论文的四条线，以及它们共同的主线（介质错配）
+    - 画出 KV Cache 问题空间的五个方向，并知道五篇 KV 论文为什么全挤在搬运 / 分配 / 路由
+    - 分清五篇论文的标题机制与实际收益主因素，引用数字前先看口径纪律
+
+09_inference_system/15_moe_consumer:
+  goals:
+    - 说清消费级 GPU 跑大 MoE 的三层缺口：权重、KV 缓存、卡间带宽
+    - 复述 vLLM-Moet 四层方法栈：压权重 / 借算力 / 压缓存 / 连卡 各用什么手段
+    - 知道这套数字的口径边界（单流 C=1、自测自报）与可移植的验证纪律

@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>加餐 · 消费级 GPU 跑 753B MoE —— vLLM-Moet 的四层方法栈</title>
+<meta name="description" content="显存不够时系统怎么办：压权重、借算力、压缓存、连卡四层方法，以及位精确验证纪律。">
+<style>
+  :root{
+    --bg:#f6f7f9; --fg:#1a1d23; --muted:#5c6470; --card:#ffffff; --border:#e2e5ea;
+    --blue:#2563eb; --green:#059669; --orange:#d97706; --red:#dc2626; --purple:#7c3aed; --chip:#eef1f5;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{ --bg:#1b212b; --fg:#dce2ea; --muted:#9aa5b1; --card:#242c38; --border:#3b4654; --chip:#2b3440; }
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--fg);font-family:system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;line-height:1.7}
+  .wrap{max-width:1020px;margin:0 auto;padding:20px 16px 72px}
+  a{color:var(--blue)}
+  .crumbs{font-size:13px;color:var(--muted);margin-bottom:14px}
+  .crumbs a{color:var(--muted)}
+  h1{font-size:26px;margin:6px 0 4px}
+  .subtitle{color:var(--muted);margin:0 0 24px}
+  h2{font-size:19px;margin:36px 0 12px;border-left:4px solid var(--green);padding-left:10px}
+  h3{font-size:15px;margin:0 0 8px}
+  .stage{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:18px;margin:12px 0}
+  .note{font-size:13px;color:var(--muted);margin:8px 0 0}
+  svg.principle{width:100%;height:auto;display:block;margin:2px 0}
+  table{width:100%;border-collapse:collapse;font-size:13px}
+  th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--border);vertical-align:top}
+  th{color:var(--muted);font-weight:500;font-size:12px}
+  .grid2{display:grid;gap:12px;grid-template-columns:1fr}
+  @media(min-width:760px){.grid2{grid-template-columns:repeat(2,1fr)}}
+  .kcard{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:12px 14px}
+  .kcard h4{margin:0 0 6px;font-size:14px;color:var(--green)}
+  .kcard p{font-size:13px;margin:0 0 6px}
+  .kcard .ana{font-size:12px;color:var(--muted);border-top:1px dashed var(--border);padding-top:6px;margin:0}
+  .quiz{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:14px 16px;margin:10px 0}
+  .quiz p{margin:0 0 10px;font-size:14px}
+  .opt{display:block;width:100%;text-align:left;margin:6px 0;padding:8px 12px;font:inherit;cursor:pointer;border:1px solid var(--border);background:var(--card);color:var(--fg);border-radius:8px}
+  .opt.ok{border-color:var(--green);background:color-mix(in srgb,var(--green) 10%, var(--card))}
+  .opt.no{border-color:var(--red)}
+  .why{font-size:12.5px;color:var(--muted);margin:6px 0 0;display:none}
+  .foot{font-size:13px;color:var(--muted);border-top:1px solid var(--border);margin-top:40px;padding-top:16px}
+  .foot ul{margin:6px 0 16px;padding-left:20px}
+  .foot li{margin:4px 0}
+  .nav{display:flex;justify-content:space-between;font-size:13px;margin-top:12px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="crumbs"><a href="../index.html">首页</a> / 推理系统 / 加餐 · 消费级 GPU 跑 MoE</div>
+  <h1>加餐 · 消费级 GPU 跑 753B MoE：vLLM-Moet 的四层方法栈</h1>
+  <p class="subtitle">一次量化解决不了显存不够——权重、KV cache、卡间带宽是三个纠缠的子问题，每个都得配一个开源解。</p>
+
+  <div class="stage">
+    <h3 style="margin-top:0">先记三句话</h3>
+    <ul style="margin:0;padding-left:20px;font-size:13.5px">
+      <li><b>效果锚点</b>：753B 的 GLM-5.3 以 EXL3 3.08 bpw 在 4× RTX PRO 6000 上服务 750K 上下文（八卡到 1M）；DeepSeek-V4.1-Flash 552B 在 4× RTX 5090 上单流 145 tok/s。</li>
+      <li><b>方法分四层</b>：压权重（2-bit 专家平面 + FP4 热池 + 宿主三级存储）、借算力（CPU 专家层）、压缓存（4-bit trellis KV）、连卡（PCIe 自写集合通信）。</li>
+      <li><b>可信度来自纪律而非数字</b>：每个优化挂在 opt-in 开关后、op 级 <code>torch.equal</code>、ABBA 配对基准、fail-closed；全部性能数字是项目自测自报口径。</li>
+    </ul>
+  </div>
+
+  <h2>一、一张图：四层方法栈</h2>
+  <div class="stage">
+    <svg class="principle" viewBox="0 0 960 420" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="vLLM-Moet 四层方法栈">
+      <defs>
+        <linearGradient id="top" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stop-color="#eafaf1"/><stop offset="1" stop-color="#e0f2fe"/>
+        </linearGradient>
+        <filter id="sh" x="-10%" y="-10%" width="120%" height="135%">
+          <feDropShadow dx="0" dy="2" stdDeviation="3" flood-color="#000" flood-opacity=".10"/>
+        </filter>
+      </defs>
+
+      <rect x="14" y="14" width="932" height="60" rx="14" fill="url(#top)" stroke="#9ad9bf"/>
+      <text x="36" y="50" font-size="15" font-weight="700" fill="#065f46">一个乘法解不掉的缺口：权重层 + 缓存层 + 带宽层，三层相互纠缠</text>
+
+      <g filter="url(#sh)">
+        <rect x="14" y="90" width="222" height="212" rx="14" fill="#fff" stroke="#9ad9bf"/>
+        <rect x="254" y="90" width="222" height="212" rx="14" fill="#fff" stroke="#93c5fd"/>
+        <rect x="494" y="90" width="222" height="212" rx="14" fill="#fff" stroke="#f0c98a"/>
+        <rect x="734" y="90" width="212" height="212" rx="14" fill="#fff" stroke="#c4b5fd"/>
+      </g>
+
+      <text x="28" y="118" font-size="13.5" font-weight="700" fill="#047857">① 压权重</text>
+      <text x="28" y="144" font-size="12" fill="#444">e2m1 4-bit → 2-bit 平面</text>
+      <text x="28" y="164" font-size="12" fill="#444">每层 3.2 GiB → 1.73 GiB</text>
+      <text x="28" y="190" font-size="12" fill="#444">热池：FP4 delta 层 2 GiB</text>
+      <text x="28" y="210" font-size="12" fill="#444">宿主三级：pinned / mmap / tiered</text>
+      <text x="28" y="236" font-size="12" fill="#444">置信度门 τ=0.60 触发 ~16% 步</text>
+      <text x="28" y="264" font-size="11.5" fill="#999">命中率与精度靠热池 + 重放兜住</text>
+
+      <text x="268" y="118" font-size="13.5" font-weight="700" fill="#1d4ed8">② 借算力</text>
+      <text x="268" y="144" font-size="12" fill="#444">放不下的专家在 CPU 上算</text>
+      <text x="268" y="164" font-size="12" fill="#444">CUDA 图内 mailbox 握手</text>
+      <text x="268" y="190" font-size="12" fill="#444">AVX-512 kernel 逐位复刻</text>
+      <text x="268" y="210" font-size="12" fill="#444">sm_120 MMA 舍入规则</text>
+      <text x="268" y="236" font-size="12" fill="#444">与全 GPU 路径 0 bit 差异</text>
+      <text x="268" y="264" font-size="11.5" fill="#999">单次启动内 0 bit 差异</text>
+
+      <text x="508" y="118" font-size="13.5" font-weight="700" fill="#b45309">③ 压缓存</text>
+      <text x="508" y="144" font-size="12" fill="#444">trellis-kv：4-bit、L=12 状态</text>
+      <text x="508" y="164" font-size="12" fill="#444">每向量 132 B（144 B 的 NVFP4）</text>
+      <text x="508" y="190" font-size="12" fill="#444">KL 0.00385 对 0.00853</text>
+      <text x="508" y="210" font-size="12" fill="#444">冷数据下沉：冷内存 → NVMe</text>
+      <text x="508" y="236" font-size="12" fill="#444">NUMA 绑定落到本地节点</text>
+      <text x="508" y="264" font-size="11.5" fill="#999">单卡 32 GB 跑出原生 1M 上下文</text>
+
+      <text x="748" y="118" font-size="13.5" font-weight="700" fill="#5b21b6">④ 连卡</text>
+      <text x="748" y="144" font-size="12" fill="#444">消费卡没有 NVLink</text>
+      <text x="748" y="164" font-size="12" fill="#444">PCIe 5.0 x16 单向 ~50 GB/s</text>
+      <text x="748" y="190" font-size="12" fill="#444">自写 AllGather：三级递归倍增</text>
+      <text x="748" y="210" font-size="12" fill="#444">DCP 归约：三级超立方</text>
+      <text x="748" y="236" font-size="12" fill="#444">P2P 解锁：关 ACS / GSP 注册表</text>
+      <text x="748" y="264" font-size="11.5" fill="#999">最早发跨 socket 流量只发生一次</text>
+
+      <!-- bottom: discipline -->
+      <rect x="14" y="318" width="932" height="86" rx="14" fill="#fff" stroke="#cbd5e1" stroke-dasharray="6 4"/>
+      <text x="32" y="344" font-size="13.5" font-weight="700" fill="#333">贯穿四层的验证纪律：位精确门 · ABBA 配对基准 · fail-closed · opt-in 开关</text>
+      <text x="32" y="368" font-size="12" fill="#555">每个优化默认关闭，直到实测验证；每次 boot 先过内核校验与位精确求和序；负结果照样写进报告</text>
+      <text x="32" y="390" font-size="12" fill="#555">三个故障出口都选择让错误可见：超时写错误字、重放不收敛直接 fatal、pack 身份不符拒绝加载</text>
+    </svg>
+    <p class="note">同题对打：OSDI '26 的 <a href="14_osdi2026.html">Local MoE</a>（CPU DRAM 当权重仓库、CPU 承担 decode 常态计算） vs vLLM-Moet（压比特留 GPU，CPU 只是溢出路径）。</p>
+  </div>
+
+  <h2>二、三层缺口，各自的开源解</h2>
+  <div class="stage">
+    <table>
+      <thead><tr><th>缺口</th><th>问题有多严重</th><th>vLLM-Moet 的做法</th></tr></thead>
+      <tbody>
+        <tr><td><b>权重层</b></td><td>GLM-5.3 753B，78 个目标层 + 1 个 MTP 层，每层 256 个专家激活 8 个；MXFP4 下每层权重仍以 GiB 计</td><td>2-bit 平面（约 1.73 GiB/层）+ FP4 热池 + 宿主三级存储 + 置信度门 / 步内重放</td></tr>
+        <tr><td><b>缓存层</b></td><td>稀疏 MLA fp8 每 token 656 B，1M 上下文要数百 GB KV 池</td><td>trellis-kv 4-bit（132 B/vec，KL 比 NVFP4 低 2.22×）+ 冷数据下沉（主机内存 → NVMe）</td></tr>
+        <tr><td><b>带宽层</b></td><td>消费卡无 NVLink；PCIe 5.0 x16 单向 ~50 GB/s，NCCL 在纯 PCIe 拓扑还有折损</td><td>自写 AllGather（三级递归倍增）+ DCP 超立方归约 + 解锁 PCIe P2P</td></tr>
+      </tbody>
+    </table>
+    <p class="note">三个子问题相互纠缠：权重压得越狠，精度恢复越依赖更大的 KV 池和更多跨度量；单卡装不下要跨卡，跨卡就撞上 PCIe。</p>
+  </div>
+
+  <h2>三、边界与折扣清单</h2>
+  <div class="grid2">
+    <div class="kcard"><h4>口径是单流 C=1</h4>
+      <p>MoET Hybrid 服务默认 <code>MAX_NUM_SEQS=1</code>；多流正确但变慢（2 流聚合 106.9 tok/s，每流 53.5）。</p>
+      <p class="ana">这是「本地工作站跑大模型」的口径，不是服务吞吐。</p></div>
+    <div class="kcard"><h4>性能数字全部自测自报</h4>
+      <p>无第三方复现；PCIe 通信 2.0–3.5× 与 11.68× 出自组件表，<code>docs/benchmarks/</code> 下没有独立测量记录。</p>
+      <p class="ana">引用前先回溯仓库内文档行号。</p></div>
+    <div class="kcard"><h4>绑死硬件的部分</h4>
+      <p>SASS cubin 绑定 sm_120、PCIe 拓扑假设、AVX-512 指令选择、NUMA/UVA 行为与 ACS 解锁都依赖具体平台。</p>
+      <p class="ana">换平台要重做——仓库把生成器与探针也开源了。</p></div>
+    <div class="kcard"><h4>可移植的是方法</h4>
+      <p>权重按精度分层驻留、KV 按热度分层下沉、缺失部分用更慢但正确的算力补上；以及位精确门、ABBA 基准、fail-closed 出口。</p>
+      <p class="ana">任何显存受限的部署都成立的思路。</p></div>
+  </div>
+
+  <h2>四、小测</h2>
+  <div class="quiz"><p>Q1 · 为什么 vLLM-Moet 不靠「把模型量化到 4-bit」一步解决显存问题？</p>
+    <button class="opt" type="button" data-why="4-bit 是他们的起点（MXFP4），压到 2-bit 只是第一层。">因为消费卡不支持 4-bit 指令</button>
+    <button class="opt" type="button" data-ok="1" data-why="权重、KV cache、卡间带宽三个缺口相互纠缠，只压权重一项解决不了另外两层。">因为权重、缓存、带宽是三个纠缠的问题</button>
+    <button class="opt" type="button" data-why="vLLM 原生够用的话就不需要这套方法栈了。">因为官方 vLLM 不支持 4-bit</button>
+  </div>
+  <div class="quiz"><p>Q2 · 放不下的专家交给 CPU 计算时，凭什么保证结果与全 GPU 路径一致？</p>
+    <button class="opt" type="button" data-why="CPU 计算不是近似，不能用「大致相同」接受。">容忍近似误差，只要评测分数够高</button>
+    <button class="opt" type="button" data-ok="1" data-why="AVX-512 kernel 逐位复刻 sm_120 MMA 的舍入规则，单次启动内与全 GPU 路径 0 bit 差异。">逐位复刻硬件 MMA 的舍入规则</button>
+    <button class="opt" type="button" data-why="每次回退 GPU 重算就失去了 CPU 专家的意义。">发现不同就回 GPU 重算那一层</button>
+  </div>
+  <div class="quiz"><p>Q3 · 这条线里「冷数据下沉」指的是什么？</p>
+    <button class="opt" type="button" data-ok="1" data-why="GPU VRAM 池放不下的 KV 逐级下沉到主机内存再到 NVMe，命中时逐级回捞，对注意力代码透明。">KV 按热度逐级下沉到内存和 NVMe</button>
+    <button class="opt" type="button" data-why="权重下沉是宿主三级存储的机制，与「缓存」这一层分开叫。">把专家权重下沉到 SSD 按需加载</button>
+    <button class="opt" type="button" data-why="PCIe P2P 解锁属于「连卡」层的内容。">把跨卡 P2P 流量改走主机共享内存</button>
+  </div>
+
+  <div class="foot">
+    <b>延伸阅读（上游原文）</b>
+    <ul>
+      <li><a href="https://github.com/ForceInjection/AI-fundamentals/blob/main/09_inference_system/model_optimization/07_vllm-moet-moe-on-consumer-gpus.md">显存不够时系统怎么办：vLLM-Moet 把 753B MoE 塞进消费级 GPU 的方法栈</a></li>
+      <li><a href="https://github.com/ForceInjection/AI-fundamentals/blob/main/09_inference_system/osdi2026/references/09-local-moe-cpu-gpu-hybrid.md">OSDI 2026 · Local MoE：消费级 CPU-GPU 混合本地 MoE 推理</a></li>
+      <li><a href="https://github.com/ForceInjection/AI-fundamentals/blob/main/02_gpu_programming/05_compiler/06_sass_programming.md">绕过 ptxas：Blackwell SASS 级 GPU 编程的完整工具链</a></li>
+    </ul>
+    <b>本站关联</b>：<a href="14_osdi2026.html">OSDI 2026 论文地图</a> · <a href="10_spec_quant.html">加餐 · 投机解码与量化</a> · <a href="../02_gpu_programming/02_sass_primer.html">加餐 · SASS 级 GPU 编程</a>
+    <div class="nav"><a href="14_osdi2026.html">← 加餐 · OSDI 2026 论文地图</a><a href="13_eval_release_loop.html">加餐 · 评测与发布闭环 →</a></div>
+  </div>
+</div>
+<script src="../assets/quiz.js"></script>
+<script src="../assets/nav.js"></script>
+</body>
+</html>

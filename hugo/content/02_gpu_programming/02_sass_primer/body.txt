@@ -1,0 +1,191 @@
+<style>
+.lesson{--bg: var(--bs-body-bg); --fg: var(--bs-body-color); --muted: var(--bs-secondary-color); --card: color-mix(in srgb, var(--bs-body-color) 4%, var(--bs-body-bg)); --border: var(--bs-border-color);
+    --blue: var(--td-accent); --green: var(--bs-success); --orange:#d97706; --red:#dc2626; --purple:#7c3aed; --chip: color-mix(in srgb, var(--bs-body-color) 9%, var(--bs-body-bg));}
+.lesson .stage{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:18px;margin:12px 0}
+.lesson .note{font-size:13px;color:var(--muted);margin:8px 0 0}
+.lesson svg.principle{width:100%;height:auto;display:block;margin:2px 0}
+.lesson .grid2{display:grid;gap:12px;grid-template-columns:1fr}
+@media(min-width:760px){
+.lesson .grid2{grid-template-columns:repeat(2,1fr)}
+}
+.lesson .kcard{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:12px 14px}
+.lesson .kcard h4{margin:0 0 6px;font-size:14px;color:var(--blue)}
+.lesson .kcard p{font-size:13px;margin:0 0 6px}
+.lesson .kcard .ana{font-size:12px;color:var(--muted);border-top:1px dashed var(--border);padding-top:6px;margin:0}
+.lesson .quiz{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:14px 16px;margin:10px 0}
+.lesson .quiz p{margin:0 0 10px;font-size:14px}
+.lesson .opt{display:block;width:100%;text-align:left;margin:6px 0;padding:8px 12px;font:inherit;cursor:pointer;border:1px solid var(--border);background:var(--card);color:var(--fg);border-radius:8px}
+.lesson .opt.ok{border-color:var(--green);background:color-mix(in srgb,var(--green) 10%, var(--card))}
+.lesson .opt.no{border-color:var(--red)}
+.lesson .why{font-size:12.5px;color:var(--muted);margin:6px 0 0;display:none}
+.lesson .foot{font-size:13px;color:var(--muted);border-top:1px solid var(--border);margin-top:40px;padding-top:16px}
+.lesson .foot ul{margin:6px 0 16px;padding-left:20px}
+.lesson .foot li{margin:4px 0}
+</style>
+<div class="wrap">
+
+  <div class="stage">
+    <h3 style="margin-top:0">先记三句话</h3>
+    <ul style="margin:0;padding-left:20px;font-size:13.5px">
+      <li><b>为什么要绕</b>：ptxas 决定指令选择、寄存器分配与调度，却不解释决策；消费级 Blackwell（RTX 5090 的 sm_120）长期不在 NVIDIA 优化路径上。</li>
+      <li><b>三件工具</b>：<code>cubit</code> 写 SASS（Rust 汇编器，166,153 个编码变体）、<code>sasskit</code> 改已编译二进制（14-pass 确定性重写）、<code>blackwell-isa</code> 实测逆向微架构。</li>
+      <li><b>可信度靠门禁</b>：改动发货前过四道门（重新编码 → 形式合法性 → 成本分诊 → 冷 L2 硅片 AB/BA + 位精确），案例内核 <code>chain_ring_M8</code> 提速 21.22%，15/15 胜、0 bit 差异。</li>
+    </ul>
+  </div>
+
+  <h2>一、一张图：工具链长在哪</h2>
+  <div class="stage">
+    <svg class="principle" viewBox="0 0 960 470" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="SASS 级工具链与四道认证门">
+      <defs>
+        <linearGradient id="bgA" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stop-color="#eff6ff"/><stop offset="1" stop-color="#e0e7ff"/>
+        </linearGradient>
+        <marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path d="M0 0 L10 5 L0 10 z" fill="#475569"/>
+        </marker>
+        <filter id="sh" x="-10%" y="-10%" width="120%" height="135%">
+          <feDropShadow dx="0" dy="2" stdDeviation="3" flood-color="#000" flood-opacity=".10"/>
+        </filter>
+      </defs>
+
+      <!-- top: normal chain -->
+      <text x="16" y="24" font-size="13.5" font-weight="700" fill="#555">官方链路（到这里为止）</text>
+      <g filter="url(#sh)">
+        <rect x="16" y="34" width="172" height="58" rx="10" fill="#fff" stroke="#cbd5e1"/>
+        <rect x="212" y="34" width="140" height="58" rx="10" fill="#fff" stroke="#cbd5e1"/>
+        <rect x="376" y="34" width="180" height="58" rx="10" fill="#fff7ed" stroke="#f0a35e"/>
+        <rect x="580" y="34" width="150" height="58" rx="10" fill="#fff" stroke="#cbd5e1"/>
+        <rect x="754" y="34" width="190" height="58" rx="10" fill="#fff" stroke="#cbd5e1"/>
+      </g>
+      <text x="30" y="58" font-size="12.5" font-weight="700" fill="#333">CUDA / PyTorch</text>
+      <text x="30" y="78" font-size="11" fill="#666">算子源码</text>
+      <text x="226" y="58" font-size="12.5" font-weight="700" fill="#333">PTX</text>
+      <text x="226" y="78" font-size="11" fill="#666">虚拟指令集</text>
+      <text x="390" y="58" font-size="12.5" font-weight="700" fill="#b45309">ptxas（闭源）</text>
+      <text x="390" y="78" font-size="11" fill="#666">决定指令 / 寄存器 / 调度</text>
+      <text x="594" y="58" font-size="12.5" font-weight="700" fill="#333">SASS 机器码</text>
+      <text x="594" y="78" font-size="11" fill="#666">128-bit 指令字</text>
+      <text x="768" y="58" font-size="12.5" font-weight="700" fill="#333">.cubin</text>
+      <text x="768" y="78" font-size="11" fill="#666">cuModuleLoad 直接加载</text>
+
+      <path d="M188 63 L206 63" stroke="#475569" stroke-width="2" marker-end="url(#ar)"/>
+      <path d="M352 63 L370 63" stroke="#475569" stroke-width="2" marker-end="url(#ar)"/>
+      <path d="M556 63 L574 63" stroke="#475569" stroke-width="2" marker-end="url(#ar)"/>
+      <path d="M730 63 L748 63" stroke="#475569" stroke-width="2" marker-end="url(#ar)"/>
+
+      <!-- dashed "below" band -->
+      <rect x="16" y="112" width="928" height="142" rx="14" fill="url(#bgA)" stroke="#b9c7f5" stroke-dasharray="7 5"/>
+      <text x="32" y="138" font-size="13.5" font-weight="700" fill="#1e40af">编译器之下（本文主角）</text>
+
+      <g filter="url(#sh)">
+        <rect x="32" y="150" width="276" height="88" rx="12" fill="#fff" stroke="#93a8ef"/>
+        <rect x="330" y="150" width="276" height="88" rx="12" fill="#fff" stroke="#93a8ef"/>
+        <rect x="628" y="150" width="300" height="88" rx="12" fill="#fff" stroke="#93a8ef"/>
+      </g>
+      <text x="46" y="174" font-size="13" font-weight="700" fill="#1e40af">blackwell-isa · 查</text>
+      <text x="46" y="194" font-size="11.5" fill="#555">166,153 个编码变体，四份 gzipped ISA 表</text>
+      <text x="46" y="212" font-size="11.5" fill="#555">探针实测：sm_120 ALU 是三类共享子单元</text>
+      <text x="46" y="230" font-size="11.5" fill="#555">sm_103a 未文档化指令 QFMA4 / QMUL4 / QADD4</text>
+
+      <text x="344" y="174" font-size="13" font-weight="700" fill="#1e40af">cubit · 写</text>
+      <text x="344" y="194" font-size="11.5" fill="#555">SASS 文本 ↔ 128-bit 机器码，零 nvcc / 零 PTX</text>
+      <text x="344" y="212" font-size="11.5" fill="#555">169 个 cubin、1,811,600 指令字严格往返</text>
+      <text x="344" y="230" font-size="11.5" fill="#555">fail-closed：可疑编码直接拒绝</text>
+
+      <text x="642" y="174" font-size="13" font-weight="700" fill="#1e40af">sasskit · 改</text>
+      <text x="642" y="194" font-size="11.5" fill="#555">14 个 pass 重写 .cubin / .so / .fatbin / .whl</text>
+      <text x="642" y="212" font-size="11.5" fill="#555">LD_PRELOAD 钩子：内存里热替换，零磁盘改动</text>
+      <text x="642" y="230" font-size="11.5" fill="#555">不改源码、不重编译，直接给第三方轮子做手术</text>
+
+      <!-- gates funnel -->
+      <text x="16" y="292" font-size="13.5" font-weight="700" fill="#555">发货前四道门（全过才允许替换）</text>
+      <g filter="url(#sh)">
+        <rect x="16" y="304" width="214" height="132" rx="12" fill="#fff" stroke="#9ad9bf"/>
+        <rect x="246" y="304" width="214" height="132" rx="12" fill="#fff" stroke="#9ad9bf"/>
+        <rect x="476" y="304" width="214" height="132" rx="12" fill="#fff" stroke="#9ad9bf"/>
+        <rect x="706" y="304" width="238" height="132" rx="12" fill="#fff" stroke="#9ad9bf"/>
+      </g>
+      <text x="30" y="330" font-size="12.5" font-weight="700" fill="#047857">Gate 0 · 重新编码</text>
+      <text x="30" y="352" font-size="11.5" fill="#555">cubit fail-closed 重编码</text>
+      <text x="30" y="372" font-size="11.5" fill="#555">0 OPEX 错误</text>
+      <text x="30" y="392" font-size="11.5" fill="#555">0 越格操作数</text>
+
+      <text x="260" y="330" font-size="12.5" font-weight="700" fill="#047857">Gate 1 · 形式合法性</text>
+      <text x="260" y="352" font-size="11.5" fill="#555">legality_report(flow=True)</text>
+      <text x="260" y="372" font-size="11.5" fill="#555">与 legality diff</text>
+      <text x="260" y="392" font-size="11.5" fill="#555">P0 级违例一票否决</text>
+
+      <text x="490" y="330" font-size="12.5" font-weight="700" fill="#047857">Gate 2 · 分诊</text>
+      <text x="490" y="352" font-size="11.5" fill="#555">按 cubit 成本表</text>
+      <text x="490" y="372" font-size="11.5" fill="#555">+ TDP / DVFS 物理预测排序</text>
+      <text x="490" y="392" font-size="11.5" fill="#555">先筛掉大概率变慢的候选</text>
+
+      <text x="720" y="330" font-size="12.5" font-weight="700" fill="#b45309">Gate 3 · 硅片实测</text>
+      <text x="720" y="352" font-size="11.5" fill="#555">冷 L2、AB/BA 双进程配对</text>
+      <text x="720" y="372" font-size="11.5" fill="#555">≥13/15 胜出，t 检验 p&lt;0.01</text>
+      <text x="720" y="392" font-size="11.5" fill="#555">3× SHA-256 位精确校验</text>
+
+      <path d="M230 370 L242 370" stroke="#475569" stroke-width="2" marker-end="url(#ar)"/>
+      <path d="M460 370 L472 370" stroke="#475569" stroke-width="2" marker-end="url(#ar)"/>
+      <path d="M690 370 L702 370" stroke="#475569" stroke-width="2" marker-end="url(#ar)"/>
+    </svg>
+    <p class="note">一句话：<b>写（cubit）→ 改（sasskit）→ 查（blackwell-isa）→ 四道门（Gate 0–3）→ 登记进 MANIFEST</b>。vLLM-Moet 的 612 个 cubin 就是这条链的规模化交付。</p>
+  </div>
+
+  <h2>二、三个反直觉的微架构结论</h2>
+  <div class="grid2">
+    <div class="kcard"><h4>ISA 表的 INT/FP 分类和物理不符</h4>
+      <p>sm_120 上 <code>IMAD ≡ IDP.4A ≡ HFMA2 ≡ HADD2</code> 共享同一个物理单元——整数乘法和 fp16 算术是同一个东西。</p>
+      <p class="ana">A|S 组合吞吐 0.94（接近双发射），A|B 只有 0.66；B 端口（LOP3+PRMT）份额预算别超过约 33%。</p></div>
+    <div class="kcard"><h4>HMMA 的 F32 累加不掉速</h4>
+      <p>F16 / F32 / QMMA 都是 63.83 cyc/instr/warp。</p>
+      <p class="ana">所以「为省寄存器改用 F16 累加」在这代硬件上是伪优化。</p></div>
+    <div class="kcard"><h4>B300 有三条未文档化指令</h4>
+      <p><code>QFMA4 0x27b</code> / <code>QMUL4 0x27c</code> / <code>QADD4 0x27d</code>：4 宽 FP8/FP6 向量 ALU，第三条可并发 SMSP pipe。</p>
+      <p class="ana">QMUL4|FFMA2 组合吞吐 89%；「sm_103a-only」是 B300 硅片口径。</p></div>
+    <div class="kcard"><h4>更少 stall 不等于更快</h4>
+      <p>依赖感知重调度集把每 warp stall cycles 降了 52%（260,651 → 125,070），37/37 内核更快；但同内核三种构建全 bit 相同、耗时 373 / 304 / 354 µs。</p>
+      <p class="ana">该集合没有端到端数字，清单里如实标注。</p></div>
+  </div>
+
+  <h2>三、产物链与总评</h2>
+  <div class="stage">
+    <table>
+      <thead><tr><th>环节</th><th>谁做</th><th>关键动作</th></tr></thead>
+      <tbody>
+        <tr><td>生成器</td><td>Python（<code>gen/gen_moe_w2.py</code>）</td><td>参数化生成 SASS 文本，头部写死 <code>GENERATED — edit the generator, not this file</code></td></tr>
+        <tr><td>文本</td><td><code>kernels/sass/*.sass</code></td><td>人改生成器，不改文本</td></tr>
+        <tr><td>汇编</td><td><code>cubit asm … --mercury-stub</code></td><td>输出独立 ELF <code>.cubin</code>，供 <code>cuModuleLoad</code> 加载</td></tr>
+        <tr><td>验证</td><td><code>gen/*_check.py</code></td><td>op 级数值对照（torch.equal）</td></tr>
+        <tr><td>登记</td><td><code>kernels/MANIFEST.md</code></td><td>每行四元组：cubin、SASS 源、生成器、验证状态</td></tr>
+      </tbody>
+    </table>
+    <p class="note">总评的三条纪律同样可迁移：<b>双向不信任</b>（不信编译器，也不信自己）· <b>fail-closed</b>（写不了就拒绝，不产出「可能能跑」的二进制）· <b>测量卫生</b>（正对照先证明探针有效，负结果照样留档）。所有性能数字均为项目自测自报口径。</p>
+  </div>
+
+  <h2>四、小测</h2>
+  <div class="quiz"><p>Q1 · cubit 和 sasskit 的分工是什么？</p>
+    <button class="opt" type="button" data-why="cubit 从头写 SASS 并汇编；反汇编也只是它的能力之一。">cubit 反汇编，sasskit 负责汇编</button>
+    <button class="opt" type="button" data-ok="1" data-why="cubit 把 SASS 文本写成机器码（从头写），sasskit 对已编译二进制做确定性重写（改）。">cubit 从头写，sasskit 改已编译的</button>
+    <button class="opt" type="button" data-why="两者都不跑在模型训练里，是编译期 / 部署期工具。">cubit 做训练，sasskit 做推理调度</button>
+  </div>
+  <div class="quiz"><p>Q2 · 为什么说「更少 stall 不等于更快」？</p>
+    <button class="opt" type="button" data-ok="1" data-why="同一内核三种构建全 bit 相同，耗时却是 373 / 304 / 354 µs——stall 只是间接指标。">同一内核 stall 少了但实测耗时能不同</button>
+    <button class="opt" type="button" data-why="stall cycles 是测出来的，不是估算值。">stall cycles 是估算值，不准确</button>
+    <button class="opt" type="button" data-why="位精确校验是为了确认语义，不是解释 stall 与耗时的关系。">位精确校验做过了，耗时就一定能直接换算出来</button>
+  </div>
+  <div class="quiz"><p>Q3 · 第三道门 Gate 2 的作用是什么？</p>
+    <button class="opt" type="button" data-why="重编码是 Gate 0 的事，不是 Gate 2。">把改过的二进制重新编码一遍</button>
+    <button class="opt" type="button" data-ok="1" data-why="按成本表与 TDP/DVFS 物理预测排序，先筛掉大概率变慢的候选，省掉硅片实测的时间。">按成本与物理预测先筛掉候选</button>
+    <button class="opt" type="button" data-why="硅片 AB/BA 是 Gate 3，在 Gate 2 之后。">在硅片上跑 AB/BA 实测</button>
+  </div>
+
+  <div class="foot">
+    <b>延伸阅读（上游原文）</b>
+    <ul>
+      <li><a href="https://github.com/ForceInjection/AI-fundamentals/blob/main/02_gpu_programming/05_compiler/06_sass_programming.md">绕过 ptxas：Blackwell SASS 级 GPU 编程的完整工具链</a></li>
+      <li><a href="https://github.com/ForceInjection/AI-fundamentals/blob/main/09_inference_system/model_optimization/07_vllm-moet-moe-on-consumer-gpus.md">vLLM-Moet：把 753B MoE 塞进消费级 GPU 的方法栈</a></li>
+    </ul>
+    <b>本站关联</b>：<a href="/10_ai_related_course/03_ai_compiler/">新课 · AI 编译器是怎么回事</a> · <a href="/02_gpu_programming/01_cuda_primer/">加餐 · CUDA 算子开发入门</a> · <a href="/01_hardware_architecture/01_gpu_vs_cpu/">第 1 课 · GPU 是什么</a>
+  </div>
+</div>

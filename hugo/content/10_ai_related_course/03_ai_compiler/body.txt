@@ -134,6 +134,7 @@ model = torch.compile(model, mode="max-autotune")   # 更激进：编译更久�
       <li><a href="https://github.com/chenzomi12/AISystem/tree/main/03Compiler">ZOMI 酱 AISystem · 03 AI 编译原理</a>——本课的完整展开（含 PyTorch 2.0 编译栈专章）</li>
       <li><a href="https://github.com/microsoft/AI-System">微软 AI-System</a> 高阶课程：计算图编译与优化（XLA / MLIR / TVM）</li>
       <li><a href="https://github.com/ForceInjection/AI-fundamentals/blob/main/02_gpu_programming/03_tilelang/01_tilelang_quick_start.md">TileLang 快速入门</a>——想亲手写 Kernel 时的下一站</li>
+      <li>编译之下：<a href="/02_gpu_programming/02_sass_primer/">加餐 · SASS 级 GPU 编程</a>——绕过 ptxas 的工具链与四道认证门</li>
     </ul>
   </div>
 </div>

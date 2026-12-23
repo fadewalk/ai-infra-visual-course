@@ -28,10 +28,12 @@ toc_hide: true
 - [加餐 · TPU / GPGPU / NPU 三路线](/01_hardware_architecture/06_chips/)　三条芯片路线一张表
 - [加餐 · NVIDIA 软件栈与解决方案地图](/01_hardware_architecture/07_nvidia_stack/)　软件栈分层 · CUDA / DOCA / NIM 各管什么 · AI 生命周期
 - [加餐 · 数据中心供电、散热与部署形态](/01_hardware_architecture/08_datacenter_facility/)　供电账本 · 风冷 vs 液冷 · 设施要求 · On-Prem vs 云
+- [加餐 · GDRCopy 与 GPUDirect RDMA](/01_hardware_architecture/09_gpudirect_rdma/)　CPU 经 BAR1 / 网卡经 peermem 两条直通显存的路 · 读写不对称 · 部署四道门
 
 ## 02 · 底层计算与异构编程（GPU / DPU / NPU）
 
 - [加餐 · CUDA 算子开发入门](/02_gpu_programming/01_cuda_primer/)　第一个 Kernel · 线程编号交互 · PyTorch 扩展三行骨架 · 五周路线
+- [加餐 · SASS 级 GPU 编程](/02_gpu_programming/02_sass_primer/)　绕过 ptxas 的工具链 · 四道认证门 · 612 个 cubin 的产物链
 - [导读 · NPU 与 CUDA 生态对照](/02_npu_programming/01_overview/)　昇腾世界一页通
 - CUDA 流 / SIMT vs Tile-Based / nvbandwidth 调优 —— 进阶编程向，读原文即可（第 1 课已建 SIMT 直觉；上游自带 GPU 显存可视化）
 - [加餐 · DPU / BlueField 一页通](/02_dpu_programming/01_overview/)　三种形态 · DOCA 服务 · SuperNIC · 在 AI 集群里管什么
@@ -118,6 +120,8 @@ toc_hide: true
 - [加餐 · 推理引擎三选一](/09_inference_system/11_engine_choice/)　vLLM / SGLang / TensorRT-LLM：点场景看推荐 + 共同地基
 - [加餐 · 推理控制面](/09_inference_system/12_serving_control_plane/)　一个请求的 7 跳 · llm-d / Dynamo / AIBrix / Kthena / KServe 分工
 - [加餐 · 评测与发布闭环](/09_inference_system/13_eval_release_loop/)　发布门禁模拟器 · 四类指标 · trace 与最小闭环
+- [加餐 · OSDI 2026 论文地图](/09_inference_system/14_osdi2026/)　12 篇四条线 · KV 容量问题空间五方向 · 标题机制与真实收益的错位
+- [加餐 · 消费级 GPU 跑 753B MoE](/09_inference_system/15_moe_consumer/)　压权重 / 借算力 / 压缓存 / 连卡 四层方法栈 · 位精确验证纪律
 - 参考设计 15 篇 / 部署实践 / DeepSeek 专题 —— 工程参考文档集，概念基础各课已覆盖，读原文即可
 - 手搓系列（BPE / RoPE / Attention / KV Cache / MLA） —— 百行级 numpy 从零搓机制，数字全部实测可复现——第 3 课与 KV 容量页的硬核底座
 - SOSP 2026 论文精读（九篇 + CXL 四篇） —— 学术前沿向，读原文即可

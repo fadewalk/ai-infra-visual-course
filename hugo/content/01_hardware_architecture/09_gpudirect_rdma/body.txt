@@ -1,0 +1,203 @@
+<style>
+.lesson{--bg: var(--bs-body-bg); --fg: var(--bs-body-color); --muted: var(--bs-secondary-color); --card: color-mix(in srgb, var(--bs-body-color) 4%, var(--bs-body-bg)); --border: var(--bs-border-color);
+    --blue: var(--td-accent); --green: var(--bs-success); --orange:#d97706; --red:#dc2626; --purple:#7c3aed; --chip: color-mix(in srgb, var(--bs-body-color) 9%, var(--bs-body-bg));}
+.lesson .stage{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:18px;margin:12px 0}
+.lesson .note{font-size:13px;color:var(--muted);margin:8px 0 0}
+.lesson svg.principle{width:100%;height:auto;display:block;margin:2px 0}
+.lesson .grid2{display:grid;gap:12px;grid-template-columns:1fr}
+@media(min-width:760px){
+.lesson .grid2{grid-template-columns:repeat(2,1fr)}
+}
+.lesson .kcard{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:12px 14px}
+.lesson .kcard h4{margin:0 0 6px;font-size:14px;color:var(--orange)}
+.lesson .kcard p{font-size:13px;margin:0 0 6px}
+.lesson .kcard .ana{font-size:12px;color:var(--muted);border-top:1px dashed var(--border);padding-top:6px;margin:0}
+.lesson .quiz{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:14px 16px;margin:10px 0}
+.lesson .quiz p{margin:0 0 10px;font-size:14px}
+.lesson .opt{display:block;width:100%;text-align:left;margin:6px 0;padding:8px 12px;font:inherit;cursor:pointer;border:1px solid var(--border);background:var(--card);color:var(--fg);border-radius:8px}
+.lesson .opt.ok{border-color:var(--green);background:color-mix(in srgb,var(--green) 10%, var(--card))}
+.lesson .opt.no{border-color:var(--red)}
+.lesson .why{font-size:12.5px;color:var(--muted);margin:6px 0 0;display:none}
+.lesson .foot{font-size:13px;color:var(--muted);border-top:1px solid var(--border);margin-top:40px;padding-top:16px}
+.lesson .foot ul{margin:6px 0 16px;padding-left:20px}
+.lesson .foot li{margin:4px 0}
+</style>
+<div class="wrap">
+
+  <div class="stage">
+    <h3 style="margin-top:0">先记三句话</h3>
+    <ul style="margin:0;padding-left:20px;font-size:13.5px">
+      <li><b>为什么绕</b>：<code>cudaMemcpy</code> 搬 4 字节也要 9.3 µs（本机 Ampere 实测）——CPU 只想读写显存里几十个字节时，这笔软件开销比数据还贵。</li>
+      <li><b>GDRCopy 的边界</b>：写合并映射（WC）下 CPU 写 GPU 有几十 GB/s，反向读只有几百 MB/s——<b>二十余倍的读写不对称</b>写在硬件行为里（BAR 不可预取）。</li>
+      <li><b>RDMA 的门槛不在硬件在栈版本</b>：NVIDIA 定制内核的 <code>ib_core.ko</code> 不导出 peer-memory 符号，<code>modprobe nvidia_peermem</code> 直接失败——这就是 MLNX_OFED / DOCA-OFED 存在的理由。</li>
+    </ul>
+  </div>
+
+  <h2>一、一张图：两条直通显存的路</h2>
+  <div class="stage">
+    <svg class="principle" viewBox="0 0 960 520" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="GDRCopy 与 GPUDirect RDMA 两条直通显存的路径">
+      <defs>
+        <linearGradient id="hbm" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stop-color="#ede9fe"/><stop offset="1" stop-color="#dbeafe"/>
+        </linearGradient>
+        <marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path d="M0 0 L10 5 L0 10 z" fill="#475569"/>
+        </marker>
+        <marker id="ar2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path d="M0 0 L10 5 L0 10 z" fill="#d97706"/>
+        </marker>
+        <marker id="ar3" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path d="M0 0 L10 5 L0 10 z" fill="#2563eb"/>
+        </marker>
+        <filter id="sh" x="-10%" y="-10%" width="120%" height="135%">
+          <feDropShadow dx="0" dy="2" stdDeviation="3" flood-color="#000" flood-opacity=".10"/>
+        </filter>
+      </defs>
+
+      <!-- lane 1 -->
+      <rect x="12" y="12" width="936" height="246" rx="16" fill="#fffaf1" stroke="#f0d3a6"/>
+      <text x="32" y="44" font-size="15" font-weight="700" fill="#8a5a12">方向 A · CPU 直访显存：GDRCopy（经 PCIe BAR1）</text>
+
+      <g filter="url(#sh)">
+        <rect x="32" y="64" width="196" height="78" rx="12" fill="#fff" stroke="#f0c98a"/>
+        <rect x="280" y="64" width="196" height="78" rx="12" fill="#fff" stroke="#f0c98a"/>
+        <rect x="528" y="64" width="196" height="78" rx="12" fill="url(#hbm)" stroke="#b9a4ef"/>
+        <rect x="770" y="64" width="160" height="78" rx="12" fill="#fff" stroke="#cbd5e1"/>
+      </g>
+      <text x="46" y="90" font-size="13" font-weight="700" fill="#333">CPU 用户态</text>
+      <text x="46" y="110" font-size="11.5" fill="#555">普通 load / store（bar1_ptr）</text>
+      <text x="46" y="128" font-size="11.5" fill="#555">+ gdr_copy_to_mapping</text>
+
+      <text x="294" y="90" font-size="13" font-weight="700" fill="#333">gdrdrv 内核模块</text>
+      <text x="294" y="110" font-size="11.5" fill="#555">gdr_pin_buffer 钉页表</text>
+      <text x="294" y="128" font-size="11.5" fill="#555">gdr_map 映射 · 自动判 WC</text>
+
+      <text x="542" y="90" font-size="13" font-weight="700" fill="#4c3596">GPU 显存（HBM）</text>
+      <text x="542" y="110" font-size="11.5" fill="#555">只接受 cudaMalloc 家族</text>
+      <text x="542" y="128" font-size="11.5" fill="#555">GPU 页固定 64 KiB</text>
+
+      <text x="784" y="90" font-size="13" font-weight="700" fill="#333">PCIe BAR1 窗口</text>
+      <text x="784" y="110" font-size="11.5" fill="#555">Ampere 起 128 GiB</text>
+      <text x="784" y="128" font-size="11.5" fill="#555">整段显存可寻址</text>
+
+      <path d="M228 103 L274 103" stroke="#475569" stroke-width="2" marker-end="url(#ar)"/>
+      <path d="M476 103 L522 103" stroke="#475569" stroke-width="2" marker-end="url(#ar)"/>
+      <path d="M724 103 L764 103" stroke="#475569" stroke-width="2" marker-end="url(#ar)"/>
+
+      <rect x="32" y="162" width="520" height="86" rx="12" fill="#fff" stroke="#f0c98a" stroke-dasharray="6 4"/>
+      <text x="46" y="183" font-size="12" fill="#8a5a12">生命周期：gdr_open → pin（一次）→ gdr_map（一次）→ CPU 直访零 API 开销</text>
+      <text x="46" y="202" font-size="12" fill="#555">→ unmap → unpin → close（释放 BAR1 offset）</text>
+      <text x="46" y="221" font-size="12" fill="#555">写路径：non-temporal store + fence 收尾（WC 缓冲刷下去）</text>
+      <text x="46" y="239" font-size="12" fill="#555">失败典型：pin 非 cudaMalloc 内存；反复 pin 不释放耗尽 BAR1 offset</text>
+
+      <rect x="570" y="162" width="360" height="86" rx="12" fill="#fff" stroke="#e7c5c5"/>
+      <text x="584" y="183" font-size="12.5" font-weight="700" fill="#b91c1c">读写不对称（本机实测）</text>
+      <text x="584" y="203" font-size="12" fill="#555">写 GPU 14,864 MB/s（B200 22,360）</text>
+      <text x="584" y="222" font-size="12" fill="#555">读 GPU 633 MB/s（B200 890）</text>
+      <text x="584" y="241" font-size="12" fill="#555">往返标志位 2.4 µs</text>
+
+      <!-- lane 2 -->
+      <rect x="12" y="272" width="936" height="238" rx="16" fill="#f4f8ff" stroke="#b9d2f5"/>
+      <text x="32" y="304" font-size="15" font-weight="700" fill="#1c4f9c">方向 B · 网卡直读写显存：GPUDirect RDMA（经 nvidia-peermem）</text>
+
+      <g filter="url(#sh)">
+        <rect x="32" y="322" width="168" height="82" rx="12" fill="#fff" stroke="#9cc4f5"/>
+        <rect x="228" y="322" width="180" height="82" rx="12" fill="#fff" stroke="#9cc4f5"/>
+        <rect x="436" y="322" width="196" height="82" rx="12" fill="#fff" stroke="#9cc4f5"/>
+        <rect x="660" y="322" width="270" height="82" rx="12" fill="url(#hbm)" stroke="#b9a4ef"/>
+      </g>
+      <text x="46" y="348" font-size="13" font-weight="700" fill="#333">应用 / NCCL</text>
+      <text x="46" y="368" font-size="11.5" fill="#555">ibv_reg_mr(pd,</text>
+      <text x="46" y="386" font-size="11.5" fill="#555">cuda_ptr, size, flags)</text>
+
+      <text x="242" y="348" font-size="13" font-weight="700" fill="#333">ib_core · ib_umem</text>
+      <text x="242" y="368" font-size="11.5" fill="#555">get_user_pages 处理不了</text>
+      <text x="242" y="386" font-size="11.5" fill="#555">改轮询 peer-memory client</text>
+
+      <text x="450" y="348" font-size="13" font-weight="700" fill="#333">nvidia-peermem 模块</text>
+      <text x="450" y="368" font-size="11.5" fill="#555">acquire 认领 → get_pages</text>
+      <text x="450" y="386" font-size="11.5" fill="#555">→ dma_map_pages 给 NIC</text>
+
+      <text x="674" y="348" font-size="13" font-weight="700" fill="#4c3596">GPU 显存（HBM）</text>
+      <text x="674" y="368" font-size="11.5" fill="#555">NIC 读写直达显存，不经 host 内存</text>
+      <text x="674" y="386" font-size="11.5" fill="#555">cudaFree → invalidate → MR 失效</text>
+
+      <path d="M200 363 L222 363" stroke="#2563eb" stroke-width="2" marker-end="url(#ar3)"/>
+      <path d="M408 363 L430 363" stroke="#2563eb" stroke-width="2" marker-end="url(#ar3)"/>
+      <path d="M632 363 L654 363" stroke="#2563eb" stroke-width="2" marker-end="url(#ar3)"/>
+
+      <rect x="32" y="418" width="518" height="78" rx="12" fill="#fff" stroke="#9cc4f5" stroke-dasharray="6 4"/>
+      <text x="46" y="442" font-size="12.5" font-weight="700" fill="#1c4f9c">部署四道门（少一道就退化成 GPU→host→NIC 的 staging 拷贝）</text>
+      <text x="46" y="462" font-size="12" fill="#555">① ib_core 导出 peer-mem 符号（MLNX_OFED / DOCA-OFED）② IOMMU 关闭或 passthrough</text>
+      <text x="46" y="480" font-size="12" fill="#555">③ PCIe switch 上 ACS 关闭（VM 相反）④ 同 root complex · 页表粒度 64 KiB</text>
+
+      <rect x="570" y="418" width="360" height="78" rx="12" fill="#fff" stroke="#cbd5e1"/>
+      <text x="584" y="442" font-size="12.5" font-weight="700" fill="#333">谁在用这条链</text>
+      <text x="584" y="462" font-size="12" fill="#555">NCCL 集合通信 · NIXL / Mooncake KV 传输</text>
+      <text x="584" y="480" font-size="12" fill="#555">3FS USRBIO · GPUDirect Storage 同源</text>
+    </svg>
+    <p class="note">两者同根：都建立在 <code>nvidia_p2p_get_pages</code> 的 p2p 页表机制上——方向相反，一个是 CPU 经 BAR1 直访，一个是 NIC 经注册的 DMA 地址直访。</p>
+  </div>
+
+  <h2>二、GDRCopy 的最小用法与边界</h2>
+  <div class="stage">
+    <pre style="font-size:12.5px;overflow:auto;background:var(--chip);padding:12px;border-radius:8px;margin:0"><code>gdr_t g = gdr_open();                       // 打开 /dev/gdrdrv
+gdr_pin_buffer(g, dev_ptr, size, 0, 0, &amp;mh);   // 钉住显存页表
+gdr_map(g, mh, &amp;bar1_ptr, size);               // mmap BAR1 到用户态
+gdr_copy_to_mapping(g, mh, bar1_ptr, src, size);   // WC 安全写（自动附 WRITE_FENCE）
+gdr_copy_from_mapping(g, mh, dst, bar1_ptr, size); // 读
+gdr_unmap(g, mh, bar1_ptr, size); gdr_unpin_buffer(g, mh); gdr_close(g);</code></pre>
+    <table style="margin-top:12px">
+      <thead><tr><th>用法</th><th>划算的区间</th><th>为什么不划算</th></tr></thead>
+      <tbody>
+        <tr><td>CPU <b>写</b> GPU（flag / 参数 / 小结构体）</td><td>128 KiB 写比 cudaMemcpy 快约 4 倍，数据越大越省</td><td>—</td></tr>
+        <tr><td>CPU <b>读</b> GPU</td><td>只看几十字节的计数器 / 状态位</td><td>128 KiB 读 cudaMemcpy 反超 4 倍——BAR 不可预取，没有 burst read</td></tr>
+        <tr><td>CPU↔GPU 标志位往返</td><td>一圈 2.4 µs（cudaMemcpy 环约十几 µs）</td><td>需配可见性栅栏：GPU 侧 <code>cuda::atomic_ref</code>（system scope）配 CPU 侧 volatile + mfence</td></tr>
+      </tbody>
+    </table>
+    <p class="note">只接受 <code>cudaMalloc</code> 家族（含 VMM 的 cuMemAlloc / cuMemCreate）；managed memory 明确不支持——这是 <code>gdr_pin_buffer</code> 失败最常见的原因。</p>
+  </div>
+
+  <h2>三、排障与部署</h2>
+  <div class="grid2">
+    <div class="kcard"><h4>先查模块有没有加载</h4>
+      <p><code>lsmod | grep nvidia_peermem</code>：没有说明 RDMA 直通没生效，所有直通都会悄悄退化成经 CPU 拷贝。</p>
+      <p class="ana">modprobe 报 Unknown symbol ib_register_peer_memory_client → ib_core 没导出符号 → 换 MLNX_OFED / DOCA-OFED。</p></div>
+    <div class="kcard"><h4>再查拓扑与 ACS</h4>
+      <p><code>lspci -vvv | grep ACSCtl</code> 看 SrcValid 位；PCIe switch 上 ACS 开启会把 P2P 流量重定向到 root complex，显著降速甚至挂死。</p>
+      <p class="ana">三情形递减：同 PCIe switch 最优 → 跨 socket 能跑但 peer 读带宽受限 → 跨 QPI/HT 性能极差甚至不可靠。</p></div>
+    <div class="kcard"><h4>GDRCopy 侧的两个常见误用</h4>
+      <p>pin 了非 cudaMalloc 的内存；反复 pin 不释放导致 BAR1 offset 耗尽（内核报 No address space left for BAR1 mapping）。</p>
+      <p class="ana">用 gdr_get_info 看 wc_mapping 与 page_size（64 KiB），确认映射类型拿对了。</p></div>
+    <div class="kcard"><h4>口子：GPU 主动 I/O 的下一步</h4>
+      <p>把 SQ 留显存、CQ 进主机内存、等待的 warp 挂起、CPU 按积压切绑轮询——CoPilotIO（OSDI '26）就是这条线的最新一站。</p>
+      <p class="ana">24 个 SM 打满 25 GB/s，BaM / AGILE 要 72 个以上 SM。详见 <a href="/09_inference_system/14_osdi2026/">OSDI 2026 论文地图</a>。</p></div>
+  </div>
+
+  <h2>四、小测</h2>
+  <div class="quiz"><p>Q1 · GDRCopy 的 CPU 写 GPU 比读 GPU 快二十多倍，根因是什么？</p>
+    <button class="opt" type="button" data-why="驱动版本不影响读写比，这是硬件通路属性。">PCIe 协议对写方向更加友好一些</button>
+    <button class="opt" type="button" data-ok="1" data-why="BAR 区域不可预取，PCIe 不产生 burst read；写走 WC 合并缓冲加 NT store，吞吐才能上去。">BAR 不可预取，没有 burst 读</button>
+    <button class="opt" type="button" data-why="页大小两边一样都是 64 KiB，与不对称无关。">GPU 页 64 KiB 写起来更省事</button>
+  </div>
+  <div class="quiz"><p>Q2 · modprobe nvidia_peermem 报 Unknown symbol ib_register_peer_memory_client，先修哪里？</p>
+    <button class="opt" type="button" data-ok="1" data-why="NVIDIA 定制内核的 ib_core.ko 不导出 peer-memory 符号，需安装 MLNX_OFED / DOCA-OFED 或打内核补丁。">换用导出了该符号的 OFED 内核栈</button>
+    <button class="opt" type="button" data-why="ACS 影响流量路由与性能，不会让符号找不到。">在 BIOS 里关闭掉 PCIe ACS</button>
+    <button class="opt" type="button" data-why="IOMMU 影响 DMA 翻译，不会导致符号缺失。">IOMMU 设为 passthrough</button>
+  </div>
+  <div class="quiz"><p>Q3 · CPU 只想每步读一次显存里的 8 字节计数器，用哪种方式？</p>
+    <button class="opt" type="button" data-why="cudaMemcpy 一次要 9.3 µs，比要读的 8 字节本身还贵。">用 cudaMemcpy 同步读回来</button>
+    <button class="opt" type="button" data-ok="1" data-why="GDRCopy 映射后 CPU 直接 load，pin 与 map 是一次性成本，小数据时不付每步拷贝开销。">GDRCopy 映射后直接 load</button>
+    <button class="opt" type="button" data-why="这条是网卡与显存之间的路径，CPU 读不到。">让网卡用 peermem 读回来</button>
+  </div>
+
+  <div class="foot">
+    <b>延伸阅读（上游原文）</b>
+    <ul>
+      <li><a href="https://github.com/ForceInjection/AI-fundamentals/blob/main/02_gpu_programming/02_cuda/28_cpu_direct_gpu_memory_access.md">CPU 直接访问 GPU 显存——GDRCopy、BAR1 与写合并映射</a></li>
+      <li><a href="https://github.com/ForceInjection/AI-fundamentals/blob/main/02_gpu_programming/02_cuda/29_gpu_nic_access.md">GPU 访问网卡——GPUDirect RDMA、nvidia-peermem 与 ibverbs 注册链路</a></li>
+      <li><a href="https://github.com/ForceInjection/AI-fundamentals/blob/main/03_ai_cluster_ops/06_gpudirect_async/05_copilotio-deep-dive.md">CoPilotIO 深拆：GPU 主动 I/O 的下一步</a></li>
+    </ul>
+    <b>本站关联</b>：<a href="/01_hardware_architecture/04_gpudirect/">加餐 · GPUDirect</a> · <a href="/01_hardware_architecture/03_pcie_cxl/">加餐 · PCIe 与 CXL</a> · <a href="/09_inference_system/14_osdi2026/">OSDI 2026 论文地图</a>
+  </div>
+</div>

@@ -24,10 +24,12 @@
       P('01_hardware_architecture/04_gpudirect.html', '加餐 · GPUDirect', '加餐', '让数据绕开 CPU 直达显存：数据包赛跑', 'GPUDirect P2P / RDMA / Storage'),
       P('01_hardware_architecture/06_chips.html', '加餐 · TPU / GPGPU / NPU 三路线', '加餐', '三条芯片路线一张表', 'TPU 101 / GPGPU vs NPU / Ascend950'),
       P('01_hardware_architecture/07_nvidia_stack.html', '加餐 · NVIDIA 软件栈与解决方案地图', '加餐', '软件栈分层 · CUDA / DOCA / NIM 各管什么 · AI 生命周期', 'NVIDIA 软件栈 / 解决方案 / NCA-AIIO 1.1'),
-      P('01_hardware_architecture/08_datacenter_facility.html', '加餐 · 数据中心供电、散热与部署形态', '加餐', '供电账本 · 风冷 vs 液冷 · 设施要求 · On-Prem vs 云', '数据中心供电散热 / 设施 / NCA-AIIO 2.3')
+      P('01_hardware_architecture/08_datacenter_facility.html', '加餐 · 数据中心供电、散热与部署形态', '加餐', '供电账本 · 风冷 vs 液冷 · 设施要求 · On-Prem vs 云', '数据中心供电散热 / 设施 / NCA-AIIO 2.3'),
+      P('01_hardware_architecture/09_gpudirect_rdma.html', '加餐 · GDRCopy 与 GPUDirect RDMA', '加餐', 'CPU 经 BAR1 / 网卡经 peermem 两条直通显存的路 · 读写不对称 · 部署四道门', 'GDRCopy / peermem / GPUDirect RDMA')
     ]},
     { no: '02', name: '底层计算与异构编程（GPU / DPU / NPU）', up: UP + '02_gpu_programming/README.md', pages: [
       P('02_gpu_programming/01_cuda_primer.html', '加餐 · CUDA 算子开发入门', '加餐', '第一个 Kernel · 线程编号交互 · PyTorch 扩展三行骨架 · 五周路线', 'GPU 编程入门 / CUDA 核心'),
+      P('02_gpu_programming/02_sass_primer.html', '加餐 · SASS 级 GPU 编程', '加餐', '绕过 ptxas 的工具链 · 四道认证门 · 612 个 cubin 的产物链', 'SASS / cubit / sasskit / blackwell-isa'),
       P('02_npu_programming/01_overview.html', '导读 · NPU 与 CUDA 生态对照', '导读', '昇腾世界一页通', 'NPU 14 个子模块'),
       R('CUDA 流 / SIMT vs Tile-Based / nvbandwidth 调优', UP + '02_gpu_programming/README.md', '进阶编程向，读原文即可（第 1 课已建 SIMT 直觉；上游自带 GPU 显存可视化）'),
       P('02_dpu_programming/01_overview.html', '加餐 · DPU / BlueField 一页通', '加餐', '三种形态 · DOCA 服务 · SuperNIC · 在 AI 集群里管什么', 'DPU / BlueField-3 / DOCA / SuperNIC'),
@@ -107,6 +109,8 @@
       P('09_inference_system/11_engine_choice.html', '加餐 · 推理引擎三选一', '加餐', 'vLLM / SGLang / TensorRT-LLM：点场景看推荐 + 共同地基', '部署实践'),
       P('09_inference_system/12_serving_control_plane.html', '加餐 · 推理控制面', '加餐', '一个请求的 7 跳 · llm-d / Dynamo / AIBrix / Kthena / KServe 分工', 'Agent serving / Gateway 路由源码对照 / llm-d 调度'),
       P('09_inference_system/13_eval_release_loop.html', '加餐 · 评测与发布闭环', '加餐', '发布门禁模拟器 · 四类指标 · trace 与最小闭环', '离线评测 / 灰度发布 / 可观测闭环'),
+      P('09_inference_system/14_osdi2026.html', '加餐 · OSDI 2026 论文地图', '加餐', '12 篇四条线 · KV 容量问题空间五方向 · 标题机制与真实收益的错位', 'OSDI 2026 / Strata / ECHO / DirectKV / LMetric / Prism'),
+      P('09_inference_system/15_moe_consumer.html', '加餐 · 消费级 GPU 跑 753B MoE', '加餐', '压权重 / 借算力 / 压缓存 / 连卡 四层方法栈 · 位精确验证纪律', 'vLLM-Moet / trellis-kv / 消费级 MoE'),
       R('参考设计 15 篇 / 部署实践 / DeepSeek 专题', UP + '09_inference_system/reference_design/README.md', '工程参考文档集，概念基础各课已覆盖，读原文即可'),
       R('手搓系列（BPE / RoPE / Attention / KV Cache / MLA）', UP + 'hand_roll_series.md', '百行级 numpy 从零搓机制，数字全部实测可复现——第 3 课与 KV 容量页的硬核底座'),
       R('SOSP 2026 论文精读（九篇 + CXL 四篇）', UP + '09_inference_system/sosp2026/README.md', '学术前沿向，读原文即可')
@@ -162,8 +166,8 @@
       'ml_basics/02_neural_network.html', 'ml_basics/03_rl_basics.html' ] },
     { n: '1', name: '硬件与芯片', goal: '看懂一块卡、它的总线和三条芯片路线', pages: [
       '01_hardware_architecture/03_pcie_cxl.html', '01_hardware_architecture/05_nvlink.html',
-      '01_hardware_architecture/04_gpudirect.html', '01_hardware_architecture/06_chips.html',
-      '02_gpu_programming/01_cuda_primer.html', '02_npu_programming/01_overview.html' ] },
+      '01_hardware_architecture/04_gpudirect.html', '01_hardware_architecture/09_gpudirect_rdma.html', '01_hardware_architecture/06_chips.html',
+      '02_gpu_programming/01_cuda_primer.html', '02_gpu_programming/02_sass_primer.html', '02_npu_programming/01_overview.html' ] },
     { n: '2', name: '单机运维', goal: 'nvidia-smi 时代基本功，亲手排障与自动巡检', pages: [
       '03_ai_cluster_ops/01_gpu_ops.html', '03_ai_cluster_ops/02_gpu_troubleshoot_sim.html',
       '03_ai_cluster_ops/05_gpu_health_selfheal.html' ] },
@@ -186,7 +190,8 @@
       '09_inference_system/04_batching_attention.html', '09_inference_system/09_pd_disaggregation.html',
       '09_inference_system/10_spec_quant.html', '09_inference_system/06_vllm_overview.html',
       '09_inference_system/07_sglang_overview.html', '09_inference_system/08_kv_systems.html',
-      '09_inference_system/11_engine_choice.html', '09_inference_system/12_serving_control_plane.html', '09_inference_system/13_eval_release_loop.html' ] },
+      '09_inference_system/11_engine_choice.html', '09_inference_system/12_serving_control_plane.html', '09_inference_system/13_eval_release_loop.html',
+      '09_inference_system/14_osdi2026.html', '09_inference_system/15_moe_consumer.html' ] },
     { n: '6', name: '成本与容量', goal: '用 CFO 的语言说话：$/token、并发上限、四层指标', pages: [
       '09_inference_system/03_kv_capacity_calc.html', '09_inference_system/05_cost_calc.html', 'interview/03_metrics.html' ] },
     { n: '7', name: '应用层与扩展阅读', goal: 'RAG / Agent 深水区、编译器、外部教程与其他章导读', pages: [

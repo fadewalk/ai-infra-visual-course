@@ -70,5 +70,6 @@
   </div>
 
   <div class="foot">
+    <p style="margin:0 0 12px">前沿：<a href="/09_inference_system/14_osdi2026/">OSDI 2026 论文地图</a>——Strata 分层缓存 / ECHO 动态卸载 / DirectKV 零拷贝 / Prism 显存气球 / LMetric 调度</p>
   </div>
 </div>

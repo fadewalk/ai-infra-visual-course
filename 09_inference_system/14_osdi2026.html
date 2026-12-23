@@ -1,0 +1,337 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>加餐 · OSDI 2026 推理侧 AI Infra 论文地图 —— 12 篇论文，一条主线</title>
+<meta name="description" content="OSDI 2026 推理侧 12 篇论文的路线图：KV 容量问题空间的五个方向、五个系统答案、标题机制与真实收益的错位，以及选型方法。">
+<style>
+  :root{
+    --bg:#f6f7f9; --fg:#1a1d23; --muted:#5c6470; --card:#ffffff; --border:#e2e5ea;
+    --blue:#2563eb; --green:#059669; --orange:#d97706; --red:#dc2626; --purple:#7c3aed; --chip:#eef1f5;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{ --bg:#1b212b; --fg:#dce2ea; --muted:#9aa5b1; --card:#242c38; --border:#3b4654; --chip:#2b3440; }
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--fg);font-family:system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;line-height:1.7}
+  .wrap{max-width:1020px;margin:0 auto;padding:20px 16px 72px}
+  a{color:var(--blue)}
+  .crumbs{font-size:13px;color:var(--muted);margin-bottom:14px}
+  .crumbs a{color:var(--muted)}
+  h1{font-size:26px;margin:6px 0 4px}
+  .subtitle{color:var(--muted);margin:0 0 24px}
+  h2{font-size:19px;margin:36px 0 12px;border-left:4px solid var(--purple);padding-left:10px}
+  h3{font-size:15px;margin:18px 0 8px}
+  .stage{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:18px;margin:12px 0}
+  .note{font-size:13px;color:var(--muted);margin:8px 0 0}
+  .kpis{display:grid;gap:10px;grid-template-columns:repeat(2,1fr);margin:10px 0}
+  @media(min-width:760px){.kpis{grid-template-columns:repeat(4,1fr)}}
+  .kpi{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:12px 14px}
+  .kpi b{display:block;font-size:22px;color:var(--purple)}
+  .kpi span{font-size:12px;color:var(--muted)}
+  .ctl{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
+  button{font:inherit;cursor:pointer;border:1px solid var(--border);background:var(--card);color:var(--fg);border-radius:8px;padding:6px 14px}
+  button:hover{border-color:var(--purple)}
+  button.on{background:var(--purple);border-color:var(--purple);color:#fff}
+  .cards{display:grid;gap:10px;grid-template-columns:1fr}
+  @media(min-width:820px){.cards{grid-template-columns:repeat(2,1fr)}}
+  .pcard{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:12px 14px;display:flex;gap:12px}
+  .pcard .num{font-size:12px;color:var(--muted);min-width:28px;padding-top:2px}
+  .pcard h4{margin:0 0 2px;font-size:14px}
+  .pcard .org{font-size:12px;color:var(--muted);margin:0 0 6px}
+  .pcard .one{font-size:13px;margin:0 0 6px}
+  .pcard .metric{font-size:12px;color:var(--green);border-top:1px dashed var(--border);padding-top:6px}
+  .tag{display:inline-block;font-size:11px;padding:1px 8px;border-radius:999px;background:var(--chip);color:var(--muted);margin-right:6px}
+  .tag.kv{color:var(--purple)}
+  .tag.io{color:var(--orange)}
+  .tag.comp{color:var(--blue)}
+  .tag.moe{color:var(--green)}
+  svg.principle{width:100%;height:auto;display:block;margin:4px 0 2px}
+  table{width:100%;border-collapse:collapse;font-size:13px}
+  th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--border);vertical-align:top}
+  th{color:var(--muted);font-weight:500;font-size:12px}
+  .grid2{display:grid;gap:12px;grid-template-columns:1fr}
+  @media(min-width:760px){.grid2{grid-template-columns:repeat(2,1fr)}}
+  .kcard{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:12px 14px}
+  .kcard h4{margin:0 0 6px;font-size:14px;color:var(--purple)}
+  .kcard .def{font-size:13px;margin:0 0 8px}
+  .kcard .ana{font-size:12px;color:var(--muted);border-top:1px dashed var(--border);padding-top:6px;margin:0}
+  .quiz{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:14px 16px;margin:10px 0}
+  .quiz p{margin:0 0 10px;font-size:14px}
+  .opt{display:block;width:100%;text-align:left;margin:6px 0;padding:8px 12px}
+  .opt.ok{border-color:var(--green);background:color-mix(in srgb,var(--green) 10%, var(--card))}
+  .opt.no{border-color:var(--red)}
+  .why{font-size:12.5px;color:var(--muted);margin:6px 0 0;display:none}
+  .foot{font-size:13px;color:var(--muted);border-top:1px solid var(--border);margin-top:40px;padding-top:16px}
+  .foot ul{margin:6px 0 16px;padding-left:20px}
+  .foot li{margin:4px 0}
+  .nav{display:flex;justify-content:space-between;font-size:13px;margin-top:12px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="crumbs"><a href="../index.html">首页</a> / 推理系统 / 加餐 · OSDI 2026 论文地图</div>
+  <h1>加餐 · OSDI 2026 推理侧 AI Infra 论文地图</h1>
+  <p class="subtitle">十二篇论文，一条主线：介质错配。HBM 装不下的东西放低一层，系统专门为层与层之间的带宽差做补偿。</p>
+
+  <div class="stage">
+    <h3 style="margin-top:0">一句话结论</h3>
+    <ul style="margin:0;padding-left:20px;font-size:13.5px">
+      <li>OSDI '26 全场 137 篇里约 40 篇是 AI 论文（八个 AI 专场），本页只讲推理侧选出的 <b>12 篇</b>：KV 与推理服务 5 篇、GPU I/O 1 篇、GPU 编译 2 篇、MoE 与检索 4 篇。</li>
+      <li>KV 线的真正问题是<b>一个乘法</b>：总量 = 单 token 大小 × 保留 token 数；解空间有五个正交方向，<b>五篇论文全挤在搬运/分配/路由三个方向上</b>，更便宜的模型侧和数据侧反而没写。</li>
+      <li>读这批论文要守一条纪律：<b>标题机制 ≠ 实际收益主因素</b>。ECHO 卖预取，收益来自抬并发（预取只值 4%）；LMetric 卖乘法分数，真正干活的是指标选型。</li>
+    </ul>
+  </div>
+
+  <h2>一、十二篇论文，四条线</h2>
+  <div class="kpis">
+    <div class="kpi"><b>12</b><span>推理侧精读论文</span></div>
+    <div class="kpi"><b>4</b><span>条线：KV / GPU I/O / 编译 / MoE 检索</span></div>
+    <div class="kpi"><b>~29%</b><span>全场 AI 论文占比（40 / 137）</span></div>
+    <div class="kpi"><b>6 / 12</b><span>带生产或部署背景声明</span></div>
+  </div>
+  <div class="stage">
+    <div class="ctl" id="lineCtl">
+      <button class="on" data-line="all" type="button">全部 12 篇</button>
+      <button data-line="kv" type="button">KV 与推理服务 · 5</button>
+      <button data-line="io" type="button">GPU I/O · 1</button>
+      <button data-line="comp" type="button">GPU 编译 · 2</button>
+      <button data-line="moe" type="button">MoE 推理与检索 · 4</button>
+    </div>
+    <div class="cards" id="paperCards">
+      <div class="pcard" data-line="kv"><div class="num">01</div><div>
+        <h4>Strata</h4><p class="org">Stanford + NVIDIA · 分层上下文缓存</p>
+        <p class="one"><span class="tag kv">KV</span>把 KV 分层到 host 与外存，布局解耦：GPU 池 layer-first，外存 page-first。</p>
+        <p class="metric">平均 TTFT 5.03 s → 2.42 s；CPU→GPU 持续带宽 19.4 → 150.5 GB/s</p></div></div>
+      <div class="pcard" data-line="kv"><div class="num">02</div><div>
+        <h4>ECHO</h4><p class="org">上交大 + 华为 · NSA 模型的 KV 卸载</p>
+        <p class="one"><span class="tag kv">KV</span>把逐层驱逐与召回改写成定长张量，塞进同一个 CUDA graph；无损预取只是二阶贡献。</p>
+        <p class="metric">吞吐 2.15×（主因：有效 batch 抬升）；预取端到端只 +4%</p></div></div>
+      <div class="pcard" data-line="kv"><div class="num">03</div><div>
+        <h4>DirectKV</h4><p class="org">Univ. of Virginia · 零拷贝 KV 卸载</p>
+        <p class="one"><span class="tag kv">KV</span>在 GH200/GB200 的 NVLink-C2C 上让 attention 直读 CPU 内存，真功夫是访存模式重排。</p>
+        <p class="metric">L2 命中 32% → 75%；CPU→GPU 流量 33.5 GB → 0.4 GB</p></div></div>
+      <div class="pcard" data-line="kv"><div class="num">04</div><div>
+        <h4>LMetric</h4><p class="org">上交大 + 阿里 · 请求调度</p>
+        <p class="one"><span class="tag kv">KV</span>两个指标相乘当路由分数：新 prefill token 数 × 当前 batch 大小，免调参。</p>
+        <p class="metric">对 vLLM-v1 平均 TTFT 降 92%；指标选型贡献比乘法更大</p></div></div>
+      <div class="pcard" data-line="kv"><div class="num">05</div><div>
+        <h4>Prism</h4><p class="org">UCLA + Berkeley + 字节 · 显存气球</p>
+        <p class="one"><span class="tag kv">KV</span>用 CUDA VMM 做跨引擎的显存气球：虚拟地址先占位，物理页按需懒惰映射。</p>
+        <p class="metric">99% SLO 下多扛 3.5× 请求；对接 SGLang 只改 22 行</p></div></div>
+      <div class="pcard" data-line="io"><div class="num">06</div><div>
+        <h4>CoPilotIO</h4><p class="org">港科大（广州）+ 上科大 · GPU 主动 I/O</p>
+        <p class="one"><span class="tag io">I/O</span>GPU 保留发起权，把「等完成」交给 CPU 轮询：SQ 留显存，CQ 进主机内存。</p>
+        <p class="metric">24 个 SM 打满 25 GB/s；BaM / AGILE 要 72 个以上 SM</p></div></div>
+      <div class="pcard" data-line="comp"><div class="num">07</div><div>
+        <h4>MPK</h4><p class="org">CMU + NVIDIA · Mega-Kernel 编译</p>
+        <p class="one"><span class="tag comp">编译</span>把 multi-GPU 推理整张计算图编成单个 persistent kernel，取消 kernel 边界本身。</p>
+        <p class="metric">每 token 293 个 kernel → 1 个；kernel 内调度只占 0.28% 时间</p></div></div>
+      <div class="pcard" data-line="comp"><div class="num">08</div><div>
+        <h4>Twill</h4><p class="org">Stanford + NVIDIA · 流水线调度</p>
+        <p class="one"><span class="tag comp">编译</span>把软件流水与 warp 特化联合写成约束求解，可证明最优，还能复现 FA3/FA4 的专家调度。</p>
+        <p class="metric">Hopper 达官方 1% 以内；但约束最优 ≠ 端到端最优</p></div></div>
+      <div class="pcard" data-line="moe"><div class="num">09</div><div>
+        <h4>Local MoE</h4><p class="org">清华 + 行云集成电路 · 本地 MoE 推理</p>
+        <p class="one"><span class="tag moe">MoE</span>消费级 CPU + GPU 混合：CPU DRAM 当权重仓库，流式 prefill + FP8 AVX-512 内核。</p>
+        <p class="metric">DeepSeek-R1 671B 本地 decode 21.5 tokens/s</p></div></div>
+      <div class="pcard" data-line="moe"><div class="num">10</div><div>
+        <h4>BatchGen</h4><p class="org">Edinburgh + 腾讯 · 批量推理架构</p>
+        <p class="one"><span class="tag moe">MoE</span>序列协程模型：每条序列成为可独立调度的单元，扛住批量负载的极端波动。</p>
+        <p class="metric">并发 8–16 → 1800+；Kimi-K2 与 R1 671B 全基线 OOM，它唯一能跑</p></div></div>
+      <div class="pcard" data-line="moe"><div class="num">11</div><div>
+        <h4>Helmsman</h4><p class="org">华东师大 + 小红书 · 全闪 ANNS</p>
+        <p class="one"><span class="tag moe">检索</span>全闪服务器上的聚类向量检索：用户态存储栈 + GPU 加速建图，厂内生产账本。</p>
+        <p class="metric">约 40 台全闪替换 35,000 核 + 0.35 PB DRAM</p></div></div>
+      <div class="pcard" data-line="moe"><div class="num">12</div><div>
+        <h4>FlowANN</h4><p class="org">上交大 · 十亿级 GPU 向量检索</p>
+        <p class="one"><span class="tag moe">检索</span>把图遍历的 step 级依赖拆成 node 级，边取回卸载到 CPU 内存流水化。</p>
+        <p class="metric">recall@10=0.9 下对聚类系 4.08–8.41×；「172.6×」正文无出处</p></div></div>
+    </div>
+  </div>
+
+  <h2>二、KV Cache 的问题空间：一个乘法，五个方向</h2>
+  <p class="note" style="margin-bottom:8px">KV 的总占用 = <b>单 token 大小 × 保留 token 数</b>。模型侧改写第一个乘数，数据侧压缩/淘汰，搬运、分配、路由只改变这张表「放在哪、怎么流动」。</p>
+  <div class="stage">
+    <svg class="principle" viewBox="0 0 960 474" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="KV Cache 问题空间五个方向">
+      <defs>
+        <linearGradient id="g1" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stop-color="#7c3aed" stop-opacity=".14"/><stop offset="1" stop-color="#2563eb" stop-opacity=".10"/>
+        </linearGradient>
+        <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path d="M0 0 L10 5 L0 10 z" fill="#7c3aed"/>
+        </marker>
+        <filter id="sh" x="-10%" y="-10%" width="120%" height="130%">
+          <feDropShadow dx="0" dy="2" stdDeviation="3" flood-color="#000" flood-opacity=".10"/>
+        </filter>
+      </defs>
+
+      <rect x="14" y="14" width="932" height="76" rx="16" fill="url(#g1)" stroke="#c7b8f5"/>
+      <text x="40" y="52" font-size="20" font-weight="700" fill="#3d2a8c">KV 总量 = 单 token 大小 × 保留 token 数</text>
+      <text x="40" y="76" font-size="12.5" fill="#555">MHA ≈ 32 KB/token/层 · GQA 4 KB · MLA ≈ 1.1 KB · CSA/HCA &lt; 0.2 KB（越小越省，但改架构要重训）</text>
+
+      <!-- 5 direction cards -->
+      <g filter="url(#sh)">
+        <rect x="14" y="112" width="176" height="126" rx="14" fill="#fff8ef" stroke="#f0c98a"/>
+        <rect x="196" y="112" width="176" height="126" rx="14" fill="#fff8ef" stroke="#f0c98a"/>
+        <rect x="378" y="112" width="176" height="126" rx="14" fill="#eef6ff" stroke="#9cc4f5"/>
+        <rect x="560" y="112" width="176" height="126" rx="14" fill="#eef6ff" stroke="#9cc4f5"/>
+        <rect x="742" y="112" width="204" height="126" rx="14" fill="#eef6ff" stroke="#9cc4f5"/>
+      </g>
+      <text x="28" y="140" font-size="14" font-weight="700" fill="#8a5a12">模型侧 · 写时定义</text>
+      <text x="28" y="163" font-size="12" fill="#444">改第一个乘数的定义</text>
+      <text x="28" y="186" font-size="12" fill="#444">MHA → GQA → MLA</text>
+      <text x="28" y="206" font-size="12" fill="#444">一次改动，终身受益</text>
+      <text x="28" y="226" font-size="11.5" fill="#999">需重训，便宜但慢</text>
+
+      <text x="210" y="140" font-size="14" font-weight="700" fill="#8a5a12">数据侧 · 降级丢弃</text>
+      <text x="210" y="163" font-size="12" fill="#444">量化压位宽 / 淘汰减行数</text>
+      <text x="210" y="186" font-size="12" fill="#444">误差进 SoftMax 指数放大</text>
+      <text x="210" y="206" font-size="12" fill="#444">Attention Sinks 不能丢</text>
+      <text x="210" y="226" font-size="11.5" fill="#999">有损，但不需要新系统</text>
+
+      <text x="392" y="140" font-size="14" font-weight="700" fill="#1c4f9c">搬运侧 · 放置流动</text>
+      <text x="392" y="163" font-size="12" fill="#444">分层 / 动态卸载 / 零拷贝</text>
+      <text x="392" y="186" font-size="12" fill="#444">OSDI 五篇的主战场</text>
+      <text x="392" y="206" font-size="12" fill="#444">无损，但要付带宽和延迟</text>
+      <text x="392" y="226" font-size="11.5" fill="#999">Strata · ECHO · DirectKV</text>
+
+      <text x="574" y="140" font-size="14" font-weight="700" fill="#1c4f9c">分配侧 · 介质共享</text>
+      <text x="574" y="163" font-size="12" fill="#444">多张表共享同一段显存</text>
+      <text x="574" y="186" font-size="12" fill="#444">谁闲着就把显存让出来</text>
+      <text x="574" y="206" font-size="12" fill="#444">付管理复杂度</text>
+      <text x="574" y="226" font-size="11.5" fill="#999">Prism</text>
+
+      <text x="756" y="140" font-size="14" font-weight="700" fill="#1c4f9c">路由侧 · 位置信号</text>
+      <text x="756" y="163" font-size="12" fill="#444">请求去哪张表（哪台实例）</text>
+      <text x="756" y="186" font-size="12" fill="#444">KV 还没就绪就别派过去</text>
+      <text x="756" y="206" font-size="12" fill="#444">付路由准确性</text>
+      <text x="756" y="226" font-size="11.5" fill="#999">LMetric</text>
+
+      <!-- memory hierarchy -->
+      <text x="14" y="278" font-size="14" font-weight="700" fill="#333">五篇 KV 论文各管哪一层：越往右越慢、越大，装不下就往下一层放</text>
+      <g filter="url(#sh)">
+        <rect x="23" y="292" width="286" height="106" rx="14" fill="#efe9ff" stroke="#b9a4ef"/>
+        <rect x="337" y="292" width="286" height="106" rx="14" fill="#eaf4ff" stroke="#9cc4f5"/>
+        <rect x="651" y="292" width="286" height="106" rx="14" fill="#ffffff" stroke="#cbd5e1"/>
+      </g>
+      <text x="39" y="320" font-size="13.5" font-weight="700" fill="#4c3596">GPU HBM（最快，也最小）</text>
+      <text x="39" y="346" font-size="12" fill="#444">671B 参数吃掉六成显存</text>
+      <text x="39" y="369" font-size="12" fill="#444">100K 上下文只并发 3–4 条</text>
+      <text x="39" y="391" font-size="11.5" fill="#7c6bb0">所有论文的 KV 起点都在这</text>
+
+      <text x="353" y="320" font-size="13.5" font-weight="700" fill="#1c4f9c">Host DRAM（CPU 内存）</text>
+      <text x="353" y="346" font-size="12" fill="#444">ECHO：热 KV 动态卸载到 DRAM</text>
+      <text x="353" y="369" font-size="12" fill="#444">DirectKV：C2C 直读 Host 内存</text>
+      <text x="353" y="391" font-size="11.5" fill="#5b83b8">KV 的一级缓存，比 HBM 便宜得多</text>
+
+      <text x="667" y="320" font-size="13.5" font-weight="700" fill="#333">NVMe SSD（外存，最慢）</text>
+      <text x="667" y="346" font-size="12" fill="#444">Strata：分层 + 布局解耦</text>
+      <text x="667" y="369" font-size="11.5" fill="#444">GPU 读要 layer-first，传输要 page-first</text>
+      <text x="667" y="391" font-size="11.5" fill="#888">放最冷、最省的空间</text>
+
+      <path d="M311 345 L331 345" stroke="#7c3aed" stroke-width="2" marker-end="url(#arr)"/>
+      <path d="M625 345 L645 345" stroke="#7c3aed" stroke-width="2" marker-end="url(#arr)"/>
+
+      <rect x="23" y="410" width="914" height="46" rx="12" fill="#f8fafc" stroke="#cbd5e1" stroke-dasharray="6 4"/>
+      <text x="39" y="431" font-size="12" font-weight="700" fill="#334155">控制面两解（不搬数据，只决定「怎么分」和「谁先跑」）</text>
+      <text x="39" y="449" font-size="11.5" fill="#555">Prism：显存气球，跨模型把闲置显存按需再分配 · LMetric：路由兜底，把 KV 不在本地的请求挡在进入之前</text>
+    </svg>
+    <p class="note">先看完这张图再看论文：五篇 KV 论文全部落在搬运、分配、路由三个方向上；模型侧与数据侧「更便宜」的两个方向反而是拼图之外的正交板块。</p>
+  </div>
+
+  <h2>三、五个答案：三家数据面 + 两家控制面</h2>
+  <div class="stage">
+    <table>
+      <thead><tr><th>系统</th><th>做什么</th><th>标题机制</th><th>真正的主收益因素</th><th>口径提醒</th></tr></thead>
+      <tbody>
+        <tr><td><b>Strata</b></td><td>KV 分层到 host / 外存，布局解耦</td><td>GPU 辅助 I/O</td><td>布局解耦 + 调度与 I/O 联合改造（单加各自 ≤1.8× / 2.3×）</td><td>生产部署无数字</td></tr>
+        <tr><td><b>ECHO</b></td><td>热 KV 动态卸载进 host DRAM</td><td>无损预取</td><td>卸载腾出 HBM，把有效 batch 抬起来；预取端到端只 +4%</td><td>卸载层是 DRAM，无 SSD 路径</td></tr>
+        <tr><td><b>DirectKV</b></td><td>C2C 上 attention 直读 CPU 内存</td><td>零拷贝</td><td>CPU-memory-aware tiling 访存重排（L2 命中 32% → 75%）</td><td>性能主张依赖 NVLink-C2C</td></tr>
+        <tr><td><b>Prism</b></td><td>CUDA VMM 显存气球，跨模型共享</td><td>气球机制</td><td>模型平均七成时间闲置，闲置显存可回收</td><td>10K+ GPU 全是厂商口径</td></tr>
+        <tr><td><b>LMetric</b></td><td>两指标相乘做路由分</td><td>乘法分数</td><td>指标选型：P-token 对比 1−命中率，P95 TTFT 差 42.8%</td><td>灰度与测试床模型不同型号</td></tr>
+      </tbody>
+    </table>
+    <p class="note">记忆法：<b>放哪（DirectKV / Strata）· 怎么搬（ECHO）· 怎么分（Prism）· 谁先跑（LMetric）</b>。</p>
+  </div>
+
+  <h2>四、怎么选：先选方向，再选系统</h2>
+  <div class="grid2">
+    <div class="kcard"><h4>先问两个更便宜的问题</h4>
+      <p class="def">模型能不能换成 MLA / CSA 架构（模型侧，一次改动终身受益）？精度预算允不允许量化与淘汰（数据侧，不需要任何新系统）？</p>
+      <p class="ana">两个方向都用尽了，再上下面这些精密系统。</p></div>
+    <div class="kcard"><h4>压力轻、多模型混部署 → Prism</h4>
+      <p class="def">分配侧：显存按需再分配，引擎零改动（SGLang 只改 22 行）。</p>
+      <p class="ana">成立前提：模型平均七成时间闲置；没有闲置就没有气球。</p></div>
+    <div class="kcard"><h4>压力中等、延迟敏感 → Strata</h4>
+      <p class="def">搬运侧的静态分层：分层与调度一起改，不牺牲单请求延迟。</p>
+      <p class="ana">只做分层不改调度与布局，收益兑现不了。</p></div>
+    <div class="kcard"><h4>压力重、吞吐优先 → ECHO</h4>
+      <p class="def">搬运侧的动态卸载：拿轻载延迟换并发，适合吞吐导向的长上下文。</p>
+      <p class="ana">四个前提：4-bit 量化模型、约 1 TB 主存 pool、80K–100K 上下文、DP8。</p></div>
+    <div class="kcard"><h4>硬件是 C2C 世代 → DirectKV</h4>
+      <p class="def">搬运侧的零拷贝：CPU 内存直接进注意力，省掉整个搬运层。</p>
+      <p class="ana">PCIe 平台上作者自述只是容量扩展手段。</p></div>
+    <div class="kcard"><h4>任何容量方案之上 → LMetric</h4>
+      <p class="def">路由侧兜底：把「KV 不在本地」的请求挡在进入之前。</p>
+      <p class="ana">它不搬 KV，只让 KV 没就绪的请求别被派过去。</p></div>
+  </div>
+
+  <h2>五、读完能带走的三条纪律</h2>
+  <div class="stage">
+    <ol style="margin:0;padding-left:20px;font-size:13.5px">
+      <li><b>摘要数字要到正文找出处</b>：ECHO 预取只值 +4%，DirectKV 的「降 50% 传输」对比是自设的 naive zero-copy，FlowANN 的「172.6×」正文无出处，LMetric 有一处正文与图方向相反。</li>
+      <li><b>厂商口径与论文口径分账</b>：LMetric 的灰度数字、Prism 的 10K+ GPU、Helmsman 的全部生产数字都是厂商口径，证明「能跑」，不代表数字本身可迁移。</li>
+      <li><b>论文与工件的距离是系统性风险</b>：CoPilotIO 公开仓库与论文有五点机制差异（barrier、队列位置、切绑缺席）；BatchGen 的 9.6× 对手是作者复现接入自家 runtime 的版本。复现前先核对版本。</li>
+    </ol>
+  </div>
+
+  <h2>六、小测</h2>
+  <div class="quiz"><p>Q1 · KV Cache 的问题空间有五个方向，OSDI '26 这五篇 KV 论文都落在哪一类？</p>
+    <button class="opt" type="button" data-why="模型侧要改注意力架构并重训，这五篇都不涉及。">模型侧：改注意力架构，把表变省一点</button>
+    <button class="opt" type="button" data-ok="1" data-why="五篇分别在搬运、分配、路由三个方向做系统：分层、卸载、零拷贝、气球、路由。">搬运 / 分配 / 路由三个系统方向</button>
+    <button class="opt" type="button" data-why="数据侧是有损压缩与淘汰，OSDI 五篇里没有这类工作。">数据侧：靠量化压位宽、淘汰减行数</button>
+  </div>
+  <div class="quiz"><p>Q2 · ECHO 的吞吐收益主要来自哪里？</p>
+    <button class="opt" type="button" data-why="论文自己的消融说预取端到端只贡献 +4%。">预取机制（无损预取）本身带来的收益</button>
+    <button class="opt" type="button" data-ok="1" data-why="卸载把 HBM 腾出来，有效 batch 从约 30 抬起来，这才是吞吐 2.15× 的主因。">卸载腾出 HBM，抬升有效 batch</button>
+    <button class="opt" type="button" data-why="ECHO 没有卸载到 SSD，卸载层是 host DRAM。">把 KV 写入 SSD 省出来的显存</button>
+  </div>
+  <div class="quiz"><p>Q3 · 想在 PCIe 机器的通用集群上做长上下文 KV 扩容，哪篇的前提最不成立？</p>
+    <button class="opt" type="button" data-why="ECHO 只要求 host DRAM 池，PCIe 机器可以满足。">ECHO 的热 KV 动态卸载到主存</button>
+    <button class="opt" type="button" data-why="Strata 的分层与布局解耦在 PCIe 外存上本来就是主场。">Strata 的分层缓存加布局解耦</button>
+    <button class="opt" type="button" data-ok="1" data-why="DirectKV 的性能主张全部依赖 NVLink-C2C，作者自述在 PCIe 上只是容量扩展。">DirectKV 零拷贝直读主机内存</button>
+  </div>
+
+  <div class="foot">
+    <b>延伸阅读（上游原文）</b>
+    <ul>
+      <li><a href="https://github.com/ForceInjection/AI-fundamentals/blob/main/09_inference_system/osdi2026/README.md">OSDI 2026 专题门户</a> —— 12 篇清单、候选池、阅读顺序</li>
+      <li><a href="https://github.com/ForceInjection/AI-fundamentals/blob/main/09_inference_system/osdi2026/osdi2026-systems-review.md">十二篇入口综述</a> —— 从 KV 分层到 GPU 副驾驶</li>
+      <li><a href="https://github.com/ForceInjection/AI-fundamentals/blob/main/09_inference_system/osdi2026/kv-capacity-problem-space.md">KV 容量问题空间综述</a> —— 五个方向、五个答案、归因拆解</li>
+    </ul>
+    <b>本站关联</b>：<a href="03_kv_capacity_calc.html">KV 容量计算器</a> · <a href="08_kv_systems.html">KV Cache 分布式系统</a> · <a href="11_engine_choice.html">推理引擎三选一</a> · <a href="../01_hardware_architecture/09_gpudirect_rdma.html">GDRCopy 与 GPUDirect RDMA</a>
+    <div class="nav"><a href="13_eval_release_loop.html">← 加餐 · 评测与发布闭环</a><a href="15_moe_consumer.html">加餐 · 消费级 GPU 跑 MoE →</a></div>
+  </div>
+</div>
+<script>
+(function(){
+  var ctl = document.getElementById('lineCtl');
+  var cards = document.querySelectorAll('#paperCards .pcard');
+  ctl.querySelectorAll('button').forEach(function(b){
+    b.addEventListener('click', function(){
+      ctl.querySelectorAll('button').forEach(function(x){x.classList.remove('on');});
+      b.classList.add('on');
+      var line = b.dataset.line;
+      cards.forEach(function(c){
+        c.style.display = (line === 'all' || c.dataset.line === line) ? '' : 'none';
+      });
+    });
+  });
+})();
+</script>
+<script src="../assets/quiz.js"></script>
+<script src="../assets/nav.js"></script>
+</body>
+</html>

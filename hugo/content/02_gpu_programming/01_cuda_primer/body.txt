@@ -43,8 +43,17 @@
 @media(max-width:720px){
 .lesson .stage{overflow-x:auto}
 }
+.lesson svg.principle,
+.lesson img.principle{width:100%;height:auto;display:block;margin:2px 0;border-radius:10px;border:1px solid var(--border);background:#fff}
 </style>
 <div class="wrap">
+
+  <div class="stage">
+    <h3 style="margin:0 0 8px">CUDA 编程模型：Grid / Block / Thread 与第一个 Kernel</h3>
+    <img class="principle" src="/assets/principles/01_cuda_primer.jpg" alt="CUDA 编程模型信息图：Grid 内含 Block、Block 内含 Thread，全局线程索引 idx = blockIdx.x * blockDim.x + threadIdx.x；CPU 内存 A、B、C 经 cudaMemcpy 搬到 GPU 显存并行做向量加法，流程为 cudaMalloc → cudaMemcpy(H2D) → kernel<<<grid, block>>> → cudaMemcpy(D2H)" width="1344" height="756" loading="lazy">
+    <p class="note">一个 kernel 启动成千上万个线程，每个线程用全局索引认领一个元素；Host 负责搬运与启动，Device 负责并行计算。</p>
+  </div>
+
 
   <h2>一、第一个 Kernel：向量加法</h2>
   <div class="stage">

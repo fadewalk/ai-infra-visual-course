@@ -41,8 +41,17 @@
 @media(max-width:720px){
 .lesson .stage{overflow-x:auto}
 }
+.lesson svg.principle,
+.lesson img.principle{width:100%;height:auto;display:block;margin:2px 0;border-radius:10px;border:1px solid var(--border);background:#fff}
 </style>
 <div class="wrap">
+
+  <div class="stage">
+    <h3 style="margin:0 0 8px">推理控制面：一个请求的七跳</h3>
+    <img class="principle" src="/assets/principles/12_serving_control_plane.jpg" alt="推理控制面信息图：请求七跳 客户端→网关 Gateway→路由器（按前缀/负载路由）→排队 Queue→推理引擎池 vLLM/SGLang→KV Cache 存储→流式返回；控制面四件事 排队与路由、弹性扩缩容、灰度升级、多租户配额" width="1344" height="756" loading="lazy">
+    <p class="note">引擎解决一个实例怎么跑得快，控制面解决几百个实例怎么排队、怎么扩容、怎么升级、怎么不互相饿死。</p>
+  </div>
+
 
   <h2>一、跟一个请求走完 7 跳</h2>
   <div class="stage">

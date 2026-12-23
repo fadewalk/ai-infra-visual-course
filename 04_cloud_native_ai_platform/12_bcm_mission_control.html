@@ -74,6 +74,7 @@
     table{font-size:12px}
     th,td{padding:6px 8px}
   }
+  svg.principle,img.principle{width:100%;height:auto;display:block;margin:2px 0;border-radius:10px;border:1px solid var(--border);background:#fff}
 </style>
 </head>
 <body>
@@ -82,6 +83,13 @@
   <div class="crumbs"><a href="../index.html">← 返回课程目录</a> · 04 云原生 AI 平台 · 认证补全 · 控制面</div>
   <h1>加餐 · BCM 与 Mission Control：AI 集群的裸金属控制面</h1>
   <p class="subtitle">在 K8s 之前，几百台 GPU 节点怎么装系统、分队列、打补丁、看健康。</p>
+
+  <div class="stage">
+    <h3 style="margin:0 0 8px">BCM 与 Mission Control 管理裸金属 GPU 集群</h3>
+    <img class="principle" src="/assets/principles/12_bcm_mission_control.jpg" alt="BCM 与 Mission Control 信息图：Mission Control 仪表盘（监控、告警、容量）→ BCM Head Node（cmsh、镜像仓库、配置管理）→ GPU 节点 1..N，PXE/BMC 装机、固件下发、状态上报；Day-1 装机与配置，Day-2 监控与运维；概念 Node、Category、Image、Provisioning" width="1344" height="756" loading="lazy">
+    <p class="note">裸金属 GPU 集群分 Day-1 装机配置与 Day-2 监控运维：BCM 负责镜像、配置与装机，Mission Control 把监控、告警与容量放到一个仪表盘。</p>
+  </div>
+
 
 <div class="note">📌 认证考纲落点：<b>NCP-AII 3.1 / 3.3</b> · <b>NCP-AIO 域 1（1.1–1.10）与 4.3</b>。对照表见 <a href="../cert/ncp-aio.html">NCP-AIO</a> 与 <a href="../cert/ncp-aii.html">NCP-AII</a>。</div>
 

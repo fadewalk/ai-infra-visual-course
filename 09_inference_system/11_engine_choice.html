@@ -54,6 +54,7 @@
     table{font-size:12px}
     th,td{padding:6px 8px}
   }
+  svg.principle,img.principle{width:100%;height:auto;display:block;margin:2px 0;border-radius:10px;border:1px solid var(--border);background:#fff}
 </style>
 </head>
 <body>
@@ -62,6 +63,13 @@
   <div class="crumbs"><a href="../index.html">← 返回课程目录</a> · 加餐 · 引擎选型 · 承接 vLLM/SGLang 导读 · JD 高频</div>
   <h1>推理引擎三选一</h1>
   <p class="subtitle">JD 常写"熟悉 vLLM / SGLang / TensorRT-LLM 至少其一"。三者不是三选一的宗教问题，而是<b>开源生态 vs 厂商深度优化</b>的两条路线——先点场景看答案，再看对照表。</p>
+
+  <div class="stage">
+    <h3 style="margin:0 0 8px">推理引擎三选一：vLLM / SGLang / TensorRT-LLM</h3>
+    <img class="principle" src="/assets/principles/11_engine_choice.jpg" alt="推理引擎三选一信息图：vLLM 关键词 PagedAttention 开源生态上手最快，SGLang 关键词 RadixAttention 前缀复用调度激进，TensorRT-LLM 关键词 NVIDIA 深度优化极致性能编译适配成本高；三角权衡 生态/性能/成本；决策路径 要生态→vLLM，高并发共享前缀→SGLang，极致压榨 NVIDIA→TensorRT-LLM" width="1344" height="756" loading="lazy">
+    <p class="note">三引擎不是宗教问题：要生态易用选 vLLM，高并发共享前缀选 SGLang，极致压榨 NVIDIA 硬件选 TensorRT-LLM。</p>
+  </div>
+
 
   <h2>一、点你的场景，看推荐</h2>
   <div class="stage">

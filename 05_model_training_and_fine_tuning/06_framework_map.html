@@ -66,6 +66,7 @@
     table{font-size:12px}
     th,td{padding:6px 8px}
   }
+  svg.principle,img.principle{width:100%;height:auto;display:block;margin:2px 0;border-radius:10px;border:1px solid var(--border);background:#fff}
 </style>
 </head>
 <body>
@@ -74,6 +75,13 @@
   <div class="crumbs"><a href="../index.html">← 返回课程目录</a> · 加餐 · 训练框架线 · 承接第 2/6 课 · 对应字节/百度/阿里校招岗</div>
   <h1>训练框架地图</h1>
   <p class="subtitle">JD 写"熟悉 PyTorch、了解 DeepSpeed/Megatron"——第 2 课你已懂训练循环，第 6 课懂并行策略，这一课把<b>策略落到框架名和配置</b>上：谁实现了什么、怎么选、ZeRO 三档差在哪。</p>
+
+  <div class="stage">
+    <h3 style="margin:0 0 8px">训练框架地图与 ZeRO 三档显存账本</h3>
+    <img class="principle" src="/assets/principles/06_framework_map.jpg" alt="训练框架地图信息图：PyTorch 地基 + DeepSpeed/Megatron-LM/FSDP + 编排层 Ray/Kubeflow/Slurm；ZeRO-1 切优化器状态、ZeRO-2 再切梯度、ZeRO-3 再切参数，显存条逐级变短，从每卡 16 份到 1/卡" width="1344" height="756" loading="lazy">
+    <p class="note">显存不够就切：ZeRO-1/2/3 分别切优化器状态、梯度、参数；单机小模型用 FSDP，超大规模用 Megatron + DeepSpeed，调度交给编排层。</p>
+  </div>
+
 
   <h2>一、动手：ZeRO 三档，显存账本怎么变</h2>
   <div class="stage">

@@ -68,6 +68,8 @@
     table{font-size:12px}
     th,td{padding:6px 8px}
   }
+  svg.principle,img.principle{width:100%;height:auto;display:block;margin:2px 0;border-radius:10px;border:1px solid var(--border);background:#fff}
+  .note{font-size:12px;color:var(--muted)}
 </style>
 </head>
 <body>
@@ -76,6 +78,13 @@
   <div class="crumbs"><a href="../index.html">← 返回课程目录</a> · 第 10 课 / 共 14 课 · 建议用时 12 分钟</div>
   <h1>Transformer 拆解</h1>
   <p class="subtitle">第 7 课流程图里那个"Transformer × N 层"的黑盒，今天打开。里面只有两种积木：注意力（词互看）+ 前馈网络（各自加工），剩下的都是辅助件。</p>
+
+  <div class="stage">
+    <h3 style="margin:0 0 8px">一个 Token 走完 Transformer 一层</h3>
+    <img class="principle" src="/assets/principles/02_transformer.jpg" alt="Transformer 层信息图：Token + RoPE 位置编码 → Self-Attention（Q、K、V，softmax(QKᵀ/√d)·V）→ Add & Norm → FFN/SwiGLU → Add & Norm → 进入下一层共 N 层；右侧放大 Q 与每个 K 点积加权求 V" width="1344" height="756" loading="lazy">
+    <p class="note">一层里只有两种积木：注意力让词互看，前馈网络各自加工；残差与 Norm 夹住两块，堆 N 层就是 Transformer。</p>
+  </div>
+
 
   <h2>一、跟一个 token 走完一层</h2>
   <div class="stage">

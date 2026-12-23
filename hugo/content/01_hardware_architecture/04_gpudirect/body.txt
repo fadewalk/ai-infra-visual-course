@@ -47,8 +47,17 @@
 .lesson .ctl{gap:6px}
 .lesson button{padding:7px 12px}
 }
+.lesson svg.principle,
+.lesson img.principle{width:100%;height:auto;display:block;margin:2px 0;border-radius:10px;border:1px solid var(--border);background:#fff}
 </style>
 <div class="wrap">
+
+  <div class="stage">
+    <h3 style="margin:0 0 8px">GPUDirect 三条直通道：P2P / RDMA / Storage</h3>
+    <img class="principle" src="/assets/principles/04_gpudirect.jpg" alt="GPUDirect 三条直通路径信息图：GPU 与 GPU 的 P2P 经 NVLink 或 PCIe、网卡直接读写显存的 RDMA、存储直读显存的 Storage，与绕 CPU 两次拷贝的对照" width="1344" height="756" loading="lazy">
+    <p class="note">同一个思想三种落地：别让 CPU 当二传手。P2P 走 PCIe/NVLink 卡对卡，RDMA 让网卡直接读写显存，Storage 让 NVMe 盘直连显存。</p>
+  </div>
+
 
   <h2>一、动手：数据包赛跑</h2>
   <div class="stage">

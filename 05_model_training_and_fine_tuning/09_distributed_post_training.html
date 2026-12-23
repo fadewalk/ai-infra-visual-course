@@ -94,6 +94,7 @@
   }
   .flow button.n{font:inherit;text-align:left;color:var(--fg);cursor:pointer}
   .flow button.n:hover{border-color:var(--blue)}
+  svg.principle,img.principle{width:100%;height:auto;display:block;margin:2px 0;border-radius:10px;border:1px solid var(--border);background:#fff}
 </style>
 </head>
 <body>
@@ -102,6 +103,13 @@
   <div class="crumbs"><a href="../index.html">← 返回课程目录</a> · 加餐 · 训练与微调 / 分布式与后训练</div>
   <h1>分布式训练与后训练：一张卡放不下之后</h1>
   <p class="subtitle">DP / TP / PP / EP / CP 不是五个名词，而是五个切分维度：切数据、切矩阵、切层、切专家、切序列。切完还要算显存、通信和故障域；后训练再把「训练器 + Rollout 引擎」拼成流水线。</p>
+
+  <div class="stage">
+    <h3 style="margin:0 0 8px">五个切分维度与大模型后训练链路</h3>
+    <img class="principle" src="/assets/principles/09_distributed_post_training.jpg" alt="分布式后训练信息图：DP 切数据、TP 切矩阵、PP 切层、EP 切专家、CP 切序列五个维度；显存账本 权重+梯度+优化器状态+激活值 对比 70B 模型放进 8×80GB；后训练闭环 训练器 Actor → Rollout 引擎 vLLM/SGLang → 奖励评测 → 更新训练器" width="1344" height="756" loading="lazy">
+    <p class="note">一张卡放不下之后，先算显存账再选五个切分维度；后训练里训练器与 Rollout 引擎各司其职，形成生成—评测—更新闭环。</p>
+  </div>
+
 
   <h2>一、先动手：70B 怎么放进 8 张 80GB 卡？</h2>
   <p class="note" style="margin-top:-4px">FP16 权重约 140GB，单卡 80GB 放不下。调 TP/PP 看每卡权重占用；再对照右侧的显存与通信规则理解为什么 TP 放机内。</p>

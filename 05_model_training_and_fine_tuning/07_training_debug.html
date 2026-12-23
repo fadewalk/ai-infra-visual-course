@@ -70,6 +70,7 @@
     th,td{padding:6px 8px}
     .act button{flex:1}
   }
+  svg.principle,img.principle{width:100%;height:auto;display:block;margin:2px 0;border-radius:10px;border:1px solid var(--border);background:#fff}
 </style>
 </head>
 <body>
@@ -78,6 +79,13 @@
   <div class="crumbs"><a href="../index.html">← 返回课程目录</a> · 加餐 · 训练框架线 · 承接第 2/6 课与框架地图 · 对应训练侧 JD 加分项</div>
   <h1>训练作业排障</h1>
   <p class="subtitle">JD 加分项原文："定位并解决过具体的训练问题：<b>收敛、拖尾（straggler）、通信开销、OOM</b>，并能讲清排查过程。"——前几课你已经知道训练<b>应该</b>长什么样，这一页讲它<b>坏掉时</b>怎么修：四类事故，每类一条嫌疑链，按顺序排除。SRE 的排障直觉（先定位域、再二分、拿证据说话）在这里全部复用。</p>
+
+  <div class="stage">
+    <h3 style="margin:0 0 8px">训练作业四类事故排障速查</h3>
+    <img class="principle" src="/assets/principles/07_training_debug.jpg" alt="训练排障信息图：四象限 不收敛/收敛差、拖尾 Straggler、通信开销大、OOM，每格列症状、常见原因、查什么；底部日志示例 step 1200 rank 3 step_time 8.2s 其他卡 1.1s，先查 rank 3 所在节点" width="1344" height="756" loading="lazy">
+    <p class="note">训练挂了先分四类：不收敛、拖尾、通信、OOM；一条日志里哪张卡慢就先查哪个节点——症状 → 原因 → 查什么。</p>
+  </div>
+
 
   <h2>一、动手：训练挂了，从哪个症状入手</h2>
   <div class="stage">

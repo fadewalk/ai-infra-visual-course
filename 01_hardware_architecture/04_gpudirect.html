@@ -69,6 +69,7 @@
     table{font-size:12px}
     th,td{padding:6px 8px}
   }
+  svg.principle,img.principle{width:100%;height:auto;display:block;margin:2px 0;border-radius:10px;border:1px solid var(--border);background:#fff}
 </style>
 </head>
 <body>
@@ -77,6 +78,13 @@
   <div class="crumbs"><a href="../index.html">← 返回课程目录</a> · 加餐 · 硬件与互连 · 承接上一页 PCIe/CXL</div>
   <h1>GPUDirect：绕开 CPU 的三条直通道</h1>
   <p class="subtitle">P2P（卡对卡）、RDMA（网卡对卡）、Storage（盘对卡）——同一个思想的三种落地：<b>别让 CPU 当二传手</b>。点按钮看数据包赛跑。</p>
+
+  <div class="stage">
+    <h3 style="margin:0 0 8px">GPUDirect 三条直通道：P2P / RDMA / Storage</h3>
+    <img class="principle" src="/assets/principles/04_gpudirect.jpg" alt="GPUDirect 三条直通路径信息图：GPU 与 GPU 的 P2P 经 NVLink 或 PCIe、网卡直接读写显存的 RDMA、存储直读显存的 Storage，与绕 CPU 两次拷贝的对照" width="1344" height="756" loading="lazy">
+    <p class="note">同一个思想三种落地：别让 CPU 当二传手。P2P 走 PCIe/NVLink 卡对卡，RDMA 让网卡直接读写显存，Storage 让 NVMe 盘直连显存。</p>
+  </div>
+
 
   <h2>一、动手：数据包赛跑</h2>
   <div class="stage">

@@ -100,6 +100,7 @@
     table{font-size:12px}
     th,td{padding:6px 8px}
   }
+  svg.principle,img.principle{width:100%;height:auto;display:block;margin:2px 0;border-radius:10px;border:1px solid var(--border);background:#fff}
 </style>
 </head>
 <body>
@@ -108,6 +109,13 @@
   <div class="crumbs"><a href="../index.html">← 返回课程目录</a> · 加餐 · 集群运维与通信</div>
   <h1>GPU 节点巡检、自愈与告警治理</h1>
   <p class="subtitle">1000 张卡里每天坏几张是常态。稳定性不是“修得快”，而是让故障自动被发现、被隔离、被验证，并且只给值班的人发一条真正值得看的告警。</p>
+
+  <div class="stage">
+    <h3 style="margin:0 0 8px">GPU 节点巡检、自愈闭环与告警治理</h3>
+    <img class="principle" src="/assets/principles/05_gpu_health_selfheal.jpg" alt="GPU 节点自愈信息图：巡检 DCGM/Xid/ECC/NVLink → 发现故障 → 隔离 cordon → 排空 drain → 修复 reset/reboot/换卡 → 验证 Diag → 回池；告警经去重合并抑制，只给值班发一条 P0 告警" width="1344" height="756" loading="lazy">
+    <p class="note">稳定性不是修得快，而是让故障自动被发现、隔离、验证并回池；告警治理的目标是少告警而不是多告警。</p>
+  </div>
+
 
   <h2>一、先动手：四节点 GPU 池的故障演练</h2>
   <p class="note" style="margin-top:-4px">点一张节点卡片选中目标，再注入故障。观察「采集 → 判定 → 隔离 → 修复 → 验证 → 回池」每一步做了什么；关掉自动隔离/自愈开关，看风险如何变化。</p>

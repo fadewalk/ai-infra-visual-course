@@ -73,8 +73,17 @@
 }
 .lesson .flow button.n{font:inherit;text-align:left;color:var(--fg);cursor:pointer}
 .lesson .flow button.n:hover{border-color:var(--blue)}
+.lesson svg.principle,
+.lesson img.principle{width:100%;height:auto;display:block;margin:2px 0;border-radius:10px;border:1px solid var(--border);background:#fff}
 </style>
 <div class="wrap">
+
+  <div class="stage">
+    <h3 style="margin:0 0 8px">从原始语料到 GPU batch 的五道工位</h3>
+    <img class="principle" src="/assets/principles/08_data_supply_chain.jpg" alt="数据供给链信息图：原始语料 → 清洗去重 → 分词 Tokenize → 打包 Packing/Shuffle → DataLoader 取 batch → GPU；异步预取多级缓冲；GPU 时间四种去处 算/等数据/等通信/空转，高亮等数据扇区" width="1344" height="756" loading="lazy">
+    <p class="note">GPU 有时不是算得慢而是饿着：上游语料要经过五道工位才变成 batch；GPU 等数据时查 DataLoader 吞吐、存储带宽、CPU 解析。</p>
+  </div>
+
 
   <h2>一、先动手：算一笔 Token 账</h2>
   <p class="note" style="margin-top:-4px">调下面的数字，看有效 token、总步数和预计训练时长怎么变。注意：预算按<b>有效 token</b>算，不按原始文件字节。</p>

@@ -52,6 +52,7 @@
     table{font-size:12px}
     th,td{padding:6px 8px}
   }
+  svg.principle,img.principle{width:100%;height:auto;display:block;margin:2px 0;border-radius:10px;border:1px solid var(--border);background:#fff}
 </style>
 </head>
 <body>
@@ -60,6 +61,13 @@
   <div class="crumbs"><a href="../index.html">← 返回课程目录</a> · 系列导读 · KV 系统三兄弟</div>
   <h1>LMCache / Mooncake / Tair 一页通</h1>
   <p class="subtitle">当单机 KV 装不下、跨实例想复用，KV Cache 就从"引擎内组件"升级成"分布式系统"。三套方案一页分清。</p>
+
+  <div class="stage">
+    <h3 style="margin:0 0 8px">LMCache / Mooncake / Tair：KV 存储层级</h3>
+    <img class="principle" src="/assets/principles/08_kv_systems.jpg" alt="KV 存储层级信息图：四级金字塔 GPU HBM→CPU DRAM→NVMe SSD→远端共享存储 RDMA，带宽递减容量递增；LMCache 把 KV 缓存到 CPU/SSD 跨实例复用，Mooncake 以 KV Cache 为中心的数据面与传输引擎，Tair 基于 Redis 的分布式 KV 缓存服务" width="1344" height="756" loading="lazy">
+    <p class="note">单机装不下、跨实例想复用，KV Cache 就从引擎内组件升级为分布式系统：往下卸载、按需预取、跨实例复用。</p>
+  </div>
+
 
   <h2>一、共同的主线：KV 的存储层级</h2>
   <div class="stage">

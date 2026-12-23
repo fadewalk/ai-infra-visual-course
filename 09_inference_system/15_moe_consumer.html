@@ -45,6 +45,7 @@
   .foot ul{margin:6px 0 16px;padding-left:20px}
   .foot li{margin:4px 0}
   .nav{display:flex;justify-content:space-between;font-size:13px;margin-top:12px}
+  img.principle{width:100%;height:auto;display:block;margin:2px 0;border-radius:10px;border:1px solid var(--border);background:#fff}
 </style>
 </head>
 <body>
@@ -64,64 +65,7 @@
 
   <h2>一、一张图：四层方法栈</h2>
   <div class="stage">
-    <svg class="principle" viewBox="0 0 960 420" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="vLLM-Moet 四层方法栈">
-      <defs>
-        <linearGradient id="top" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stop-color="#eafaf1"/><stop offset="1" stop-color="#e0f2fe"/>
-        </linearGradient>
-        <filter id="sh" x="-10%" y="-10%" width="120%" height="135%">
-          <feDropShadow dx="0" dy="2" stdDeviation="3" flood-color="#000" flood-opacity=".10"/>
-        </filter>
-      </defs>
-
-      <rect x="14" y="14" width="932" height="60" rx="14" fill="url(#top)" stroke="#9ad9bf"/>
-      <text x="36" y="50" font-size="15" font-weight="700" fill="#065f46">一个乘法解不掉的缺口：权重层 + 缓存层 + 带宽层，三层相互纠缠</text>
-
-      <g filter="url(#sh)">
-        <rect x="14" y="90" width="222" height="212" rx="14" fill="#fff" stroke="#9ad9bf"/>
-        <rect x="254" y="90" width="222" height="212" rx="14" fill="#fff" stroke="#93c5fd"/>
-        <rect x="494" y="90" width="222" height="212" rx="14" fill="#fff" stroke="#f0c98a"/>
-        <rect x="734" y="90" width="212" height="212" rx="14" fill="#fff" stroke="#c4b5fd"/>
-      </g>
-
-      <text x="28" y="118" font-size="13.5" font-weight="700" fill="#047857">① 压权重</text>
-      <text x="28" y="144" font-size="12" fill="#444">e2m1 4-bit → 2-bit 平面</text>
-      <text x="28" y="164" font-size="12" fill="#444">每层 3.2 GiB → 1.73 GiB</text>
-      <text x="28" y="190" font-size="12" fill="#444">热池：FP4 delta 层 2 GiB</text>
-      <text x="28" y="210" font-size="12" fill="#444">宿主三级：pinned / mmap / tiered</text>
-      <text x="28" y="236" font-size="12" fill="#444">置信度门 τ=0.60 触发 ~16% 步</text>
-      <text x="28" y="264" font-size="11.5" fill="#999">命中率与精度靠热池 + 重放兜住</text>
-
-      <text x="268" y="118" font-size="13.5" font-weight="700" fill="#1d4ed8">② 借算力</text>
-      <text x="268" y="144" font-size="12" fill="#444">放不下的专家在 CPU 上算</text>
-      <text x="268" y="164" font-size="12" fill="#444">CUDA 图内 mailbox 握手</text>
-      <text x="268" y="190" font-size="12" fill="#444">AVX-512 kernel 逐位复刻</text>
-      <text x="268" y="210" font-size="12" fill="#444">sm_120 MMA 舍入规则</text>
-      <text x="268" y="236" font-size="12" fill="#444">与全 GPU 路径 0 bit 差异</text>
-      <text x="268" y="264" font-size="11.5" fill="#999">单次启动内 0 bit 差异</text>
-
-      <text x="508" y="118" font-size="13.5" font-weight="700" fill="#b45309">③ 压缓存</text>
-      <text x="508" y="144" font-size="12" fill="#444">trellis-kv：4-bit、L=12 状态</text>
-      <text x="508" y="164" font-size="12" fill="#444">每向量 132 B（144 B 的 NVFP4）</text>
-      <text x="508" y="190" font-size="12" fill="#444">KL 0.00385 对 0.00853</text>
-      <text x="508" y="210" font-size="12" fill="#444">冷数据下沉：冷内存 → NVMe</text>
-      <text x="508" y="236" font-size="12" fill="#444">NUMA 绑定落到本地节点</text>
-      <text x="508" y="264" font-size="11.5" fill="#999">单卡 32 GB 跑出原生 1M 上下文</text>
-
-      <text x="748" y="118" font-size="13.5" font-weight="700" fill="#5b21b6">④ 连卡</text>
-      <text x="748" y="144" font-size="12" fill="#444">消费卡没有 NVLink</text>
-      <text x="748" y="164" font-size="12" fill="#444">PCIe 5.0 x16 单向 ~50 GB/s</text>
-      <text x="748" y="190" font-size="12" fill="#444">自写 AllGather：三级递归倍增</text>
-      <text x="748" y="210" font-size="12" fill="#444">DCP 归约：三级超立方</text>
-      <text x="748" y="236" font-size="12" fill="#444">P2P 解锁：关 ACS / GSP 注册表</text>
-      <text x="748" y="264" font-size="11.5" fill="#999">最早发跨 socket 流量只发生一次</text>
-
-      <!-- bottom: discipline -->
-      <rect x="14" y="318" width="932" height="86" rx="14" fill="#fff" stroke="#cbd5e1" stroke-dasharray="6 4"/>
-      <text x="32" y="344" font-size="13.5" font-weight="700" fill="#333">贯穿四层的验证纪律：位精确门 · ABBA 配对基准 · fail-closed · opt-in 开关</text>
-      <text x="32" y="368" font-size="12" fill="#555">每个优化默认关闭，直到实测验证；每次 boot 先过内核校验与位精确求和序；负结果照样写进报告</text>
-      <text x="32" y="390" font-size="12" fill="#555">三个故障出口都选择让错误可见：超时写错误字、重放不收敛直接 fatal、pack 身份不符拒绝加载</text>
-    </svg>
+        <img class="principle" src="/assets/principles/15_moe_consumer.jpg" alt="消费级 GPU 跑 753B MoE 四层方法栈信息图：从下到上 硬件层显存与卡间带宽、权重层量化压缩 INT4/GGUF 与专家卸载、KV Cache 层分页与换出、调度层专家路由与批处理；左侧三个缺口 显存装不下权重、KV Cache 爆掉、卡间带宽不够" width="1344" height="756" loading="lazy">
     <p class="note">同题对打：OSDI '26 的 <a href="14_osdi2026.html">Local MoE</a>（CPU DRAM 当权重仓库、CPU 承担 decode 常态计算） vs vLLM-Moet（压比特留 GPU，CPU 只是溢出路径）。</p>
   </div>
 

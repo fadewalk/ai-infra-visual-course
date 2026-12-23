@@ -94,6 +94,7 @@
   }
   .flow button.n{font:inherit;text-align:left;color:var(--fg);cursor:pointer}
   .flow button.n:hover{border-color:var(--blue)}
+  svg.principle,img.principle{width:100%;height:auto;display:block;margin:2px 0;border-radius:10px;border:1px solid var(--border);background:#fff}
 </style>
 </head>
 <body>
@@ -102,6 +103,13 @@
   <div class="crumbs"><a href="../index.html">← 返回课程目录</a> · 加餐 · 推理系统 / 评测与发布闭环</div>
   <h1>评测、可观测与发布闭环：怎么证明它真的变好了</h1>
   <p class="subtitle">训练指标涨了不等于线上变好；上线没报错也不等于答对了。AI Infra 的下半场是把「离线评测 → 质量门禁 → Registry → 灰度 → 线上 SLO/tracing → 坏例回流」做成一条可重复的闭环。</p>
+
+  <div class="stage">
+    <h3 style="margin:0 0 8px">评测、可观测与发布闭环</h3>
+    <img class="principle" src="/assets/principles/13_eval_release_loop.jpg" alt="评测与发布闭环信息图：离线评测（黄金集+LLM-as-judge）→质量门禁→模型 Registry→灰度发布 5%→50%→100%→线上监控→反馈回离线评测；四个指标面 质量、延迟、成本、安全" width="1344" height="756" loading="lazy">
+    <p class="note">训练指标涨了不等于线上变好，上线没报错也不等于答对了；用离线评测、质量门禁、Registry、灰度与线上监控串成闭环。</p>
+  </div>
+
 
   <h2>一、先动手：发布门禁模拟器</h2>
   <p class="note" style="margin-top:-4px">假设你要把新模型发到线上。调分数变化、P99 变化和安全红线，点“尝试发布”看门禁怎么拦。</p>

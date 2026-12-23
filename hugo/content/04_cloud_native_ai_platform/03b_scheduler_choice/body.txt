@@ -42,8 +42,17 @@
 .lesson .layer{grid-template-columns:1fr}
 .lesson .layer .ln{grid-row:auto}
 }
+.lesson svg.principle,
+.lesson img.principle{width:100%;height:auto;display:block;margin:2px 0;border-radius:10px;border:1px solid var(--border);background:#fff}
 </style>
 <div class="wrap">
+
+  <div class="stage">
+    <h3 style="margin:0 0 8px">K8s GPU 调度的三层拼图</h3>
+    <img class="principle" src="/assets/principles/03b_scheduler_choice.jpg" alt="K8s GPU 调度三层拼图信息图：上层 排队与配额 Kueue；中层 调度到哪台 kube-scheduler + GPU 拓扑 NVLink/NUMA；下层 GPU 共享与虚拟化 HAMi/Volcano 分数卡与 Gang 调度；三个问题 谁来排队、落到哪台、一张卡怎么分；1+1+1 组合" width="1344" height="756" loading="lazy">
+    <p class="note">调度不是四选一：排队配额、落到哪台、一张卡怎么分是三层拼图；生产组合是 1+1+1：排队 + 调度 + 共享。</p>
+  </div>
+
 
   <h2>一、先分清：三个问题，三层拼图</h2>
   <div class="stage">

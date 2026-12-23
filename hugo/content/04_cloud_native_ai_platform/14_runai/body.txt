@@ -46,8 +46,17 @@
 .lesson .stage{overflow-x:auto}
 .lesson button{padding:7px 12px}
 }
+.lesson svg.principle,
+.lesson img.principle{width:100%;height:auto;display:block;margin:2px 0;border-radius:10px;border:1px solid var(--border);background:#fff}
 </style>
 <div class="wrap">
+
+  <div class="stage">
+    <h3 style="margin:0 0 8px">Run:ai GPU 编排层：Cluster / Project / Workload</h3>
+    <img class="principle" src="/assets/principles/14_runai.jpg" alt="Run:ai 信息图：控制面（项目、队列、配额）→K8s 集群→GPU 节点池，K8s 之上的 GPU 编排层；核心对象 Cluster→Project→Workload 与 GPU 配额条；共享粒度 整卡、分片（分数 GPU 显存/算力）、MIG 硬件切分" width="1344" height="756" loading="lazy">
+    <p class="note">Run:ai 是 K8s 之上的 GPU 编排层：在集群之上用 Project 做配额与调度策略，共享粒度有整卡、分数分片与 MIG 硬件切分。</p>
+  </div>
+
 
 <div class="note">📌 认证考纲落点：<b>NCP-AIO 1.12 / 2.3 / 3.2 / 3.4 / 3.6</b>。对照表见 <a href="/cert/ncp-aio/">NCP-AIO</a>。</div>
 

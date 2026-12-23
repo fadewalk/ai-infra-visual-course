@@ -51,8 +51,17 @@
 .lesson .ctl{gap:6px}
 .lesson button{padding:7px 12px}
 }
+.lesson svg.principle,
+.lesson img.principle{width:100%;height:auto;display:block;margin:2px 0;border-radius:10px;border:1px solid var(--border);background:#fff}
 </style>
 <div class="wrap">
+
+  <div class="stage">
+    <h3 style="margin:0 0 8px">PCIe 代际带宽与 CXL 数据通路对比</h3>
+    <img class="principle" src="/assets/principles/03_pcie_cxl.jpg" alt="PCIe 与 CXL 数据通路信息图：PCIe Gen3 到 Gen6 单向带宽递增，与 NVLink 5 900 GB/s 对照；CPU 中转与 GPUDirect 直通两条路径，CXL.mem 内存扩展与缓存一致性" width="1344" height="756" loading="lazy">
+    <p class="note">PCIe 是 CPU 与 GPU 之间的普通公路，Gen5 x16 单向约 64 GB/s，远窄于 NVLink；CXL 在 PCIe 之上加了缓存一致的内存语义，让内存池像本地内存一样被访问。</p>
+  </div>
+
 
   <h2>一、点一代，看带宽差多少</h2>
   <div class="stage">

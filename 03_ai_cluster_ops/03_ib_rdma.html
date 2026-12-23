@@ -62,6 +62,7 @@
     table{font-size:12px}
     th,td{padding:6px 8px}
   }
+  svg.principle,img.principle{width:100%;height:auto;display:block;margin:2px 0;border-radius:10px;border:1px solid var(--border);background:#fff}
 </style>
 </head>
 <body>
@@ -70,6 +71,13 @@
   <div class="crumbs"><a href="../index.html">← 返回课程目录</a> · 加餐 · 集群网络 · 承接 NVLink 页</div>
   <h1>InfiniBand 与 RDMA</h1>
   <p class="subtitle">出了单机就是 IB 的天下：μs 级延迟、无损传输、内核旁路——多机训练"莫名变慢"的答案常在这里。</p>
+
+  <div class="stage">
+    <h3 style="margin:0 0 8px">InfiniBand 与 RDMA：内核旁路、零拷贝</h3>
+    <img class="principle" src="/assets/principles/03_ib_rdma.jpg" alt="InfiniBand 与 RDMA 内核旁路信息图：传统 TCP/IP 经系统调用与内核协议栈多次拷贝；RDMA 应用直接写网卡 verbs（QP/CQ/MR）读写远端内存，内核旁路、零拷贝、微秒级延迟；下方多机拓扑 GPU → PCIe → HCA → IB 交换机 → HCA → GPU，400Gb/s NDR 约 50GB/s 单向" width="1344" height="756" loading="lazy">
+    <p class="note">出单机后多机训练慢，答案常在网络：RDMA 把内核协议栈旁路掉，IB 原生无损；GPU 数据经 PCIe 交给 HCA，再跨交换机直达对端显存。</p>
+  </div>
+
 
   <h2>一、TCP vs RDMA：两种寄快递的方式</h2>
   <div class="stage">

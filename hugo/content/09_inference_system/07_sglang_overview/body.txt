@@ -18,8 +18,17 @@
 .lesson .ctl{gap:6px}
 .lesson button{padding:7px 12px}
 }
+.lesson svg.principle,
+.lesson img.principle{width:100%;height:auto;display:block;margin:2px 0;border-radius:10px;border:1px solid var(--border);background:#fff}
 </style>
 <div class="wrap">
+
+  <div class="stage">
+    <h3 style="margin:0 0 8px">SGLang 与 RadixAttention：共享前缀只存一份 KV</h3>
+    <img class="principle" src="/assets/principles/07_sglang_overview.jpg" alt="SGLang 信息图：Radix Tree 前缀树共享公共前缀 KV，高亮共享前缀只存一份，叶子是各请求差异后缀；缓存层级 GPU KV 池→Host 内存→远端存储；cache-aware 调度优先复用已有前缀请求；与 vLLM 差异 前缀复用、激进调度、前端 DSL" width="1344" height="756" loading="lazy">
+    <p class="note">SGLang 的招牌是 RadixAttention：把公共前缀组织成树，共享前缀只存一份 KV；配合 cache-aware 调度优先复用已有前缀的请求。</p>
+  </div>
+
 
   <h2>一、它和 vLLM 的三个差异点</h2>
   <div class="stage" style="padding:0;overflow:auto">

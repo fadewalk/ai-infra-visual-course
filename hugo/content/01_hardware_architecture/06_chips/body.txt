@@ -27,8 +27,17 @@
 .lesson .ctl{gap:6px}
 .lesson button{padding:7px 12px}
 }
+.lesson svg.principle,
+.lesson img.principle{width:100%;height:auto;display:block;margin:2px 0;border-radius:10px;border:1px solid var(--border);background:#fff}
 </style>
 <div class="wrap">
+
+  <div class="stage">
+    <h3 style="margin:0 0 8px">TPU / GPGPU / NPU 三条芯片路线对比</h3>
+    <img class="principle" src="/assets/principles/06_chips.jpg" alt="AI 芯片路线对比信息图：通用 GPGPU（NVIDIA CUDA 生态）、专用 TPU（脉动阵列、XLA）、国产 NPU（昇腾 AI Core、CANN 栈），对比通用性、专用性与软件生态三角取舍" width="1344" height="756" loading="lazy">
+    <p class="note">通用性、专用性、软件生态组成三角取舍：GPGPU 靠生态与通用性，TPU 靠专用矩阵阵列换能效，NPU 走国产自主与 CANN 栈。</p>
+  </div>
+
 
   <h2>一、一张表看三条路线</h2>
   <div class="stage" style="padding:0;overflow:auto">

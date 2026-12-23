@@ -21,6 +21,7 @@
 .lesson .foot{font-size:13px;color:var(--muted);border-top:1px solid var(--border);margin-top:40px;padding-top:16px}
 .lesson .foot ul{margin:6px 0 16px;padding-left:20px}
 .lesson .foot li{margin:4px 0}
+.lesson img.principle{width:100%;height:auto;display:block;margin:2px 0;border-radius:10px;border:1px solid var(--border);background:#fff}
 </style>
 <div class="wrap">
 
@@ -35,107 +36,7 @@
 
   <h2>一、一张图：两条直通显存的路</h2>
   <div class="stage">
-    <svg class="principle" viewBox="0 0 960 520" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="GDRCopy 与 GPUDirect RDMA 两条直通显存的路径">
-      <defs>
-        <linearGradient id="hbm" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stop-color="#ede9fe"/><stop offset="1" stop-color="#dbeafe"/>
-        </linearGradient>
-        <marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
-          <path d="M0 0 L10 5 L0 10 z" fill="#475569"/>
-        </marker>
-        <marker id="ar2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
-          <path d="M0 0 L10 5 L0 10 z" fill="#d97706"/>
-        </marker>
-        <marker id="ar3" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
-          <path d="M0 0 L10 5 L0 10 z" fill="#2563eb"/>
-        </marker>
-        <filter id="sh" x="-10%" y="-10%" width="120%" height="135%">
-          <feDropShadow dx="0" dy="2" stdDeviation="3" flood-color="#000" flood-opacity=".10"/>
-        </filter>
-      </defs>
-
-      <!-- lane 1 -->
-      <rect x="12" y="12" width="936" height="246" rx="16" fill="#fffaf1" stroke="#f0d3a6"/>
-      <text x="32" y="44" font-size="15" font-weight="700" fill="#8a5a12">方向 A · CPU 直访显存：GDRCopy（经 PCIe BAR1）</text>
-
-      <g filter="url(#sh)">
-        <rect x="32" y="64" width="196" height="78" rx="12" fill="#fff" stroke="#f0c98a"/>
-        <rect x="280" y="64" width="196" height="78" rx="12" fill="#fff" stroke="#f0c98a"/>
-        <rect x="528" y="64" width="196" height="78" rx="12" fill="url(#hbm)" stroke="#b9a4ef"/>
-        <rect x="770" y="64" width="160" height="78" rx="12" fill="#fff" stroke="#cbd5e1"/>
-      </g>
-      <text x="46" y="90" font-size="13" font-weight="700" fill="#333">CPU 用户态</text>
-      <text x="46" y="110" font-size="11.5" fill="#555">普通 load / store（bar1_ptr）</text>
-      <text x="46" y="128" font-size="11.5" fill="#555">+ gdr_copy_to_mapping</text>
-
-      <text x="294" y="90" font-size="13" font-weight="700" fill="#333">gdrdrv 内核模块</text>
-      <text x="294" y="110" font-size="11.5" fill="#555">gdr_pin_buffer 钉页表</text>
-      <text x="294" y="128" font-size="11.5" fill="#555">gdr_map 映射 · 自动判 WC</text>
-
-      <text x="542" y="90" font-size="13" font-weight="700" fill="#4c3596">GPU 显存（HBM）</text>
-      <text x="542" y="110" font-size="11.5" fill="#555">只接受 cudaMalloc 家族</text>
-      <text x="542" y="128" font-size="11.5" fill="#555">GPU 页固定 64 KiB</text>
-
-      <text x="784" y="90" font-size="13" font-weight="700" fill="#333">PCIe BAR1 窗口</text>
-      <text x="784" y="110" font-size="11.5" fill="#555">Ampere 起 128 GiB</text>
-      <text x="784" y="128" font-size="11.5" fill="#555">整段显存可寻址</text>
-
-      <path d="M228 103 L274 103" stroke="#475569" stroke-width="2" marker-end="url(#ar)"/>
-      <path d="M476 103 L522 103" stroke="#475569" stroke-width="2" marker-end="url(#ar)"/>
-      <path d="M724 103 L764 103" stroke="#475569" stroke-width="2" marker-end="url(#ar)"/>
-
-      <rect x="32" y="162" width="520" height="86" rx="12" fill="#fff" stroke="#f0c98a" stroke-dasharray="6 4"/>
-      <text x="46" y="183" font-size="12" fill="#8a5a12">生命周期：gdr_open → pin（一次）→ gdr_map（一次）→ CPU 直访零 API 开销</text>
-      <text x="46" y="202" font-size="12" fill="#555">→ unmap → unpin → close（释放 BAR1 offset）</text>
-      <text x="46" y="221" font-size="12" fill="#555">写路径：non-temporal store + fence 收尾（WC 缓冲刷下去）</text>
-      <text x="46" y="239" font-size="12" fill="#555">失败典型：pin 非 cudaMalloc 内存；反复 pin 不释放耗尽 BAR1 offset</text>
-
-      <rect x="570" y="162" width="360" height="86" rx="12" fill="#fff" stroke="#e7c5c5"/>
-      <text x="584" y="183" font-size="12.5" font-weight="700" fill="#b91c1c">读写不对称（本机实测）</text>
-      <text x="584" y="203" font-size="12" fill="#555">写 GPU 14,864 MB/s（B200 22,360）</text>
-      <text x="584" y="222" font-size="12" fill="#555">读 GPU 633 MB/s（B200 890）</text>
-      <text x="584" y="241" font-size="12" fill="#555">往返标志位 2.4 µs</text>
-
-      <!-- lane 2 -->
-      <rect x="12" y="272" width="936" height="238" rx="16" fill="#f4f8ff" stroke="#b9d2f5"/>
-      <text x="32" y="304" font-size="15" font-weight="700" fill="#1c4f9c">方向 B · 网卡直读写显存：GPUDirect RDMA（经 nvidia-peermem）</text>
-
-      <g filter="url(#sh)">
-        <rect x="32" y="322" width="168" height="82" rx="12" fill="#fff" stroke="#9cc4f5"/>
-        <rect x="228" y="322" width="180" height="82" rx="12" fill="#fff" stroke="#9cc4f5"/>
-        <rect x="436" y="322" width="196" height="82" rx="12" fill="#fff" stroke="#9cc4f5"/>
-        <rect x="660" y="322" width="270" height="82" rx="12" fill="url(#hbm)" stroke="#b9a4ef"/>
-      </g>
-      <text x="46" y="348" font-size="13" font-weight="700" fill="#333">应用 / NCCL</text>
-      <text x="46" y="368" font-size="11.5" fill="#555">ibv_reg_mr(pd,</text>
-      <text x="46" y="386" font-size="11.5" fill="#555">cuda_ptr, size, flags)</text>
-
-      <text x="242" y="348" font-size="13" font-weight="700" fill="#333">ib_core · ib_umem</text>
-      <text x="242" y="368" font-size="11.5" fill="#555">get_user_pages 处理不了</text>
-      <text x="242" y="386" font-size="11.5" fill="#555">改轮询 peer-memory client</text>
-
-      <text x="450" y="348" font-size="13" font-weight="700" fill="#333">nvidia-peermem 模块</text>
-      <text x="450" y="368" font-size="11.5" fill="#555">acquire 认领 → get_pages</text>
-      <text x="450" y="386" font-size="11.5" fill="#555">→ dma_map_pages 给 NIC</text>
-
-      <text x="674" y="348" font-size="13" font-weight="700" fill="#4c3596">GPU 显存（HBM）</text>
-      <text x="674" y="368" font-size="11.5" fill="#555">NIC 读写直达显存，不经 host 内存</text>
-      <text x="674" y="386" font-size="11.5" fill="#555">cudaFree → invalidate → MR 失效</text>
-
-      <path d="M200 363 L222 363" stroke="#2563eb" stroke-width="2" marker-end="url(#ar3)"/>
-      <path d="M408 363 L430 363" stroke="#2563eb" stroke-width="2" marker-end="url(#ar3)"/>
-      <path d="M632 363 L654 363" stroke="#2563eb" stroke-width="2" marker-end="url(#ar3)"/>
-
-      <rect x="32" y="418" width="518" height="78" rx="12" fill="#fff" stroke="#9cc4f5" stroke-dasharray="6 4"/>
-      <text x="46" y="442" font-size="12.5" font-weight="700" fill="#1c4f9c">部署四道门（少一道就退化成 GPU→host→NIC 的 staging 拷贝）</text>
-      <text x="46" y="462" font-size="12" fill="#555">① ib_core 导出 peer-mem 符号（MLNX_OFED / DOCA-OFED）② IOMMU 关闭或 passthrough</text>
-      <text x="46" y="480" font-size="12" fill="#555">③ PCIe switch 上 ACS 关闭（VM 相反）④ 同 root complex · 页表粒度 64 KiB</text>
-
-      <rect x="570" y="418" width="360" height="78" rx="12" fill="#fff" stroke="#cbd5e1"/>
-      <text x="584" y="442" font-size="12.5" font-weight="700" fill="#333">谁在用这条链</text>
-      <text x="584" y="462" font-size="12" fill="#555">NCCL 集合通信 · NIXL / Mooncake KV 传输</text>
-      <text x="584" y="480" font-size="12" fill="#555">3FS USRBIO · GPUDirect Storage 同源</text>
-    </svg>
+        <img class="principle" src="/assets/principles/09_gpudirect_rdma.jpg" alt="GDRCopy 与 GPUDirect RDMA 两条直通显存的路：左路 CPU 用户态经 gdrdrv 内核模块与 PCIe BAR1 直访 GPU 显存；右路网卡经 nvidia_peermem 页表直接读写 HBM 显存，附 cudaMemcpy 9.3μs 与读写带宽不对称说明" width="1344" height="756" loading="lazy">
     <p class="note">两者同根：都建立在 <code>nvidia_p2p_get_pages</code> 的 p2p 页表机制上——方向相反，一个是 CPU 经 BAR1 直访，一个是 NIC 经注册的 DMA 地址直访。</p>
   </div>
 

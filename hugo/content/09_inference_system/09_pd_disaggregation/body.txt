@@ -49,8 +49,17 @@
 .lesson .ctl{gap:6px}
 .lesson button{padding:7px 12px}
 }
+.lesson svg.principle,
+.lesson img.principle{width:100%;height:auto;display:block;margin:2px 0;border-radius:10px;border:1px solid var(--border);background:#fff}
 </style>
 <div class="wrap">
+
+  <div class="stage">
+    <h3 style="margin:0 0 8px">Prefill-Decode 分离：两种负载各回各池</h3>
+    <img class="principle" src="/assets/principles/09_pd_disaggregation.jpg" alt="PD 分离信息图：Prefill 池吃算力、一次性处理整段 prompt；Decode 池吃显存带宽、逐 token 串行生成；中间 KV Cache 搬家走 NVLink/RDMA；流程 请求→路由器→Prefill 实例→KV Cache 传输→Decode 实例→流式返回；按比例配池" width="1344" height="756" loading="lazy">
+    <p class="note">Prefill 吃算力、Decode 吃带宽，挤在一张卡上互相拖累；分离后各配各的池，代价是 KV Cache 搬运与调度复杂度。</p>
+  </div>
+
 
   <h2>一、动手：耦合 vs 分离，看负载波形</h2>
   <div class="stage">

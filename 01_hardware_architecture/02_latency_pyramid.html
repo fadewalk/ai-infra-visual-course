@@ -68,6 +68,7 @@
     table{font-size:12px}
     th,td{padding:6px 8px}
   }
+  svg.principle,img.principle{width:100%;height:auto;display:block;margin:2px 0;border-radius:10px;border:1px solid var(--border);background:#fff}
 </style>
 </head>
 <body>
@@ -76,6 +77,13 @@
   <div class="crumbs"><a href="../index.html">← 返回课程目录</a> · 第 5 课 / 共 14 课 · 建议用时 8 分钟</div>
   <h1>AI 基础设施延迟金字塔</h1>
   <p class="subtitle">排障时所有的"慢"，最终都能落到这张图上的一层：算不动、搬不动，还是送不到。点每一层，看它的数字和它"逼出来"的系统设计。</p>
+
+  <div class="stage">
+    <h3 style="margin:0 0 8px">AI 基础设施延迟金字塔：从寄存器到网络</h3>
+    <img class="principle" src="/assets/principles/02_latency_pyramid.jpg" alt="AI 基础设施延迟金字塔信息图：寄存器、L1 共享内存、L2、HBM 显存、NVMe、PCIe、网络逐层延迟与带宽，对应算不动、搬不动、送不到三层问题" width="1344" height="756" loading="lazy">
+    <p class="note">排障时所有的慢都能落到金字塔的一层：越往上越快越贵，越往下容量越大越慢——层与层之间差几个数量级，系统设计就是为每一层做补偿。</p>
+  </div>
+
 
   <h2>一、点一层，看一层</h2>
   <div class="stage">

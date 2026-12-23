@@ -39,8 +39,17 @@
 .lesson .ctl{gap:6px}
 .lesson button{padding:7px 12px}
 }
+.lesson svg.principle,
+.lesson img.principle{width:100%;height:auto;display:block;margin:2px 0;border-radius:10px;border:1px solid var(--border);background:#fff}
 </style>
 <div class="wrap">
+
+  <div class="stage">
+    <h3 style="margin:0 0 8px">NVLink 5 与 NVSwitch：机内 8 卡的全互联拓扑</h3>
+    <img class="principle" src="/assets/principles/01_nvlink.jpg" alt="NVLink 与 NVSwitch 拓扑信息图：DGX 8 卡 NVLink 直连与 NVL72 NVSwitch 全互联对比，单卡 NVLink 5 单向带宽 900 GB/s，机内 GPU 经 NVSwitch 全互联通信" width="1344" height="756" loading="lazy">
+    <p class="note">NVLink 是机内 GPU 点对点的专用高速通道，NVSwitch 把 8～72 张卡做成全互联；TP、EP 这类通信密集并行能否跑快，先看这张网。</p>
+  </div>
+
 
   <h2>一、动手：直连 vs 交换拓扑</h2>
   <div class="stage">

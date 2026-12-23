@@ -83,6 +83,7 @@
     table{font-size:12px}
     th,td{padding:6px 8px}
   }
+  svg.principle,img.principle{width:100%;height:auto;display:block;margin:2px 0;border-radius:10px;border:1px solid var(--border);background:#fff}
 </style>
 </head>
 <body>
@@ -91,6 +92,13 @@
   <div class="crumbs"><a href="../index.html">← 返回课程目录</a> · 加餐 · 云原生 AI 平台</div>
   <h1>1000 节点集群：控制面、镜像分发与可观测性</h1>
   <p class="subtitle">1000 个节点不是“1000 台机器各跑各的”，而是一场控制面 QPS、镜像带宽和指标基数的规模账。会算数量级，才能知道瓶颈会先出现在哪。</p>
+
+  <div class="stage">
+    <h3 style="margin:0 0 8px">千节点 AI 集群的规模账本</h3>
+    <img class="principle" src="/assets/principles/10_large_cluster_scale.jpg" alt="千节点集群规模账本信息图：1000 节点×8 卡=8000 GPU，每天坏几张卡是常态；瓶颈三连 镜像分发 20GB×1000 节点用 P2P/预拉取、调度与心跳 etcd/API Server 压力、可观测性 Metrics/Logs/Traces/Profiling；升级与容灾 分批→灰度→回滚→演练" width="1344" height="756" loading="lazy">
+    <p class="note">规模上千节点，瓶颈先出现在镜像分发、调度心跳与可观测性；升级与容灾靠流程：分批、灰度、回滚、演练。</p>
+  </div>
+
 
   <h2>一、规模账本：把 1000 节点拆成可计算的数字</h2>
   <p class="note" style="margin-top:-4px">拖动下面的参数做数量级估算（模型在页面内实时计算，所有公式与假设都写在卡片里；真实集群以监控实测为准）。</p>

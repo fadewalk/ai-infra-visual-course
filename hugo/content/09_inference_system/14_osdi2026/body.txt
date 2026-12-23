@@ -47,6 +47,7 @@
 .lesson .foot{font-size:13px;color:var(--muted);border-top:1px solid var(--border);margin-top:40px;padding-top:16px}
 .lesson .foot ul{margin:6px 0 16px;padding-left:20px}
 .lesson .foot li{margin:4px 0}
+.lesson img.principle{width:100%;height:auto;display:block;margin:2px 0;border-radius:10px;border:1px solid var(--border);background:#fff}
 </style>
 <div class="wrap">
 
@@ -129,90 +130,7 @@
   <h2>二、KV Cache 的问题空间：一个乘法，五个方向</h2>
   <p class="note" style="margin-bottom:8px">KV 的总占用 = <b>单 token 大小 × 保留 token 数</b>。模型侧改写第一个乘数，数据侧压缩/淘汰，搬运、分配、路由只改变这张表「放在哪、怎么流动」。</p>
   <div class="stage">
-    <svg class="principle" viewBox="0 0 960 474" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="KV Cache 问题空间五个方向">
-      <defs>
-        <linearGradient id="g1" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stop-color="#7c3aed" stop-opacity=".14"/><stop offset="1" stop-color="#2563eb" stop-opacity=".10"/>
-        </linearGradient>
-        <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
-          <path d="M0 0 L10 5 L0 10 z" fill="#7c3aed"/>
-        </marker>
-        <filter id="sh" x="-10%" y="-10%" width="120%" height="130%">
-          <feDropShadow dx="0" dy="2" stdDeviation="3" flood-color="#000" flood-opacity=".10"/>
-        </filter>
-      </defs>
-
-      <rect x="14" y="14" width="932" height="76" rx="16" fill="url(#g1)" stroke="#c7b8f5"/>
-      <text x="40" y="52" font-size="20" font-weight="700" fill="#3d2a8c">KV 总量 = 单 token 大小 × 保留 token 数</text>
-      <text x="40" y="76" font-size="12.5" fill="#555">MHA ≈ 32 KB/token/层 · GQA 4 KB · MLA ≈ 1.1 KB · CSA/HCA &lt; 0.2 KB（越小越省，但改架构要重训）</text>
-
-      <!-- 5 direction cards -->
-      <g filter="url(#sh)">
-        <rect x="14" y="112" width="176" height="126" rx="14" fill="#fff8ef" stroke="#f0c98a"/>
-        <rect x="196" y="112" width="176" height="126" rx="14" fill="#fff8ef" stroke="#f0c98a"/>
-        <rect x="378" y="112" width="176" height="126" rx="14" fill="#eef6ff" stroke="#9cc4f5"/>
-        <rect x="560" y="112" width="176" height="126" rx="14" fill="#eef6ff" stroke="#9cc4f5"/>
-        <rect x="742" y="112" width="204" height="126" rx="14" fill="#eef6ff" stroke="#9cc4f5"/>
-      </g>
-      <text x="28" y="140" font-size="14" font-weight="700" fill="#8a5a12">模型侧 · 写时定义</text>
-      <text x="28" y="163" font-size="12" fill="#444">改第一个乘数的定义</text>
-      <text x="28" y="186" font-size="12" fill="#444">MHA → GQA → MLA</text>
-      <text x="28" y="206" font-size="12" fill="#444">一次改动，终身受益</text>
-      <text x="28" y="226" font-size="11.5" fill="#999">需重训，便宜但慢</text>
-
-      <text x="210" y="140" font-size="14" font-weight="700" fill="#8a5a12">数据侧 · 降级丢弃</text>
-      <text x="210" y="163" font-size="12" fill="#444">量化压位宽 / 淘汰减行数</text>
-      <text x="210" y="186" font-size="12" fill="#444">误差进 SoftMax 指数放大</text>
-      <text x="210" y="206" font-size="12" fill="#444">Attention Sinks 不能丢</text>
-      <text x="210" y="226" font-size="11.5" fill="#999">有损，但不需要新系统</text>
-
-      <text x="392" y="140" font-size="14" font-weight="700" fill="#1c4f9c">搬运侧 · 放置流动</text>
-      <text x="392" y="163" font-size="12" fill="#444">分层 / 动态卸载 / 零拷贝</text>
-      <text x="392" y="186" font-size="12" fill="#444">OSDI 五篇的主战场</text>
-      <text x="392" y="206" font-size="12" fill="#444">无损，但要付带宽和延迟</text>
-      <text x="392" y="226" font-size="11.5" fill="#999">Strata · ECHO · DirectKV</text>
-
-      <text x="574" y="140" font-size="14" font-weight="700" fill="#1c4f9c">分配侧 · 介质共享</text>
-      <text x="574" y="163" font-size="12" fill="#444">多张表共享同一段显存</text>
-      <text x="574" y="186" font-size="12" fill="#444">谁闲着就把显存让出来</text>
-      <text x="574" y="206" font-size="12" fill="#444">付管理复杂度</text>
-      <text x="574" y="226" font-size="11.5" fill="#999">Prism</text>
-
-      <text x="756" y="140" font-size="14" font-weight="700" fill="#1c4f9c">路由侧 · 位置信号</text>
-      <text x="756" y="163" font-size="12" fill="#444">请求去哪张表（哪台实例）</text>
-      <text x="756" y="186" font-size="12" fill="#444">KV 还没就绪就别派过去</text>
-      <text x="756" y="206" font-size="12" fill="#444">付路由准确性</text>
-      <text x="756" y="226" font-size="11.5" fill="#999">LMetric</text>
-
-      <!-- memory hierarchy -->
-      <text x="14" y="278" font-size="14" font-weight="700" fill="#333">五篇 KV 论文各管哪一层：越往右越慢、越大，装不下就往下一层放</text>
-      <g filter="url(#sh)">
-        <rect x="23" y="292" width="286" height="106" rx="14" fill="#efe9ff" stroke="#b9a4ef"/>
-        <rect x="337" y="292" width="286" height="106" rx="14" fill="#eaf4ff" stroke="#9cc4f5"/>
-        <rect x="651" y="292" width="286" height="106" rx="14" fill="#ffffff" stroke="#cbd5e1"/>
-      </g>
-      <text x="39" y="320" font-size="13.5" font-weight="700" fill="#4c3596">GPU HBM（最快，也最小）</text>
-      <text x="39" y="346" font-size="12" fill="#444">671B 参数吃掉六成显存</text>
-      <text x="39" y="369" font-size="12" fill="#444">100K 上下文只并发 3–4 条</text>
-      <text x="39" y="391" font-size="11.5" fill="#7c6bb0">所有论文的 KV 起点都在这</text>
-
-      <text x="353" y="320" font-size="13.5" font-weight="700" fill="#1c4f9c">Host DRAM（CPU 内存）</text>
-      <text x="353" y="346" font-size="12" fill="#444">ECHO：热 KV 动态卸载到 DRAM</text>
-      <text x="353" y="369" font-size="12" fill="#444">DirectKV：C2C 直读 Host 内存</text>
-      <text x="353" y="391" font-size="11.5" fill="#5b83b8">KV 的一级缓存，比 HBM 便宜得多</text>
-
-      <text x="667" y="320" font-size="13.5" font-weight="700" fill="#333">NVMe SSD（外存，最慢）</text>
-      <text x="667" y="346" font-size="12" fill="#444">Strata：分层 + 布局解耦</text>
-      <text x="667" y="369" font-size="11.5" fill="#444">GPU 读要 layer-first，传输要 page-first</text>
-      <text x="667" y="391" font-size="11.5" fill="#888">放最冷、最省的空间</text>
-
-      <path d="M311 345 L331 345" stroke="#7c3aed" stroke-width="2" marker-end="url(#arr)"/>
-      <path d="M625 345 L645 345" stroke="#7c3aed" stroke-width="2" marker-end="url(#arr)"/>
-
-      <rect x="23" y="410" width="914" height="46" rx="12" fill="#f8fafc" stroke="#cbd5e1" stroke-dasharray="6 4"/>
-      <text x="39" y="431" font-size="12" font-weight="700" fill="#334155">控制面两解（不搬数据，只决定「怎么分」和「谁先跑」）</text>
-      <text x="39" y="449" font-size="11.5" fill="#555">Prism：显存气球，跨模型把闲置显存按需再分配 · LMetric：路由兜底，把 KV 不在本地的请求挡在进入之前</text>
-    </svg>
+        <img class="principle" src="/assets/principles/14_osdi2026.jpg" alt="OSDI 2026 推理侧 AI Infra 论文地图信息图：HBM→DRAM→SSD→网络存储金字塔与介质错配闪电；四条线 KV 缓存管理、KV 传输与共享、前缀复用、调度与控制面共 12 篇论文；五个答案 = 三家数据面 + 两家控制面" width="1344" height="756" loading="lazy">
     <p class="note">先看完这张图再看论文：五篇 KV 论文全部落在搬运、分配、路由三个方向上；模型侧与数据侧「更便宜」的两个方向反而是拼图之外的正交板块。</p>
   </div>
 

@@ -26,8 +26,17 @@
 @media(max-width:720px){
 .lesson .stage{overflow-x:auto}
 }
+.lesson svg.principle,
+.lesson img.principle{width:100%;height:auto;display:block;margin:2px 0;border-radius:10px;border:1px solid var(--border);background:#fff}
 </style>
 <div class="wrap">
+
+  <div class="stage">
+    <h3 style="margin:0 0 8px">推理引擎三选一：vLLM / SGLang / TensorRT-LLM</h3>
+    <img class="principle" src="/assets/principles/11_engine_choice.jpg" alt="推理引擎三选一信息图：vLLM 关键词 PagedAttention 开源生态上手最快，SGLang 关键词 RadixAttention 前缀复用调度激进，TensorRT-LLM 关键词 NVIDIA 深度优化极致性能编译适配成本高；三角权衡 生态/性能/成本；决策路径 要生态→vLLM，高并发共享前缀→SGLang，极致压榨 NVIDIA→TensorRT-LLM" width="1344" height="756" loading="lazy">
+    <p class="note">三引擎不是宗教问题：要生态易用选 vLLM，高并发共享前缀选 SGLang，极致压榨 NVIDIA 硬件选 TensorRT-LLM。</p>
+  </div>
+
 
   <h2>一、点你的场景，看推荐</h2>
   <div class="stage">

@@ -61,6 +61,7 @@
     h2{font-size:17px}
     .stage{overflow-x:auto}
   }
+  svg.principle,img.principle{width:100%;height:auto;display:block;margin:2px 0;border-radius:10px;border:1px solid var(--border);background:#fff}
 </style>
 </head>
 <body>
@@ -69,6 +70,13 @@
   <div class="crumbs"><a href="../index.html">← 返回课程目录</a> · 加餐 · 算子开发线入口 · 承接第 1 课 SIMT · 对应腾讯推理优化/算能/NVIDIA/SRIBD 岗</div>
   <h1>CUDA 算子开发入门</h1>
   <p class="subtitle">JD 里"自定义算子/PyTorch 扩展/二次开发"指向的就是这条路。第 1 课你已经懂 SIMT——现在把那个"写一份 SOP 复制一万份"的心智，落到<b>第一个真正的 Kernel</b> 上。</p>
+
+  <div class="stage">
+    <h3 style="margin:0 0 8px">CUDA 编程模型：Grid / Block / Thread 与第一个 Kernel</h3>
+    <img class="principle" src="/assets/principles/01_cuda_primer.jpg" alt="CUDA 编程模型信息图：Grid 内含 Block、Block 内含 Thread，全局线程索引 idx = blockIdx.x * blockDim.x + threadIdx.x；CPU 内存 A、B、C 经 cudaMemcpy 搬到 GPU 显存并行做向量加法，流程为 cudaMalloc → cudaMemcpy(H2D) → kernel<<<grid, block>>> → cudaMemcpy(D2H)" width="1344" height="756" loading="lazy">
+    <p class="note">一个 kernel 启动成千上万个线程，每个线程用全局索引认领一个元素；Host 负责搬运与启动，Device 负责并行计算。</p>
+  </div>
+
 
   <h2>一、第一个 Kernel：向量加法</h2>
   <div class="stage">

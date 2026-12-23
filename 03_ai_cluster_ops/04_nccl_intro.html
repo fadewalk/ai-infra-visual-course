@@ -56,6 +56,7 @@
     table{font-size:12px}
     th,td{padding:6px 8px}
   }
+  svg.principle,img.principle{width:100%;height:auto;display:block;margin:2px 0;border-radius:10px;border:1px solid var(--border);background:#fff}
 </style>
 </head>
 <body>
@@ -64,6 +65,13 @@
   <div class="crumbs"><a href="../index.html">← 返回课程目录</a> · 加餐 · 集群通信 · 承接 IB/RDMA 页与第 2 课 AllReduce 动画</div>
   <h1>NCCL 调优导读</h1>
   <p class="subtitle">NCCL 是分布式训练的"通信中间件"：第 2 课那个环形 AllReduce 就由它在 NVLink/IB 上执行。本页是导读——怎么测、看什么、常见旋钮。</p>
+
+  <div class="stage">
+    <h3 style="margin:0 0 8px">NCCL 环形 AllReduce 与拓扑探测</h3>
+    <img class="principle" src="/assets/principles/04_nccl_intro.jpg" alt="NCCL 与环形 AllReduce 信息图：四张 GPU 排成 Ring，Reduce-Scatter 每卡留四分之一部分和，AllGather 把完整结果传遍环；自动选路 NVLink/PCIe/IB 与 NVLS、SHARP、GDR；工具 nccl-tests all_reduce_perf 与调优旋钮 NCCL_ALGO、NCCL_IB_HCA、NCCL_DEBUG、NCCL_NET_GDR_LEVEL" width="1344" height="756" loading="lazy">
+    <p class="note">机内走 NVLink、跨机走 IB：NCCL 自动探测拓扑并选算法，环形 AllReduce 分两步把每张卡的部分和凑成完整结果；先跑 nccl-tests 再谈调优。</p>
+  </div>
+
 
   <h2>一、温习：环形 AllReduce 为什么这么设计</h2>
   <div class="stage ringwrap">

@@ -57,8 +57,17 @@
 .lesson .tlrow{grid-template-columns:62px 1fr}
 .lesson .stage{overflow-x:auto}
 }
+.lesson svg.principle,
+.lesson img.principle{width:100%;height:auto;display:block;margin:2px 0;border-radius:10px;border:1px solid var(--border);background:#fff}
 </style>
 <div class="wrap">
+
+  <div class="stage">
+    <h3 style="margin:0 0 8px">eBPF 与 NVIDIA Nsight：两条证据链</h3>
+    <img class="principle" src="/assets/principles/06_ebpf_nsight.jpg" alt="eBPF 与 Nsight 性能剖析信息图：GPU 利用率低时，左侧 eBPF 用 kprobe/uprobe/tracepoint 挂 CUDA driver 调用看阻塞与等待，右侧 nsys 看 CPU/CUDA API/Kernel/传输时间线、ncu 看 Occupancy 与吞吐；排查顺序 症状 → nsys → ncu → eBPF" width="1344" height="756" loading="lazy">
+    <p class="note">两条证据链各看一半：eBPF 看内核与驱动里谁在等，Nsight 看 GPU 时间线上哪段空——先用 nsys 定位时间线，再用 ncu 下钻单个 kernel。</p>
+  </div>
+
 
   <h2>一、先选症状：GPU 利用率低，证据在哪里？</h2>
   <p class="note" style="margin-top:-4px">点一个现场症状，看应该先拿哪类证据、用什么工具、关注什么信号。排查顺序永远是：<b>先缩小范围，再单机复现，最后才上 profiler</b>。</p>

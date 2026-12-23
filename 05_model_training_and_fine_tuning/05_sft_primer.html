@@ -61,6 +61,7 @@
     table{font-size:12px}
     th,td{padding:6px 8px}
   }
+  svg.principle,img.principle{width:100%;height:auto;display:block;margin:2px 0;border-radius:10px;border:1px solid var(--border);background:#fff}
 </style>
 </head>
 <body>
@@ -69,6 +70,13 @@
   <div class="crumbs"><a href="../index.html">← 返回课程目录</a> · 加餐 · 微调实战 · 承接第 2 课训练循环</div>
   <h1>SFT 微调小白版</h1>
   <p class="subtitle">第 2 课讲了训练循环的原理，这一课讲它落到"微调"上时的实际问题：数据长什么样、只算哪部分的 loss、有哪些经典坑。</p>
+
+  <div class="stage">
+    <h3 style="margin:0 0 8px">SFT 监督微调：数据格式与 Loss Mask</h3>
+    <img class="principle" src="/assets/principles/05_sft_primer.jpg" alt="SFT 微调信息图：训练数据 JSONL 含 instruction/input/output；对话序列中 system 与 user 部分灰掉不算 loss，只对 assistant 回答部分计算 loss；三个经典坑：数据格式不统一、灾难性遗忘、过拟合小样本；底部 SFT/RAG/提示词怎么选" width="1344" height="756" loading="lazy">
+    <p class="note">SFT 只教模型听话与格式：数据长什么样、loss 只算回答部分、小心三个经典坑；补知识用 RAG，轻量约束用提示词。</p>
+  </div>
+
 
   <h2>一、SFT 的训练数据长什么样</h2>
   <div class="stage">

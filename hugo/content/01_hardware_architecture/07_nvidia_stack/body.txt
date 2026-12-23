@@ -46,8 +46,57 @@
 .lesson .stage{overflow-x:auto}
 .lesson button{padding:7px 12px}
 }
+.lesson svg.principle{width:100%;height:auto;display:block;margin:2px 0}
 </style>
 <div class="wrap">
+
+  <div class="stage">
+    <h3 style="margin:0 0 6px">NVIDIA 软件栈：从驱动看到行业方案</h3>
+    <svg class="principle" viewBox="0 0 960 560" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="NVIDIA 软件栈分层：行业应用、训练推理、数据科学、平台与集群、加速库、CUDA、驱动层、GPU 硬件">
+      <defs>
+        <linearGradient id="nshbm" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stop-color="#ede9fe"/><stop offset="1" stop-color="#dbeafe"/>
+        </linearGradient>
+      </defs>
+      <rect x="30" y="18" width="900" height="46" rx="12" fill="#fff8ef" stroke="#f0c98a"/>
+      <text x="48" y="38" font-size="13.5" font-weight="700" fill="#8a5a12">行业应用</text>
+      <text x="48" y="56" font-size="11.5" fill="#555">Omniverse · Isaac · Clara · Metropolis · DRIVE  —— 解决方案套装</text>
+      <text x="912" y="38" font-size="11.5" fill="#8a93a0" text-anchor="end">行业方案</text>
+      <rect x="30" y="78" width="900" height="46" rx="12" fill="#eef6ff" stroke="#9cc4f5"/>
+      <text x="48" y="98" font-size="13.5" font-weight="700" fill="#1c4f9c">训练框架</text>
+      <text x="48" y="116" font-size="11.5" fill="#555">NeMo · Megatron-LM · PyTorch</text>
+      <text x="912" y="98" font-size="11.5" fill="#8a93a0" text-anchor="end">预训练 / 微调 / 对齐</text>
+      <rect x="30" y="138" width="900" height="46" rx="12" fill="#eef6ff" stroke="#9cc4f5"/>
+      <text x="48" y="158" font-size="13.5" font-weight="700" fill="#1c4f9c">推理与部署</text>
+      <text x="48" y="176" font-size="11.5" fill="#555">TensorRT-LLM · Triton · NIM · Dynamo</text>
+      <text x="912" y="158" font-size="11.5" fill="#8a93a0" text-anchor="end">把模型变成 API</text>
+      <rect x="30" y="198" width="900" height="46" rx="12" fill="#ecfdf5" stroke="#86efac"/>
+      <text x="48" y="218" font-size="13.5" font-weight="700" fill="#166534">数据科学</text>
+      <text x="48" y="236" font-size="11.5" fill="#555">RAPIDS：cuDF · cuML</text>
+      <text x="912" y="218" font-size="11.5" fill="#8a93a0" text-anchor="end">ETL 搬上 GPU</text>
+      <rect x="30" y="258" width="900" height="46" rx="12" fill="#f5f0ff" stroke="#c4b5fd"/>
+      <text x="48" y="278" font-size="13.5" font-weight="700" fill="#4c3596">平台与集群</text>
+      <text x="48" y="296" font-size="11.5" fill="#555">NGC · BCM · Mission Control · Run:ai · GPU Operator</text>
+      <text x="912" y="278" font-size="11.5" fill="#8a93a0" text-anchor="end">镜像 · 装机 · 调度 · K8s</text>
+      <rect x="30" y="318" width="900" height="46" rx="12" fill="#eef6ff" stroke="#9cc4f5"/>
+      <text x="48" y="338" font-size="13.5" font-weight="700" fill="#1c4f9c">加速库</text>
+      <text x="48" y="356" font-size="11.5" fill="#555">cuDNN · cuBLAS · cuFFT · NCCL · NVSHMEM</text>
+      <text x="912" y="338" font-size="11.5" fill="#8a93a0" text-anchor="end">高性能中间件</text>
+      <rect x="30" y="378" width="900" height="46" rx="12" fill="#ecfdf5" stroke="#86efac"/>
+      <text x="48" y="398" font-size="13.5" font-weight="700" fill="#166534">编程模型</text>
+      <text x="48" y="416" font-size="11.5" fill="#555">CUDA Toolkit：nvcc · Runtime · 数学库</text>
+      <text x="912" y="398" font-size="11.5" fill="#8a93a0" text-anchor="end">写算子 / 调 kernel</text>
+      <rect x="30" y="438" width="900" height="46" rx="12" fill="#f8fafc" stroke="#cbd5e1"/>
+      <text x="48" y="458" font-size="13.5" font-weight="700" fill="#334155">驱动层</text>
+      <text x="48" y="476" font-size="11.5" fill="#555">NVIDIA Driver：nvidia.ko · CUDA Driver API</text>
+      <text x="912" y="458" font-size="11.5" fill="#8a93a0" text-anchor="end">让操作系统看见 GPU</text>
+      <rect x="30" y="498" width="900" height="46" rx="12" fill="url(#nshbm)" stroke="#b9a4ef"/>
+      <text x="48" y="518" font-size="13.5" font-weight="700" fill="#4c3596">GPU 硬件</text>
+      <text x="48" y="536" font-size="11.5" fill="#555">H100 / B200 · NVLink · BlueField</text>
+      <text x="912" y="518" font-size="11.5" fill="#8a93a0" text-anchor="end">算力底座</text>
+    </svg>
+    <p class="note">自下往上读：GPU 硬件 → 驱动 → CUDA → 加速库 → 框架 / 推理 → 平台与行业方案；越往上离用户越近，越往下越靠近硬件。</p>
+  </div>
 
 <div class="note">📌 认证考纲落点：<b>NCA-AIIO 1.1 / 1.4 / 1.5 / 1.6 / 1.7</b>。逐条对照见 <a href="/cert/nca-aiio/">NCA-AIIO 考纲对照表</a>。</div>
 

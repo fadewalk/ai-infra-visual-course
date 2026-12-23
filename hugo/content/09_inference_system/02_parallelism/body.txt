@@ -48,8 +48,81 @@
 .lesson .ctl{gap:6px}
 .lesson button{padding:7px 12px}
 }
+.lesson svg.principle{width:100%;height:auto;display:block;margin:2px 0}
 </style>
 <div class="wrap">
+
+  <div class="stage">
+    <h3 style="margin:0 0 6px">70B 模型怎么切给 8 张卡：四种并行各切一个维度</h3>
+    <svg class="principle" viewBox="0 0 960 510" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="70B 模型的四种并行切法：TP 张量并行、DP 数据并行、PP 流水线并行、EP 专家并行">
+      <defs>
+        <marker id="pvar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path d="M0 0 L10 5 L0 10 z" fill="#475569"/>
+        </marker>
+        <filter id="pvsh" x="-10%" y="-10%" width="120%" height="135%">
+          <feDropShadow dx="0" dy="2" stdDeviation="3" flood-color="#000" flood-opacity=".10"/>
+        </filter>
+      </defs>
+      <g filter="url(#pvsh)">
+        <rect x="330" y="16" width="300" height="68" rx="12" fill="#f5f0ff" stroke="#c4b5fd"/>
+      </g>
+      <text x="346" y="42" font-size="13.5" font-weight="700" fill="#4c3596">70B 模型权重（fp16 约 140 GB）</text>
+      <text x="346" y="64" font-size="11.5" fill="#555">一张 80GB 卡装不下 → 必须选一种切法</text>
+      <path d="M480 84 V 108 H 244 V 146" fill="none" stroke="#475569" stroke-width="2" marker-end="url(#pvar)"/>
+      <path d="M480 108 H 716 V 146" fill="none" stroke="#475569" stroke-width="2" marker-end="url(#pvar)"/>
+
+      <g filter="url(#pvsh)">
+        <rect x="24" y="150" width="440" height="154" rx="14" fill="#eef6ff" stroke="#9cc4f5"/>
+        <rect x="496" y="150" width="440" height="154" rx="14" fill="#f5f0ff" stroke="#c4b5fd"/>
+        <rect x="24" y="322" width="440" height="154" rx="14" fill="#ecfdf5" stroke="#86efac"/>
+        <rect x="496" y="322" width="440" height="154" rx="14" fill="#fff8ef" stroke="#f0c98a"/>
+      </g>
+      <text x="44" y="184" font-size="15" font-weight="700" fill="#1c4f9c">TP 张量并行</text>
+      <text x="44" y="212" font-size="12.5" fill="#444">把一层矩阵横着切 8 份，每张卡算 1/8</text>
+      <text x="44" y="240" font-size="12" font-weight="700" fill="#059669">每卡权重 ≈ 17.5 GB（8 卡）</text>
+      <text x="44" y="268" font-size="11.5" fill="#777">层内切：每层都要 AllReduce</text>
+        <rect x="344" y="190" width="10" height="52" rx="2" fill="#dbeafe" stroke="#93c5fd"/>
+        <rect x="356" y="190" width="10" height="52" rx="2" fill="#bfdbfe" stroke="#93c5fd"/>
+        <rect x="368" y="190" width="10" height="52" rx="2" fill="#dbeafe" stroke="#93c5fd"/>
+        <rect x="380" y="190" width="10" height="52" rx="2" fill="#bfdbfe" stroke="#93c5fd"/>
+        <rect x="392" y="190" width="10" height="52" rx="2" fill="#dbeafe" stroke="#93c5fd"/>
+        <rect x="404" y="190" width="10" height="52" rx="2" fill="#bfdbfe" stroke="#93c5fd"/>
+        <rect x="416" y="190" width="10" height="52" rx="2" fill="#dbeafe" stroke="#93c5fd"/>
+        <rect x="428" y="190" width="10" height="52" rx="2" fill="#bfdbfe" stroke="#93c5fd"/>
+
+      <text x="516" y="184" font-size="15" font-weight="700" fill="#4c3596">DP 数据并行</text>
+      <text x="516" y="212" font-size="12.5" fill="#444">每卡一份完整模型，各自跑不同数据</text>
+      <text x="516" y="240" font-size="12" font-weight="700" fill="#059669">不切模型，只切数据 / 梯度同步</text>
+      <text x="516" y="268" font-size="11.5" fill="#777">模型照旧放不下：70B 装不进 80GB 单卡</text>
+        <rect x="810" y="184" width="42" height="28" rx="4" fill="#e0f2fe" stroke="#7dd3fc"/>
+        <rect x="862" y="184" width="42" height="28" rx="4" fill="#e0f2fe" stroke="#7dd3fc"/>
+        <rect x="810" y="220" width="42" height="28" rx="4" fill="#e0f2fe" stroke="#7dd3fc"/>
+        <rect x="862" y="220" width="42" height="28" rx="4" fill="#e0f2fe" stroke="#7dd3fc"/>
+
+      <text x="44" y="356" font-size="15" font-weight="700" fill="#166534">PP 流水线并行</text>
+      <text x="44" y="384" font-size="12.5" fill="#444">按层切成段：每张卡拿几层，卡间只传激活</text>
+      <text x="44" y="412" font-size="12" font-weight="700" fill="#059669">跨机首选；代价是流水线气泡</text>
+      <text x="44" y="440" font-size="11.5" fill="#777">层间切：激活很小，通信最少</text>
+        <rect x="344" y="352" width="96" height="12" rx="3" fill="#86efac" stroke="#4ade80"/>
+        <rect x="344" y="371" width="96" height="12" rx="3" fill="#bbf7d0" stroke="#4ade80"/>
+        <rect x="344" y="390" width="96" height="12" rx="3" fill="#86efac" stroke="#4ade80"/>
+        <rect x="344" y="409" width="96" height="12" rx="3" fill="#bbf7d0" stroke="#4ade80"/>
+
+      <text x="516" y="356" font-size="15" font-weight="700" fill="#8a5a12">EP 专家并行</text>
+      <text x="516" y="384" font-size="12.5" fill="#444">按专家切 FFN：每个专家放不同卡，MoE 才用</text>
+      <text x="516" y="412" font-size="12" font-weight="700" fill="#059669">通信是 All-to-All，最难做</text>
+      <text x="516" y="440" font-size="11.5" fill="#777">只适用于 MoE 的稀疏专家层</text>
+        <rect x="800" y="352" width="20" height="20" rx="3" fill="#fdba74" stroke="#fb923c"/>
+        <rect x="828" y="352" width="20" height="20" rx="3" fill="#bae6fd" stroke="#7dd3fc"/>
+        <rect x="856" y="352" width="20" height="20" rx="3" fill="#bae6fd" stroke="#7dd3fc"/>
+        <rect x="884" y="352" width="20" height="20" rx="3" fill="#bae6fd" stroke="#7dd3fc"/>
+        <rect x="800" y="380" width="20" height="20" rx="3" fill="#bae6fd" stroke="#7dd3fc"/>
+        <rect x="828" y="380" width="20" height="20" rx="3" fill="#fdba74" stroke="#fb923c"/>
+        <rect x="856" y="380" width="20" height="20" rx="3" fill="#bae6fd" stroke="#7dd3fc"/>
+        <rect x="884" y="380" width="20" height="20" rx="3" fill="#bae6fd" stroke="#7dd3fc"/>
+    </svg>
+    <p class="note">四种并行各切一个维度：TP 切层内、PP 切层间、DP 切数据、EP 切专家——代价最后都落在通信上。</p>
+  </div>
 
   <h2>一、四种切法，挨个看</h2>
   <div class="stage">

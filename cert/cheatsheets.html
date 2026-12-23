@@ -1,0 +1,521 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>四门考前速查与高频易混对照 · AI Infra 可视化学习课程</title>
+<style>
+  :root{
+    --bg:#f6f7f9; --fg:#1a1d23; --muted:#5c6470; --card:#ffffff; --border:#e2e5ea;
+    --blue:#2563eb; --green:#059669; --orange:#d97706; --red:#dc2626; --purple:#7c3aed; --chip:#eef1f5;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{ --bg:#1b212b; --fg:#dce2ea; --muted:#9aa5b1; --card:#242c38; --border:#3b4654; --chip:#2b3440; }
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--fg);font-family:system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;line-height:1.7}
+  .wrap{max-width:1020px;margin:0 auto;padding:20px 16px 72px}
+  a{color:var(--blue)}
+  .crumbs{font-size:13px;color:var(--muted);margin-bottom:14px}
+  .crumbs a{color:var(--muted)}
+  h1{font-size:26px;margin:6px 0 4px}
+  .subtitle{color:var(--muted);margin:0 0 24px}
+  h2{font-size:19px;margin:36px 0 12px;border-left:4px solid var(--purple);padding-left:10px}
+  h3{font-size:15px;margin:20px 0 8px}
+  .stage{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:18px;margin:12px 0}
+  table{width:100%;border-collapse:collapse;font-size:13px}
+  th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--border);vertical-align:top}
+  th{color:var(--muted);font-weight:500;font-size:12px;white-space:nowrap}
+  td:first-child{font-weight:500}
+  .grid{display:grid;gap:12px;grid-template-columns:1fr}
+  @media(min-width:700px){.grid.c2{grid-template-columns:repeat(2,1fr)}.grid.c3{grid-template-columns:repeat(3,1fr)}}
+  .kcard{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:12px 14px}
+  .kcard h4{margin:0 0 6px;font-size:14px;color:var(--purple)}
+  .kcard .def{font-size:13px;margin:0 0 8px}
+  .kcard .ana{font-size:12px;color:var(--muted);border-top:1px dashed var(--border);padding-top:6px}
+  .quiz{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:14px 16px;margin:10px 0}
+  .quiz p{margin:0 0 10px;font-size:14px}
+  .opt{display:block;width:100%;text-align:left;margin:6px 0;padding:8px 12px;background:var(--card);color:var(--fg);border:1px solid var(--border);border-radius:8px;font-size:13px;cursor:pointer}
+  .opt.right{border-color:var(--green);color:var(--green)}
+  .opt.wrong{border-color:var(--red);color:var(--red)}
+  .verdict{display:block;margin-top:10px;font-size:13px;line-height:1.7}
+  .verdict.ok{color:var(--green)} .verdict.bad{color:var(--red)}
+  .foot{margin-top:36px;padding-top:14px;border-top:1px solid var(--border);font-size:13px;color:var(--muted)}
+  .foot ul{margin:6px 0;padding-left:18px}
+  .nav{display:flex;justify-content:space-between;margin-top:24px}
+  .note{font-size:12px;color:var(--muted)}
+  .tag{display:inline-block;font-size:11px;line-height:1.5;padding:1px 7px;border-radius:999px;white-space:nowrap;font-weight:600}
+  .tag.ok{background:rgba(5,150,105,.14);color:var(--green)}
+  .tag.new{background:rgba(124,58,237,.14);color:var(--purple)}
+  .tag.part{background:rgba(217,119,6,.14);color:var(--orange)}
+  .tag.no{background:rgba(100,116,139,.16);color:var(--muted)}
+  .stats{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));margin:14px 0}
+  .stat{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:10px 14px}
+  .stat b{display:block;font-size:22px;line-height:1.3}
+  .stat span{font-size:12px;color:var(--muted)}
+  .map td:first-child{width:64px;white-space:nowrap;color:var(--muted);font-size:12px;font-weight:500}
+  .map td:last-child{width:66px;white-space:nowrap}
+  .map td:nth-child(2){font-size:13px}
+  .map td a{font-size:12px}
+  .pill{display:inline-block;background:var(--chip);border-radius:6px;padding:1px 7px;font-size:12px;margin:2px 4px 2px 0;white-space:nowrap}
+  .ok{color:var(--green)} .new{color:var(--purple)} .warn{color:var(--orange)}
+  ul.tight{margin:6px 0;padding-left:20px}
+  ul.tight li{margin:4px 0}
+  pre{background:var(--chip);border-radius:8px;padding:10px 12px;overflow:auto;font-size:12.5px;line-height:1.6}
+  code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12.5px}
+
+  /* ---- 移动端适配 ---- */
+  @media(max-width:720px){
+    .wrap{padding:14px 12px 56px}
+    h1{font-size:22px}
+    h2{font-size:17px}
+    .stage{overflow-x:auto}
+    button{padding:7px 12px}
+    table{font-size:12px}
+    th,td{padding:6px 8px}
+  }
+
+  .callout{border:1px solid var(--border);border-left:4px solid var(--blue);border-radius:10px;padding:12px 16px;margin:12px 0;background:var(--card);font-size:13.5px}
+  .callout.warn{border-left-color:var(--orange)}
+  .callout.ok{border-left-color:var(--green)}
+  .callout b{color:var(--fg)}
+  .jumpbar{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 6px}
+  .jumpbar a{display:inline-block;padding:5px 12px;border:1px solid var(--border);border-radius:999px;background:var(--card);font-size:12.5px;text-decoration:none;color:var(--fg)}
+  .jumpbar a:hover{border-color:var(--purple);color:var(--purple)}
+  .tag.bad{background:rgba(220,38,38,.12);color:var(--red)}
+  .warnbox{background:rgba(217,119,6,.08);border:1px solid rgba(217,119,6,.35);border-radius:10px;padding:12px 14px;margin:12px 0;font-size:13px}
+  .labmeta{font-size:12.5px;color:var(--muted);margin:6px 0 10px}
+  .stepcard{border:1px solid var(--border);border-radius:10px;padding:12px 14px;margin:10px 0;background:var(--card)}
+  .stepcard h4{margin:0 0 8px;font-size:14px;color:var(--purple)}
+  details.checklist{border:1px dashed var(--border);border-radius:10px;padding:10px 14px;margin:10px 0;background:var(--card)}
+  details.checklist summary{cursor:pointer;font-weight:600;font-size:13.5px}
+  .termcount{font-size:13px;color:var(--muted);margin:8px 0}
+  .fbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:12px 0}
+  .fbtn{padding:5px 12px;border:1px solid var(--border);border-radius:999px;background:var(--card);color:var(--fg);font-size:12.5px;cursor:pointer}
+  .fbtn.active{border-color:var(--purple);color:var(--purple);background:rgba(124,58,237,.1);font-weight:600}
+  .fsearch{padding:6px 12px;border:1px solid var(--border);border-radius:8px;background:var(--card);color:var(--fg);font-size:13px;min-width:200px;flex:1;max-width:360px}
+  .fcgrid{display:grid;gap:12px;grid-template-columns:1fr;margin:12px 0}
+  @media(min-width:760px){.fcgrid{grid-template-columns:repeat(2,1fr)}}
+  .fcard{border:1px solid var(--border);border-radius:12px;padding:14px 16px;background:var(--card);display:flex;flex-direction:column;gap:8px;min-height:190px}
+  .fcard.mastered{border-color:var(--green);box-shadow:inset 0 0 0 1px rgba(5,150,105,.35)}
+  .fcard .tag{align-self:flex-start}
+  .fcq{font-size:14px;font-weight:600;margin:0}
+  .fca{font-size:13px;line-height:1.65;border-top:1px dashed var(--border);padding-top:8px;display:none}
+  .fcard.open .fca{display:block}
+  .fcops{display:flex;gap:8px;margin-top:auto;padding-top:6px}
+  .fcbtn{flex:1;padding:6px 10px;border:1px solid var(--border);border-radius:8px;background:var(--bg);color:var(--fg);font-size:12px;cursor:pointer}
+  .fcbtn.okbtn{color:var(--green)}
+  .kbd{font-family:ui-monospace,Menlo,monospace;font-size:12px;background:var(--chip);border-radius:4px;padding:0 5px}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="crumbs"><a href="../index.html">← 返回课程目录</a> · <a href="index.html">认证备考</a> · 考前速查</div>
+  <h1>四门考前速查与高频易混对照</h1>
+  <p class="subtitle">参考笔记「速查表 + 易混考点」形式的官方核验版：四门核心规格、命令、工具职责与误区对照，一页在手考前速刷。</p>
+
+<div class="callout warn" style="font-size:12.5px">📌 <b>非官方备考整理</b>：考纲与商标归 NVIDIA 所有，本站不托管官方 PDF、不提供考试真题。考试参数与硬件规格已对照 NVIDIA 中国官网及官方文档核验（2026-12），第三方笔记仅作结构参考；考试政策会调整，<b>报名与赴考前请以官方页面和你的预约确认信息为准</b>。</div>
+  <div class="jumpbar">
+    <a href="#nca-aiio">NCA-AIIO · 基础与运营</a>
+    <a href="#ncp-aii">NCP-AII · 装机与验收</a>
+    <a href="#ncp-aio">NCP-AIO · BCM 与调度</a>
+    <a href="#ncp-ain">NCP-AIN · IB 与 RoCE</a>
+  </div>
+  <p>这一页吸收了参考笔记里「cheatsheets（速查表）+ 7 大易混考点」两种好形式，但所有参数和命令都重新对照了 NVIDIA 官方文档，剔除了原笔记里自相矛盾或写错的地方。每门最后附 3 道自测，想练手速请配合 <a href="flashcards.html">闪卡</a> 与 <a href="exam-info.html">官方模拟题</a>。</p>
+
+  <h2 id="nca-aiio">NCA-AIIO · 考前速查（60 分钟 / 50 题 / ¥960）</h2>
+  <p><a href="nca-aiio.html">查看 22 条考纲逐条对照 →</a></p>
+
+  <h3>1. MIG：从哪代卡开始支持？最多切几个？</h3>
+  <div class="stage" style="padding:0;overflow:auto">
+    <table>
+      <thead><tr><th>问题</th><th>官方口径</th><th>易错点</th></tr></thead>
+      <tbody>
+        <tr><td>起始支持架构</td><td>从 <b>Ampere</b> 起（计算能力 ≥ 8.0）</td><td>不是只有 Hopper / Blackwell，A100 就能用 MIG</td></tr>
+        <tr><td>最大实例数</td><td>A100 / H100 / H200 / B200 / GB200 等数据中心主流卡最多 <b>7 个</b>；<b>A30</b> 最多 <b>4 个</b>；RTX PRO 5000 Blackwell 最多 2 个</td><td>看到「所有支持 MIG 的卡都切 7 份」直接判错</td></tr>
+        <tr><td>隔离粒度</td><td>每个 MIG 实例有<b>专用的流多处理器（SM）切片与专用显存带宽/容量</b>，硬件级隔离</td><td>对比 MPS：MPS 共享同一块显存空间，没有 MIG 那种显存硬隔离</td></tr>
+        <tr><td>常用查看/开启命令</td><td><code>sudo nvidia-smi -mig 1</code>（或 <code>sudo nvidia-smi mig -i 0 -m 1</code>）开启；<code>sudo nvidia-smi mig -lgip</code> 列出本卡支持的 Profile 及 ID；<code>sudo nvidia-smi mig -cgi &lt;ID&gt; -C</code> 创建</td><td>改 MIG 模式通常需要无进程占用，生产上先排空；Profile ID 各卡不同，先 <code>-lgip</code> 查</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3>2. MIG vs vGPU vs GPU 直通（题目出现「虚拟机 / VDI」多半选 vGPU）</h3>
+  <div class="stage" style="padding:0;overflow:auto">
+    <table>
+      <thead><tr><th>对比项</th><th>MIG</th><th>vGPU</th><th>PCIe 直通（Passthrough）</th></tr></thead>
+      <tbody>
+        <tr><td>直接面向谁</td><td>裸金属 / 容器里的进程</td><td><b>虚拟机（VM）</b></td><td>一整台虚拟机独占整张卡</td></tr>
+        <tr><td>隔离方式</td><td>硬件切分 SM 与显存</td><td>Hypervisor + vGPU 驱动按时间片调度 / 切分帧缓冲</td><td>硬件级独占，隔离最强</td></tr>
+        <tr><td>典型场景</td><td>单卡分给多个推理或交互开发用户</td><td>VDI 云桌面、应用虚拟化、图形工作站</td><td>VM 需要整卡全部性能或特殊硬件直通</td></tr>
+        <tr><td>许可证</td><td>随受支持的 GPU 提供，不按 vGPU 那套许可计费</td><td>需授权：<b>vPC</b>（普通办公桌面）、<b>vApps</b>（应用流发布/会话）、<b>RTX vWS</b>（专业图形/CAD/工作站）</td><td>按 GPU pass-through 授权或对应许可策略</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="note">补充官方 vGPU 许可细节：B 系列 vGPU 一般对应 vPC（也支持 vWS），A 系列对应 vApps，Q 系列对应 RTX vWS；被软件强制的 vGPU 如果长时间拿不到许可证，会逐步降低性能（官方说明有约 20 分钟全性能宽限期）。</p>
+
+  <h3>3. GPU Operator vs 各种 Autoscaler（别混淆「驱动安装」和「扩容机器」）</h3>
+  <div class="stage" style="padding:0;overflow:auto">
+    <table>
+      <thead><tr><th>组件</th><th>管什么</th><th>不管什么</th></tr></thead>
+      <tbody>
+        <tr><td><b>NVIDIA GPU Operator</b></td><td>在 K8s 节点上自动部署和管理 GPU 驱动、Container Toolkit、Device Plugin、DCGM Exporter 等软件栈</td><td>不负责把业务 Pod 数量从 10 扩到 100</td></tr>
+        <tr><td><b>HPA</b>（Horizontal Pod Autoscaler）</td><td>按 CPU/GPU 利用率或自定义指标扩缩 <b>Pod 副本数</b></td><td>不新增物理机 / 虚拟机节点</td></tr>
+        <tr><td><b>Cluster Autoscaler</b>（CA）</td><td>集群出现因资源不足而 <b>Pending</b> 的 Pod 时，触发云厂商/节点池增加计算节点</td><td>不直接调度具体 Pod 到某张卡上</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3>4. DCGM / NVSM / BCM / nvidia-smi 各看哪一层？</h3>
+  <div class="stage" style="padding:0;overflow:auto">
+    <table>
+      <thead><tr><th>工具</th><th>定位</th><th>关键词</th></tr></thead>
+      <tbody>
+        <tr><td><code>nvidia-smi</code></td><td>单机单卡即时状态</td><td>利用率、显存占用、温度、功耗、进程列表</td></tr>
+        <tr><td><b>DCGM</b>（Data Center GPU Manager）</td><td>数据中心级 GPU 遥测、健康检查（dcgmi diag）、诊断与策略</td><td>多卡/多节点 GPU 深度监控与诊断；Prometheus 指标靠 <code>dcgm-exporter</code> 导出</td></tr>
+        <tr><td><b>NVSM</b>（NVIDIA System Management）</td><td>面向 DGX 整机的系统级监控</td><td>电源、风扇、温度、GPU 整机告警与健康状态，常见于 DGX 平台</td></tr>
+        <tr><td><b>BCM</b>（Base Command Manager）</td><td>整个裸金属集群的 provision、配置、监控与调度对接</td><td>装机、节点类别、软件镜像、Base View、cmsh</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3>5. GPUDirect 家族与 DPU 三使命</h3>
+  <ul class="tight">
+    <li><b>看数据从哪到哪，选对应技术</b>：
+      存储 ⇄ GPU 显存 = <b>GPUDirect Storage（GDS）</b>（绕开 CPU bounce buffer）；
+      网卡 ⇄ GPU 显存 = <b>GPUDirect RDMA（GDR）</b>；
+      GPU ⇄ GPU 直接互访（PCIe 或 NVLink）= <b>Peer-to-Peer（P2P）</b>。三者共同的大伞叫 <b>Magnum IO</b>。</li>
+    <li><b>DPU 三大使命</b>：<b>卸载（Offload）</b>把网络/存储/安全基础设施工作从主机 CPU 搬走；<b>加速（Accelerate）</b>用专用硬件加速这些工作负载；<b>隔离（Isolate）</b>把租户/业务流量与基础设施控制面隔离开。考试常拿这三词当标准答案。</li>
+    <li><b>DPU 两种常见形态</b>：跑完整 OS 的独立 SoC（如 BlueField-3 有 Arm 核，可跑 DOCA 服务）vs 纯网卡形态 / SuperNIC（如 Spectrum-X 配套的 BlueField-3 SuperNIC 与 ConnectX-8 SuperNIC，侧重重带宽与拥塞控制）。</li>
+  </ul>
+
+  <h3>6. DGX H100/H200 硬件速记（官方 Table 1）</h3>
+  <div class="stage" style="padding:0;overflow:auto">
+    <table>
+      <thead><tr><th>部件</th><th>DGX H100</th><th>DGX H200</th></tr></thead>
+      <tbody>
+        <tr><td>GPU 与总显存</td><td>8 × H100 SXM（80GB），共 <b>640 GB</b></td><td>8 × H200 SXM（141GB HBM3e），共 <b>1,128 GB</b></td></tr>
+        <tr><td>GPU 间互连</td><td colspan="2">4 × 第四代 NVSwitch；每 GPU NVLink4 双向带宽 <b>900 GB/s</b></td></tr>
+        <tr><td>CPU / 内存</td><td colspan="2">2 × Intel Xeon 8480C（各 56 核）/ 2 TB 系统内存</td></tr>
+        <tr><td>本地存储</td><td colspan="2">OS 盘：2 × 1.92 TB M.2 RAID1；数据缓存：8 × 3.84 TB U.2 SED RAID0</td></tr>
+        <tr><td>集群计算网卡</td><td colspan="2">4 × OSFP 物理端口承载 <b>8 × ConnectX-7</b> 单端口 IB 卡（单卡最高 400 Gb/s）</td></tr>
+        <tr><td>带外管理 BMC</td><td colspan="2">独立 <b>1 GbE RJ45</b>（支持 Redfish / IPMI / SNMP / KVM / Web）；管理网络专用，跑大流量业务用的是带内网络</td></tr>
+        <tr><td>电源与整机功耗</td><td colspan="2">6 × 3.3 kW PSU（<b>4+2 冗余</b>），系统最大功耗 <b>10.2 kW</b>（别把 6×3.3=19.8 kW 当机架负载预算）</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3>7. 训练 vs 推理 & 机房功率散热快算</h3>
+  <div class="grid c2">
+    <div class="kcard"><h4>训练重吞吐，推理重时延</h4><p class="def">训练看大 batch 下的总吞吐（samples/s、tokens/s）和 MFU，集合通信占比高；推理在线服务看 <b>TTFT</b>（首 token 延迟）、<b>TPOT</b>（每 token 间隔）与 P99 时延 SLO。</p><p class="ana">Prefill 阶段偏计算密集，Decode 阶段偏显存带宽与 KV Cache 容量瓶颈。</p></div>
+    <div class="kcard"><h4>机房换算三条公式</h4><p class="def">1 kW ≈ <b>3,412 BTU/h</b>；PUE = 数据中心总耗电 ÷ IT 设备耗电（越接近 1 越省电）；IT 负载预算按<b>设备额定最大功耗</b>算，不按 PSU 铭牌瓦数累加。</p><p class="ana">例：10 台最大功耗 10.2 kW 的服务器，IT 预算约 102 kW，不要算成 198 kW。</p></div>
+  </div>
+  <h3>NCA-AIIO 自测</h3>
+  <div class="quiz"><p>关于 MIG 支持范围，哪项符合 NVIDIA 官方 MIG 文档？</p>
+      <button class="opt" data-ok="1" data-why="官方 MIG 文档写明从 Ampere（计算能力 ≥8.0）起支持，A100 和 A30 都支持 MIG。">从安培代起就支持</button>
+      <button class="opt" data-why="Hopper 不是起点，更早的 Ampere 架构 A100/A30 已支持。">仅限霍珀及以后代</button>
+      <button class="opt" data-why="Blackwell 之前三代中的 Ampere 和 Hopper 都支持。">仅限布莱克韦尔代</button>
+      <span class="verdict"></span>
+  </div>
+  <div class="quiz"><p>题目要求在一台 ESXi 虚拟化服务器上给 8 个虚拟桌面分配图形加速，最合适选哪项？</p>
+      <button class="opt" data-why="MIG 主要服务裸金属与容器；要分给 8 个 VM 且数量超 7，MIG 不合适。">用 MIG 切七个实例平分</button>
+      <button class="opt" data-ok="1" data-why="面向虚拟机与多桌面场景（VM/VDI）的是 vGPU 方案；MIG 面向裸金属/容器切片。">使用 vGPU 虚拟桌面方案</button>
+      <button class="opt" data-why="PCIe 直通一张卡只能给一台 VM 独占，无法同时分给 8 个桌面。">把整卡直接 PCI 直通给桌面</button>
+      <span class="verdict"></span>
+  </div>
+  <div class="quiz"><p>Kubernetes 里 Pod 因显存不足大量 Pending，想让集群自动增加 GPU 机器，用哪个组件？</p>
+      <button class="opt" data-why="HPA 只扩 Pod 副本数，不会变出新的物理/云主机节点。">水平扩容组件 HPA</button>
+      <button class="opt" data-why="GPU Operator 管驱动与 device plugin 等软件栈，不管节点扩缩。">GPU 驱动管理组件</button>
+      <button class="opt" data-ok="1" data-why="Cluster Autoscaler 监听因资源不足 Pending 的 Pod，向节点池申请扩容节点。">集群自动扩缩器 CA</button>
+      <span class="verdict"></span>
+  </div>
+
+  <h2 id="ncp-aii">NCP-AII · 考前速查（120 分钟 / 70–75 题 / ¥2880）</h2>
+  <p><a href="ncp-aii.html">查看 39 条考纲逐条对照 →</a></p>
+
+  <h3>1. 装机与调试顺序：什么时候用什么工具</h3>
+  <div class="stage" style="padding:0;overflow:auto">
+    <table>
+      <thead><tr><th>阶段</th><th>系统状态</th><th>能用的工具</th><th>核心目的</th></tr></thead>
+      <tbody>
+        <tr><td>上电前检查</td><td>未通电或只接 PDU</td><td>目检导轨、电源线/PDU 相位与容量、网线标识、散热风道方向</td><td>防止上电打火、插错管理口与业务口</td></tr>
+        <tr><td>待机 / 未进 OS</td><td>AC 已接，BMC 已启动，OS 未启动</td><td><b>BMC（Redfish / IPMI / KVM Web）</b>：查 SEL 硬件事件、FRU、电源电压、风扇转速</td><td>此时 <b>nvidia-smi 用不了</b>（OS 和 GPU 驱动还没加载）</td></tr>
+        <tr><td>固件升级</td><td>通常从带内 OS 或专用固件更新工具</td><td>先记录旧版本 → 按兼容矩阵顺序升级（BMC / BIOS / HGX 固件 / NVSwitch / CX-7 网卡）→ 重启生效</td><td>升级前核对固件兼容矩阵，升级后必查版本一致性</td></tr>
+        <tr><td>OS 起来之后</td><td>驱动加载完成</td><td><code>nvidia-smi</code>、<code>nvidia-smi topo -m</code>、<code>dcgmi diag</code>、<code>dmesg</code> / journal</td><td>看 8 卡全识别、PCIe 代数宽度（如 Gen5 x16）、NVLink 状态、ECC/Xid</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="note">电源按钮 LED 细节（DGX 官方）：绿灯慢闪 1Hz 是待机（BMC 已启动）；绿灯快闪 4Hz 是 POST 自检进行中；常亮是已开机；琥珀色 Fault LED 常亮代表系统或部件故障。</p>
+
+  <h3>2. 物理层与线缆：别在接口和介质上丢分</h3>
+  <ul class="tight">
+    <li><b>DAC 直连铜缆</b>：无源、便宜、功耗低、延迟好，但距离短（一般 ≤3 米机内/邻柜）；<b>AOC 有源光缆</b>：线轻、距离更长（几十米级）、不怕电磁干扰；<b>光模块 + 光纤</b>：最灵活，距离按光模块标准（SR 短距多模 OM4、DR/LR 更长距单模）定。</li>
+    <li><b>速率与封装匹配</b>：400G 常见 QSFP112 或 OSFP 封装；OSFP 与 QSFP112 机械尺寸不同不能直接互插（DGX H100 计算网是 OSFP，需要对应 breakout 线缆或模块方案）。插光纤前养成<b>清洁端面</b>习惯，光纤脏污是光链路误码最常见原因之一。</li>
+    <li><b>看链路光功率/误码</b>：IB 侧用 <code>ibstat</code>、<code>perfquery</code>（端口符号错误/链路恢复计数）与 <code>ibdiagnet</code>；交换机侧看端口光模块 DOM（温度、收发光功率 dBm）和 CRC/FEC 误码计数。</li>
+    <li><b>四张网别混</b>：计算网（GPU RDMA，IB 或 RoCE）、存储/业务网、带内管理网、带外管理网（BMC，物理隔离最安全）。对应详解见 <a href="../03_ai_cluster_ops/11_ai_factory_network.html#four-net">AI 工厂四张网</a>。</li>
+  </ul>
+
+  <h3>3. 验收测试套件：每个工具到底验证什么</h3>
+  <div class="stage" style="padding:0;overflow:auto">
+    <table>
+      <thead><tr><th>测试</th><th>主要验证什么</th><th>典型判据 / 异常</th></tr></thead>
+      <tbody>
+        <tr><td><code>nvidia-smi topo -m</code> / <code>dcgmi diag -r 3</code></td><td>拓扑关系与 GPU 硬件深度自检（PCIe、NVLink、SM、显存压力等）</td><td>GPU 间拓扑异常（掉到 SYS/PHB 而非预期 NVLink/NVSwitch）、diag 返回 Fail</td></tr>
+        <tr><td><b>HPL</b>（Linpack）</td><td>FP64 双精度稠密矩阵算力，检验 GPU 计算单元、散热供电能否持续满载</td><td>Gflops 明显低于基线 → 查功耗墙、温度降频（thermal throttle）或 ECC 报错</td></tr>
+        <tr><td><b>NCCL Tests</b>（all_reduce_perf 等）</td><td>机内 NVLink / 机间 IB/RoCE 的<b>集合通信带宽与正确性</b></td><td>看 busbw（总线带宽）是否接近平台正常基线；多节点卡住先查网络 MTU/PKey/轨道连接</td></tr>
+        <tr><td><code>ib_write_bw</code> / <code>ib_write_lat</code></td><td>点对点 RDMA 网口带宽与延迟（绕开 NCCL 通信模式因素）</td><td>链路没跑满 → 查端口速率/链宽、PCIe 插槽代宽、NUMA 亲和性、perftest 参数</td></tr>
+        <tr><td><b>ClusterKit / CloudAI</b></td><td>一键组合多项集群级基准（ClusterKit 偏 DGX 出厂验收组合，CloudAI 偏可配置场景化自动跑测与出报告）</td><td>产出结构化报告与基线对比，适合留档做回归基线</td></tr>
+        <tr><td><b>NeMo / Megatron 训练负载</b></td><td>真实端到端大模型训练（吃满 GPU + CPU 数据加载 + 网络 + 存储栈）</td><td>看 tokens/s、MFU、loss 是否收敛正常，检验长稳与高负载协同</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3>4. 换件与 BIOS 排障闭环（考纲域 4 / 域 5）</h3>
+  <ol class="tight">
+    <li><b>先取证再动手</b>：记录序列号、部件槽位、BMC SEL 日志、<code>dmesg</code> 里的 <b>Xid</b> 与 PCIe AER 错误；能截图先截图。</li>
+    <li><b>安全换件</b>：关机并按规程断电（注意 DGX 电源冗余与残余电量）、戴防静电腕带、核对外观与 PN 料号、按导轨规范插到底。</li>
+    <li><b>分层复检</b>：BMC 能识别部件 → POST 无报错 → OS 内 <code>nvidia-smi</code> 数量齐 → <code>nvidia-smi topo -m</code> 拓扑恢复 → <code>dcgmi diag</code> 通过 → 跑一段 NCCL/HPL 对比基线。</li>
+    <li><b>BIOS/固件不一致</b>：换主板或 GPU 板后固件版本和其余节点不一致，先对齐固件版本再跑训练；BIOS 里确认 Above 4G Decoding 开启、IOMMU/SR-IOV/ACS 设置符合虚拟化或驱动要求。</li>
+  </ol>
+
+  <h3>5. 安全合规考点（1.3 考纲的 TPM / Secure Boot）</h3>
+  <div class="grid c3">
+    <div class="kcard"><h4>TPM 2.0</h4><p class="def">可信平台模块：安全芯片存密钥/度量值，支持度量启动（Measured Boot）和密钥封存。</p><p class="ana">别把 TPM 当成普通硬盘加密本身——它是存密钥与验证平台完整性的硬件信任根。</p></div>
+    <div class="kcard"><h4>UEFI Secure Boot</h4><p class="def">启动时校验引导加载器和内核/驱动签名；装自编译未签名内核模块（如某些 OFED 驱动模块）可能失败。</p><p class="ana">装了驱动重启后 nvidia-smi 找不到设备，先想 Secure Boot 是否拦截了未签名 ko。</p></div>
+    <div class="kcard"><h4>数据保护与固件信任</h4><p class="def">本地盘加密（SED 自加密盘 / LUKS）、固件安全更新与版本回滚策略、最小权限管理 BMC 口令。</p><p class="ana">BMC 默认密码不改、带外管理口直接暴露公网都是安全送分题的错误项。</p></div>
+  </div>
+
+  <h3>NCP-AII 自测</h3>
+  <div class="quiz"><p>DGX H100 刚接好市电还没启动操作系统时，要确认风扇和电源硬件是否正常，应该用什么？</p>
+      <button class="opt" data-ok="1" data-why="OS 未启动时 BMC 已独立工作，可用 Redfish/IPMI/KVM 查硬件健康与事件日志。">用带外管理口查询</button>
+      <button class="opt" data-why="nvidia-smi 依赖 OS 与 NVIDIA 驱动，未启动 OS 时无法执行。">进系统跑显卡命令</button>
+      <button class="opt" data-why="OS 都没起来，不可能直接跑训练负载。">直接跑训练做压测</button>
+      <span class="verdict"></span>
+  </div>
+  <div class="quiz"><p>验收一台 8 卡 GPU 服务器时发现每张卡实测通信正常、但跨机 NCCL 训练极慢，优先用什么测机间网？</p>
+      <button class="opt" data-why="HPL 主要压单机 FP64 计算，不直接定位跨机网络慢。">只测双精度矩阵算力</button>
+      <button class="opt" data-ok="1" data-why="先用 ib_write_bw 等 perftest 测单跳/点对点 RDMA 带宽与延迟，隔离是链路问题还是 NCCL 配置问题。">测点对点网卡带宽</button>
+      <button class="opt" data-why="盲目重启驱动不解决链路速率/超售/路由等物理网络问题。">重启本机显卡驱动</button>
+      <span class="verdict"></span>
+  </div>
+  <div class="quiz"><p>按 DGX H100 官方规格，给一排 10 台节点做配电预算时，按每台多少 kW 估算最贴近额定最大负载？</p>
+      <button class="opt" data-why="19.8 kW 是把 6 个 3.3kW 电源标称功率直接相加，会高估近一倍。">按十九点八千瓦累加电源</button>
+      <button class="opt" data-why="只算 8 张 700W 显卡漏掉了双路 CPU、内存、风扇和 NVSwitch 功耗。">按五点六千千瓦只算显卡</button>
+      <button class="opt" data-ok="1" data-why="DGX H100 官方最大功耗 10.2 kW，机架预算按额定最大功耗（不是 6×3.3kW 电源铭牌累加）计算。">按十点二千瓦估负载</button>
+      <span class="verdict"></span>
+  </div>
+
+  <h2 id="ncp-aio">NCP-AIO · 考前速查（120 分钟 / 30 选择 + 3 Lab / ¥3600）</h2>
+  <p><a href="ncp-aio.html">查看 31 条考纲逐条对照 →</a> · <a href="labs.html">3 道官方 Lab 演练 →</a></p>
+
+  <h3>1. BCM 核心概念与易错事实</h3>
+  <div class="stage" style="padding:0;overflow:auto">
+    <table>
+      <thead><tr><th>点</th><th>正确口径（据 BCM 官方手册）</th><th>常见误区</th></tr></thead>
+      <tbody>
+        <tr><td>角色分工</td><td><b>Head node</b>（跑 CMDaemon 等管理服务，默认单节点部署，HA 需单独配主备与虚拟 IP）+ 管理网络（隔离 VLAN）+ 计算节点</td><td>头节点默认不做 HA；管理网不跑大流量训练数据</td></tr>
+        <tr><td>节点状态</td><td><code>UP</code> / <code>DOWN</code>，管理员手动关闭监控后变成 <code>UP/CLOSED</code> 或 <code>DOWN/CLOSED</code>；启动装机期还有 <code>BOOTING</code>、<code>INSTALLING</code></td><td>不要背参考笔记里的 ready / unknown / not ready</td></tr>
+        <tr><td>DOWN 的含义</td><td>头节点的 CMDaemon 探测不到计算节点上的 CMDaemon（可能断网、断电、系统死机或节点服务挂了）</td><td>DOWN 只代表管理面失联；作业是否停还要配合 Slurm/K8s 状态看</td></tr>
+        <tr><td>cmsh 模式与提交</td><td>交互式输入 <code>cmsh</code>，先进模式（如 <code>device</code>）再操作；提示符带 <code>*</code> 表示有未保存改动，执行 <code>commit</code> 才落库；批处理用 <code>cmsh -c "device status"</code></td><td>最常丢分点就是改完没敲 <code>commit</code></td></tr>
+        <tr><td>维护与镜像更新</td><td><code>close -m "原因"</code> 关闭节点监控 / <code>open</code> 恢复；<code>drain</code> / <code>undrain</code> 排空调度；<code>imageupdate -n &lt;node&gt;</code> 默认 dry-run，加 <code>-w</code> 才真写</td><td><code>imageupdate</code> 不带 <code>-w</code> 不会写入节点文件</td></tr>
+        <tr><td>Base View 没 GPU 指标</td><td>先确认节点装了 DCGM 且 DCGM 服务在跑、节点本身在 Base View 可达</td><td>面板显示 N/A 先查采集端（DCGM / dcgm-exporter），不是换浏览器</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>更多可复制的 cmsh 完整示例见 <a href="../04_cloud_native_ai_platform/12_bcm_mission_control.html#cmsh">BCM 命令与排障课</a>。</p>
+
+  <h3>2. BCM vs Slurm vs Kubernetes vs Run:ai：四层各管什么</h3>
+  <div class="stage" style="padding:0;overflow:auto">
+    <table>
+      <thead><tr><th>层</th><th>核心职责</th><th>典型命令 / 对象</th></tr></thead>
+      <tbody>
+        <tr><td><b>BCM</b></td><td>裸金属 Day-1 装机、Day-2 镜像/固件/配置与节点监控，把节点交给调度器</td><td><code>cmsh</code>、Base View、category、software image</td></tr>
+        <tr><td><b>Slurm</b></td><td>HPC/批处理作业调度（队列、配额、GRes 申请 GPU、抢占/回填/预留）</td><td><code>sbatch</code> / <code>srun</code> / <code>salloc</code>、<code>sinfo</code>、<code>squeue</code>、<code>scontrol</code>、<code>sacct</code></td></tr>
+        <tr><td><b>Kubernetes</b></td><td>容器工作负载编排、副本自愈、Service 暴露、声明式 API</td><td><code>kubectl get/describe/logs</code>、Deployment / Job / Pod</td></tr>
+        <tr><td><b>Run:ai</b></td><td>建在 Kubernetes 之上的 GPU 配额与共享调度平台</td><td>Project 配额（Quota / Over-quota）、公平份额、交互式 Notebook 与训练负载</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3>3. Slurm 高频命令与状态</h3>
+  <div class="stage" style="padding:0;overflow:auto">
+    <table>
+      <thead><tr><th>场景</th><th>命令</th><th>看什么</th></tr></thead>
+      <tbody>
+        <tr><td>看分区与节点状态</td><td><code>sinfo</code>（或 <code>sinfo -R</code> 看宕机原因）</td><td>节点状态 IDLE / ALLOC / MIX / DRAIN / DOWN；Reason 字段</td></tr>
+        <tr><td>看作业为何排队</td><td><code>squeue -u $USER</code> 或 <code>scontrol show job &lt;id&gt;</code></td><td>ST=PD 时看 Nodelist(Reason)：Resources（资源不够）、Priority（优先级更高排队中）、Dependency（依赖未完成）</td></tr>
+        <tr><td>把维护完的节点拉回来</td><td><code>scontrol update NodeName=&lt;n&gt; State=RESUME</code></td><td>前提是物理/系统故障已修好；DRAIN 中的旧作业跑完后新作业才能进来</td></tr>
+        <tr><td>改完配置不中断作业</td><td><code>scontrol reconfigure</code></td><td>重载 slurmctld 配置；比直接 kill 守护进程安全</td></tr>
+        <tr><td>申请 GPU 跑作业</td><td><code>srun -N1 --gres=gpu:1 ...</code></td><td><code>--gres=gpu:N</code> 申请 GPU；交互式占节点用 <code>salloc</code></td></tr>
+        <tr><td>容器跑批</td><td><code>srun --container-image=... </code></td><td>Slurm 常与 <b>Pyxis + Enroot</b> 插件配合（考试见到 Enroot/Pyxis 知道是 HPC 容器导入与插件）</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3>4. K8s GPU 调度与排障速查</h3>
+  <ul class="tight">
+    <li><b>申请资源</b>：容器 <code>resources.limits.nvidia.com/gpu: 1</code>（扩展资源通常 limits 写了 requests 就跟随；如果写成 0.5 能不能给一半卡？<b>不能</b>——原生整卡 device plugin 只给整数张卡；想半张卡或按显存切要 MIG 或 HAMi/vGPU 方案）。</li>
+    <li><b>Pod Pending 第一步永远是</b>：<code>kubectl describe pod &lt;pod&gt;</code> 看 Events。看到 <code>Insufficient nvidia.com/gpu</code> → 查 device plugin Pod、<code>kubectl describe node</code> 的 Allocatable、MIG 配置模式；看到镜像拉不下来 → ImagePullBackOff 查 NGC 镜像 tag 和 <code>imagePullSecrets</code>。</li>
+    <li><b>配额层级</b>：K8s 原生用 <code>ResourceQuota</code>（命名空间级上限，需配合 <code>LimitRange</code> 设默认 request/limit）；Run:ai 在此基础上提供面向团队的 Project 配额、超额借用（Over-quota）与公平调度。Run:ai 不替代 K8s，而是跑在 K8s 上。</li>
+    <li><b>MPS vs MIG vs Time-Slicing</b>：MPS（CUDA Multi-Process Service）让多个进程共享 GPU 上下文减少切换开销，但<b>不隔离显存</b>（一个进程越界/显存撑爆会影响同卡其他任务）；MIG 有独立显存与算力隔离；Time-Slicing 是时间片轮转共享整卡。</li>
+  </ul>
+
+  <h3>5. BCM / Fleet Command / Mission Control 别混（官网补充考点）</h3>
+  <div class="grid c3">
+    <div class="kcard"><h4>BCM</h4><p class="def">管本地裸金属集群：PXE 装机、节点类别、软件镜像、cmsh、监控与对接 Slurm/K8s。</p><p class="ana">关键词：On-prem bare-metal provisioning & cluster management。</p></div>
+    <div class="kcard"><h4>Fleet Command</h4><p class="def">NVIDIA 托管的云服务，用来<b>跨大量分布式边缘站点</b>集中部署/更新 AI 应用、远程监控与管边缘服务器。</p><p class="ana">关键词：边缘位置（Location）、远程 OTA 更新、分层安全。详细对比见 <a href="../04_cloud_native_ai_platform/12_bcm_mission_control.html#fleet">BCM 课新节</a>。</p></div>
+    <div class="kcard"><h4>Mission Control</h4><p class="def">AI 工厂运营层工具包：把库存、健康、可观测与工作负载运营整合到 DGX/集群上层。</p><p class="ana">关键词：AI factory 运营视图，不替代 BCM 的裸金属装机。</p></div>
+  </div>
+
+  <h3>6. 官网补充：云 VMI 与 NGC 容器</h3>
+  <ul class="tight">
+    <li>官方考纲里「部署云 VMI 容器」说的不是「VMI 是一种容器运行时」，而是：在 AWS / Azure / GCP 上选用 <b>NVIDIA 发布的 GPU 优化虚拟机镜像（VMI / Virtual Machine Image）</b> 创建云虚拟机，然后在 VM 里跑 <b>NGC 容器</b>。</li>
+    <li>这类 VMI 预装了：Ubuntu、NVIDIA 驱动、Docker CE、NVIDIA Container Toolkit、CSP CLI、NGC CLI 等。起好 VM 后直接：<code>docker run --gpus all --rm -it nvcr.io/nvidia/&lt;镜像名&gt;:&lt;标签&gt;</code>。</li>
+    <li>NGC 私有/付费镜像或 AI Enterprise VMI 涉及订阅激活与 <code>ngc config set</code> 配置 API key；镜像拉取报错先 <code>docker login nvcr.io</code>（用户名 <code>$oauthtoken</code>）。详见 <a href="../04_cloud_native_ai_platform/12_bcm_mission_control.html#vmi">云 VMI 一节</a>。</li>
+  </ul>
+
+  <h3>NCP-AIO 自测</h3>
+  <div class="quiz"><p>在 BCM 的 cmsh 中对运行节点执行 imageupdate 命令但不加 -w 参数，会发生什么？</p>
+      <button class="opt" data-ok="1" data-why="官方手册说明 imageupdate 默认执行 dry run，不写数据；确认 synclog 后加 -w 才真正执行更新。">只做预演不写文件</button>
+      <button class="opt" data-why="不带 -w 只预演（dry run），不会立即覆盖文件。">立即覆盖系统镜像</button>
+      <button class="opt" data-why="imageupdate 不会不带 -w 就直接重启节点。">直接重启目标节点</button>
+      <span class="verdict"></span>
+  </div>
+  <div class="quiz"><p>用户在 Slurm 里提交训练作业一直显示 PD 且原因写 Resources，首先说明什么？</p>
+      <button class="opt" data-why="密码失效会在认证/提交阶段报错，而不是在队列里报 Resources。">用户密码已经过期失效</button>
+      <button class="opt" data-ok="1" data-why="Nodelist Reason=Resources 表示当前请求的资源尚未凑齐，作业在等可用资源；先看 squeue 队列与节点占用。">集群当前空闲资源不够</button>
+      <button class="opt" data-why="磁盘彻底损坏常见原因码是 ReqNodeNotAvail 或节点 DOWN 类报错，不是 Resources。">存储磁盘已经完全损坏</button>
+      <span class="verdict"></span>
+  </div>
+  <div class="quiz"><p>一家企业要统一管理分布在全球几百个门店里的边缘 AI 推理服务器与模型更新，选哪个工具最贴切？</p>
+      <button class="opt" data-why="本地单机房裸金属装机是 BCM 的主场，跨全球海量门店远程集中管应用用 Fleet Command。">单机房裸金属装机</button>
+      <button class="opt" data-why="双精度算力测试是 HPL 的用途，不是跨站点管理工具。">离线双精度算力测试</button>
+      <button class="opt" data-ok="1" data-why="NCP-AIO 官网在域 2 列出 Fleet Command：它是跨分布式边缘位置集中部署、更新、监控边缘 AI 应用的托管平台。">边缘队列管理服务</button>
+      <span class="verdict"></span>
+  </div>
+
+  <h2 id="ncp-ain">NCP-AIN · 考前速查（120 分钟 / 选择 + Lab / ¥3600）</h2>
+  <p><a href="ncp-ain.html">查看 23 条考纲逐条对照 →</a> · <a href="labs.html">AIN 上机自练五组 →</a></p>
+
+  <h3>1. 轨道优化（Rail-optimized）与超售比</h3>
+  <div class="stage" style="padding:0;overflow:auto">
+    <table>
+      <thead><tr><th>原则</th><th>内容</th><th>为什么 / 常见陷阱</th></tr></thead>
+      <tbody>
+        <tr><td>GPU : 网卡比例</td><td>训练计算网典型设计为 <b>1:1</b>（每块 GPU 配独立的高速 HCA/SuperNIC 通道）</td><td>考试默认讨论主流 8 卡直连轨道拓扑；特殊共享方案需题目明示</td></tr>
+        <tr><td>轨道（Rail）映射</td><td>所有服务器上<b>相同序号</b>的网卡接到<b>同一台轨道 Leaf</b>（通常 8 条轨道 → 8 台轨道 Leaf）</td><td>同一轨道内单跳互通；接错轨道交换机端口会导致跨轨道多跳绕路</td></tr>
+        <tr><td>超售比 / 收敛比</td><td>训练<b>后端计算网</b>追求 <b>1:1 无阻塞</b>（或极低收敛比）；前端接入网、管理网可适当超售</td><td>All-Reduce 流量全网同时爆发，后端高超售会直接把拥塞放大</td></tr>
+        <tr><td>三层 Clos</td><td>单 Pod（叶-脊二层）端口容量装不下全集群时，加 <b>Super-Spine（超级脊）</b> 层变三层 Clos</td><td>跨 Pod 流量增加一跳，布线（光纤连接矩阵）变复杂</td></tr>
+        <tr><td>NCCL 指定网卡</td><td><code>NCCL_IB_HCA=mlx5_0,mlx5_1,...</code> 指定用哪些 HCA（前缀 <code>^</code> 表示排除）；排查看 <code>NCCL_DEBUG=INFO</code></td><td>配错 HCA 列表或漏了某些端口会破坏轨道映射</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3>2. Scale-Up vs Scale-Out 边界</h3>
+  <div class="grid c2">
+    <div class="kcard"><h4>Scale-Up（纵向扩展域）</h4><p class="def">节点内/机架内用 <b>NVLink + NVSwitch</b> 组成大带宽低延迟共享域（如单机 8 卡、GB200 NVL72 的 72 GPU NVLink 域）。</p><p class="ana">NVLink 域有边界（如 NVL72 的 72 卡），<b>不能跨出 NVLink 域直接拉 NVLink 线到远端机架</b>；跨域必须走网络。</p></div>
+    <div class="kcard"><h4>Scale-Out（横向扩展网）</h4><p class="def">跨机架/跨 NVLink 域用 <b>InfiniBand（Quantum 系列）</b> 或 <b>RoCE 以太网（Spectrum-X）</b> 通过网卡（CX-7/CX-8、SuperNIC）互联。</p><p class="ana">选 InfiniBand 还是 Spectrum-X：原生无损子网管理/SM/UFM 体系 vs 标准以太网生态与 BGP/EVPN 多租户。</p></div>
+  </div>
+
+  <h3>3. 路由方式、SHARP 网内归约与 NVLS（重点区分）</h3>
+  <div class="stage" style="padding:0;overflow:auto">
+    <table>
+      <thead><tr><th>技术</th><th>干什么</th><th>硬件与管理</th><th>考点细节</th></tr></thead>
+      <tbody>
+        <tr><td>静态路由（IB）</td><td>SM（OpenSM/UFM）按拓扑算出固定转发表（LFT），路径固定</td><td>SM 配置</td><td>小集群简单稳定；多作业并发时热点链路容易拥塞</td></tr>
+        <tr><td>自适应路由 AR</td><td>按实时端口负载/队列状态动态选路，绕开热点</td><td>SM/UFM 开启，需拓扑存在<b>多条等价路径</b>（Fat-tree/Clos）</td><td>树形单路径链路没收益；网络管理太严的细粒度确定性场景要权衡</td></tr>
+        <tr><td><b>IB SHARP</b>（网内归约）</td><td>在 <b>InfiniBand 交换机 ASIC</b> 内部做 Reduce/All-Reduce 聚合，数据到交换机就归约，大幅减少链路上传输的字节数和跳数</td><td>Quantum InfiniBand 交换机；UFM 管理 SHARP Aggregation Manager / 聚合树资源；NCCL 通过 SHARP/CollNet 插件（HPC-X）调用（<code>NCCL_COLLNET_ENABLE=1</code>）</td><td>聚合资源/流数量有限（交换机支持的并发聚合流数很少，需预留资源）；节点内通信不走它；若资源不可用，NCCL 未限制算法时会选其他算法</td></tr>
+        <tr><td><b>NVLS</b>（NVLink SHARP）</td><td>在 <b>NVLink Switch</b> 里做多播与归约卸载（机内或 NVL72 域内集合通信加速）</td><td>Hopper + 第四代 NVSwitch 起支持；NCCL 用 <code>NCCL_NVLS_ENABLE</code>、<code>NCCL_ALGO</code> 里的 <code>NVLS</code> / <code>NVLSTree</code></td><td>NVLS 是 NVLink 域技术，<b>不需要</b> InfiniBand 交换机；别和 IB SHARP 混为一谈</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3>4. InfiniBand 分区、QoS 与 NVOS</h3>
+  <ul class="tight">
+    <li><b>PKey（Partition Key）</b>：类似以太网 VLAN 逻辑隔离，但由 SM/UFM 在子网内下发到端口。<b>Full 成员</b>（PKey 最高位为 1）可与分区内任意成员通信；<b>Limited 成员</b>之间不能直接互相通信（需经 Full 成员中转），典型用来把「用户服务器之间不许直接互访、都必须过网关/存储」的隔离做出来。</li>
+    <li><b>PKey 不一致是静默坑</b>：两台机器物理链路 Active，但 PKey 不同，ping RDMA 地址或 NCCL 通信直接不通——排障必查两端 PKey 与端口 membership。</li>
+    <li><b>IB QoS</b>：SL（Service Level，由上层应用/NCCL 选择）映射到 VL（Virtual Lane 硬件队列），由 SM 配置 VL 权重与仲裁；管理流量在 VL15（管理专用通道）。</li>
+    <li><b>NVOS（InfiniBand 交换机 OS）与 IB Router</b>：部分新一代 Quantum 交换机用 NVOS 管理（CLI 风格接近 Cumulus 但底层跑 IB 管理，部分命令模型用 <code>nv</code>）。<b>IB Router</b> 用于跨多个 IB 子网（不同 LID 空间/独立 SM）转发流量，支持超大规模多子网扩展；普通单个子网内靠 SM 二层 LID 转发，不需要 IB Router。</li>
+    <li><b>UFM 三个版本/形态</b>：UFM <b>Telemetry</b>（采集 IB 端口计数器遥测：约 120 个扩展计数器、支持低/高频实例与 Prometheus 端点）→ UFM <b>Enterprise</b>（在 Telemetry 之上增加完整监控与子网/fabric 管理能力）→ UFM <b>Cyber-AI</b>（再加预测性维护与安全分析）。</li>
+  </ul>
+
+  <h3>5. Spectrum-X / RoCE 无损以太网与多租户</h3>
+  <div class="stage" style="padding:0;overflow:auto">
+    <table>
+      <thead><tr><th>配置 / 工具</th><th>作用</th><th>易混点</th></tr></thead>
+      <tbody>
+        <tr><td><b>PFC</b>（优先级流量控制）</td><td>按优先级对某条队列发 PAUSE 帧暂停发送，避免丢包</td><td>PFC 防丢包，但会引起队头阻塞甚至 PFC 风暴；<b>不是</b>主动让全网慢下来的最优解</td></tr>
+        <tr><td><b>ECN</b>（显式拥塞通知）</td><td>交换机拥塞时在 IP 头打 CE 标记，接收端回显给发送端主动降速</td><td>ECN 是「提前踩刹车」，PFC 是「最后一道防撞墙」；无损 RoCE 两者配合（配 DCQCN 等拥塞算法）</td></tr>
+        <tr><td><b>MTU 一致性</b></td><td>RoCE 计算网通常统一配巨帧（如 9000 或 9216 字节，具体以官方推荐和全链路一致为准）</td><td>链路两端或交换机 MTU 不一致 → 大包丢失、带宽骤降</td></tr>
+        <tr><td><b>BGP-EVPN + VXLAN</b></td><td>Spectrum-X / 以太网上的多租户二层三层隔离：每租户独立 VRF/VNI</td><td>微分段（Microsegmentation）是在租户内部/边界进一步用策略限制东西向访问，收紧安全边界</td></tr>
+        <tr><td><b>SuperNIC</b>（如 BF3 SuperNIC）</td><td>Spectrum-X 里的端侧网卡，支持拥塞控制卸载（PCC 可编程拥塞控制）、包处理与遥测</td><td>Spectrum-X 强调「交换机 + SuperNIC 协同」：自适应路由/拥塞通知端到端配合</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3>6. 排障工具箱速查（5 类工具对号入座）</h3>
+  <div class="stage" style="padding:0;overflow:auto">
+    <table>
+      <thead><tr><th>工具</th><th>属于哪张网</th><th>一句话用途</th></tr></thead>
+      <tbody>
+        <tr><td><code>ibstat</code> / <code>ibv_devinfo</code></td><td>IB / RDMA 网卡本机</td><td>本机 HCA 端口状态（State Active）、物理状态（LinkUp）、速率与端口 GUID</td></tr>
+        <tr><td><code>iblinkinfo</code> / <code>ibnodes</code></td><td>整张 IB 子网</td><td>所有链路速率/宽度/状态（看有没有从 4X 掉到 1X）与所有 IB 节点清单</td></tr>
+        <tr><td><code>ibdiagnet</code> / <code>perfquery</code></td><td>IB 子网体检 / 端口计数器</td><td>全网拓扑/布线/错误校验报告 vs 端口误码、链路恢复次数等原始计数器</td></tr>
+        <tr><td><code>cl-resource-query</code></td><td>Spectrum / Cumulus Linux</td><td>查交换机芯片表项（ACL、路由、L2、L3 nexthop 等）用了多少、剩多少</td></tr>
+        <tr><td><b>WJH</b>（What Just Happened）</td><td>Spectrum 交换机</td><td>实时告诉你是哪条流因为什么原因（buffer 满、ACL 丢弃、TTL 等）在哪条流水线丢包</td></tr>
+        <tr><td><b>NetQ</b></td><td>Spectrum / Cumulus 全网</td><td>全网配置/拓扑一致性校验、历史链路 flap、拥塞与延迟监控（支持数字孪生比对）</td></tr>
+        <tr><td><b>NVIDIA Air</b>（新版页面亦称 DSX Air）</td><td>网络仿真平台</td><td>上云仿真：改配置、跑自动化、验证 EVPN/RoCE 脚本，先验证再上线真交换机</td></tr>
+        <tr><td><b>CloudAI Benchmark</b></td><td>跨集群 AI 基准测试框架</td><td>用 System / Test / Test Scenario 三类 Schema 描述集群和测试场景（新版 GitHub 仓库配置为 TOML，旧版 1.x 文档为 YAML）；子命令 cloudai dry-run / run / generate-report 自动化跑 NCCL 等基准并出报告</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3>7. NVUE 与 Network Operator 速记</h3>
+  <ul class="tight">
+    <li><b>NVUE</b>（NVIDIA User Experience，Cumulus Linux 上的声明式配置接口）：<code>nv set</code> 修改的是 <b>pending（待生效）</b>配置；<code>nv config diff empty pending</code> 看差异；<code>nv config apply</code> 应用到运行态。持久化有个<b>版本差异考点</b>：Cumulus Linux <b>5.8 及更早</b> apply 后必须再 <code>nv config save</code> 才重启不丢；<b>5.9 及之后</b> <code>auto-save</code> 默认开启，apply 会自动保存。远程操作强烈推荐 <code>nv config apply --confirm</code>（默认 10 分钟不确认就自动回滚，改错 IP 把自己踢下线也能救回来）。</li>
+    <li><b>NVUE 覆盖范围</b>：NVUE 管的是 <b>Cumulus Linux（以太网交换机）</b> 的配置；InfiniBand 交换机的分区/路由管理走 SM（OpenSM）或 UFM（以及 NVOS 的 IB 配置接口），不要给纯 IB 子网写 Cumulus RoCE 的 PFC 配置。</li>
+    <li><b>Network Operator 在 K8s 里干什么</b>：通过 <code>NicClusterPolicy</code> 管理 MOFED/OFED 驱动容器、RDMA 设备插件（RDMA shared device plugin 或 SR-IOV）、CNI（如 Multus / IPoIB / SR-IOV CNI）。验证三连：<code>kubectl get pods -n nvidia-network-operator</code> → <code>kubectl describe node</code> 查 Allocatable 的 RDMA 扩展资源 → Pod 内 <code>ibstat</code> 与 <code>ib_write_bw</code> 实测。</li>
+  </ul>
+
+  <h3>NCP-AIN 自测</h3>
+  <div class="quiz"><p>关于 IB 网络上的 SHARP 和 NVLink 域内的 NVLS，下面哪种说法是对的？</p>
+      <button class="opt" data-ok="1" data-why="IB SHARP 把归约卸载到 Quantum IB 交换机；NVLS 则基于 NVLink Switch 在 NVLink 域内做归约/多播。">前者用网络交换机归约</button>
+      <button class="opt" data-why="归约卸载在交换机芯片里做，不只是网卡端软件处理。">两者都在网卡里做运算</button>
+      <button class="opt" data-why="NVLS 只作用于 NVLink 域内部，跨机架扩展走的是 Scale-Out 网络。">后者跨机柜用光纤互连</button>
+      <span class="verdict"></span>
+  </div>
+  <div class="quiz"><p>远程用 NVUE 改交换机接口 IP，担心改错把自己 SSH 踢下线后永远连不上，最稳妥用哪个命令？</p>
+      <button class="opt" data-why="清空启动配置会让交换机重启后丢配置，风险极大。">直接清空全部启动配置</button>
+      <button class="opt" data-ok="1" data-why="nv config apply --confirm 会先应用，若超时（默认 10 分钟）未人工确认则自动回滚到旧配置。">应用配置时加确认参数</button>
+      <button class="opt" data-why="先关管理网再改 IP 会立即断开当前会话，属于自断后路。">关掉网卡管理再改地址</button>
+      <span class="verdict"></span>
+  </div>
+  <div class="quiz"><p>两台 InfiniBand 服务器端口都显示 Active，但 RDMA 写带宽测试不通，在物理连线完好的前提下优先查什么？</p>
+      <button class="opt" data-why="硬盘剩余空间与 IB 二层 RDMA 连通性没有直接关系。">服务器硬盘剩余空间大小</button>
+      <button class="opt" data-why="GPU 软件图形设置不会导致 IB 链路层 RDMA 报文被分区拦截。">显卡驱动界面的背景色</button>
+      <button class="opt" data-ok="1" data-why="两端 PKey 分区不一致、链宽/速率协商异常或 SM 分区策略限制都会让 Active 端口无法互通。">分区键与链路参数一致性</button>
+      <span class="verdict"></span>
+  </div>
+
+  <div class="foot">
+    <b>延伸阅读（官方文档 / 一手资料）</b>
+    <ul>
+      <li><a href="https://docs.nvidia.com/datacenter/tesla/mig-user-guide/latest/supported-gpus.html" target="_blank" rel="noopener">MIG User Guide · Supported GPUs</a></li>
+      <li><a href="https://docs.nvidia.com/vgpu/latest/grid-licensing-user-guide/intro-to-grid-licensing.html" target="_blank" rel="noopener">NVIDIA vGPU 授权产品说明（vPC / vApps / vWS）</a></li>
+      <li><a href="https://docs.nvidia.com/dgx/dgxh100-user-guide/introduction-to-dgxh100.html" target="_blank" rel="noopener">DGX H100/H200 User Guide</a></li>
+      <li><a href="https://docs.nvidia.com/base-command-manager/product-manuals/10/admin/provisioning" target="_blank" rel="noopener">BCM 官方手册：节点状态与装机</a></li>
+      <li><a href="https://networking-docs.nvidia.com/hpcxum/2.51/nccl-rdma-sharp-plugins" target="_blank" rel="noopener">HPC-X：NCCL SHARP 插件说明</a></li>
+      <li><a href="https://docs.nvidia.com/networking-ethernet-software/nvue-reference/Config-Commands/" target="_blank" rel="noopener">NVUE 5.x Config Commands 官方参考</a></li>
+      <li><a href="https://docs.nvidia.com/networking/display/cloudai150/index.html" target="_blank" rel="noopener">CloudAI Benchmark 官方文档</a></li>
+    </ul>
+    <div class="nav">
+      <a href="exam-info.html">← 上一页：官方考试信息与资料</a>
+      <a href="labs.html">下一页：上机实操与 Lab 演练 →</a>
+    </div>
+  </div>
+</div>
+
+<script src="../assets/quiz.js"></script>
+<script src="../assets/nav.js"></script>
+</body>
+</html>

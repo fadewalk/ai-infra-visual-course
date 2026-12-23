@@ -74,6 +74,7 @@
     table{font-size:12px}
     th,td{padding:6px 8px}
   }
+.jumpbar{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 4px}.jumpbar a{display:inline-block;padding:5px 12px;border:1px solid var(--border);border-radius:999px;background:var(--card);font-size:12.5px;text-decoration:none;color:var(--fg)}.jumpbar a:hover{border-color:var(--purple);color:var(--purple)}
 </style>
 </head>
 <body>
@@ -90,6 +91,21 @@
     <div class="stat"><b>3</b><span>✅ 原有课程已覆盖的条目</span></div>
     <div class="stat"><b>36</b><span>🆕 本轮按考纲新补的条目</span></div>
     <div class="stat"><b>5</b><span>考试权重域</span></div>
+  </div>
+
+
+  <div class="stage" style="margin-top:14px">
+    <p style="margin:4px 0 8px"><b>📋 NCP-AII 官方考试参数（中国官网实时核对）</b></p>
+    <p style="margin:0 0 6px">120 分钟 · 70–75 道单选/多选 · 无 Lab · 仅通过/未通过 · ¥2880 · 中文或英文可选 · 有效期 2 年 · 北京/上海/苏州/深圳每月现场考试</p>
+    <p class="note" style="margin:0 0 10px"><b>考纲权重：</b>系统与服务器启动调试 31% · 物理层 5% · 控制平面安装与配置 19% · 集群测试与验证 33% · 故障排查与优化 12%</p>
+    <div class="jumpbar">
+      <a href="exam-info.html">考试信息与资料总表</a>
+      <a href="cheatsheets.html#ncp-aii">本科考前速查表</a>
+      <a href="labs.html">上机实操手册</a>
+      <a href="flashcards.html#ncp-aii">闪卡自测（已定位本科）</a>
+      <a href="terms.html">中英术语表</a>
+      <a href="https://www.nvidia.cn/training/certification/ai-infrastructure-professional/" target="_blank" rel="noopener">NVIDIA 官方认证页 ↗</a>
+    </div>
   </div>
 
   <h2 id="how">怎么用这张表</h2>
@@ -190,6 +206,20 @@
         <tr><td>5.3</td><td>更换故障卡、GPU 和电源</td><td><a href="../03_ai_cluster_ops/08_server_bringup.html#repair">换件流程</a></td><td><span class="tag new">🆕 新补</span></td></tr>
         <tr><td>5.4</td><td>执行 AMD 和 Intel 服务器性能优化</td><td><a href="../03_ai_cluster_ops/08_server_bringup.html#bios">BIOS 与性能</a></td><td><span class="tag new">🆕 新补</span></td></tr>
         <tr><td>5.5</td><td>优化存储</td><td><a href="../04_cloud_native_ai_platform/05_storage.html">存储</a> · <a href="../03_ai_cluster_ops/08_server_bringup.html#storage">存储优化</a></td><td><span class="tag ok">✅ 已有</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+
+
+  <h2 id="extra">官网页面补充考点（参考仓对照之外的增量）</h2>
+  <p class="note">下面几行来自我们直接抓取核对 NVIDIA 中国/国际官网考纲页时发现、参考仓 <code>exam-objectives</code> 或教程里没有完全展开的点，已补进本站对应精讲页与速查表。注意：<b>参考仓把 NCP-AIO / NCP-AIN 的考试时长与题型写错了</b>（上方卡片才是官网真实参数）。</p>
+  <div class="stage" style="padding:0;overflow:auto">
+    <table>
+      <thead><tr><th>补充考点</th><th>官方口径与本站讲解要点</th><th>直达精讲 / 速查</th></tr></thead>
+      <tbody>
+        <tr><td><b>DGX H100 电源与功耗精确口径</b></td><td>6 × 3.3kW 电源、官方冗余规格写 4+2（非笼统 N+2）、最大功耗 10.2kW；至少 3 个 PSU 正常才能开机；只剩 3 个 PSU 时可继续运行但性能下降，更换好电源前需先关机</td><td><a href="../03_ai_cluster_ops/08_server_bringup.html">03/08 服务器上架与验收</a></td></tr>
+        <tr><td><b>NVSwitch 与显存硬件参数</b></td><td>DGX H100 官方用户指南写 4 颗第四代 NVSwitch、每 GPU NVLink4 双向 900 GB/s（部分参考笔记前后矛盾写成 18 颗或对照 A100 6 颗）；DGX H200 为 1,128GB 显存</td><td><a href="cheatsheets.html#ncp-aii">cheatsheets 速查 #ncp-aii</a></td></tr>
+        <tr><td><b>TPM 2.0 / Secure Boot 联动排障</b></td><td>TPM 2.0 管密钥存储与度量启动；Secure Boot 校验签名，开启后自编译未签名驱动模块会被拒绝加载导致 nvidia-smi 失败</td><td><a href="cheatsheets.html#ncp-aii">安全与固件速查</a></td></tr>
       </tbody>
     </table>
   </div>

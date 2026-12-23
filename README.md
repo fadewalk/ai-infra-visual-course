@@ -54,6 +54,11 @@
 | 认证 | **NCP-AII 考纲对照** —— AI Infrastructure Professional · 5 域 39 条 | [cert/ncp-aii](https://fadewalk.github.io/ai-infra-visual-course/cert/ncp-aii/) |
 | 认证 | **NCP-AIO 考纲对照** —— AI Operations Professional · 4 域 31 条 | [cert/ncp-aio](https://fadewalk.github.io/ai-infra-visual-course/cert/ncp-aio/) |
 | 认证 | **NCP-AIN 考纲对照** —— AI Networking Professional · 6 域 23 条 | [cert/ncp-ain](https://fadewalk.github.io/ai-infra-visual-course/cert/ncp-ain/) |
+| 认证 | **官方考试参数与资料索引** —— 题型/时长/价格核对、官方模拟题、DLI 课程与第三方笔记勘误表 | [cert/exam-info](https://fadewalk.github.io/ai-infra-visual-course/cert/exam-info/) |
+| 认证 | **四门考前速查与易混对照** —— 硬件/软件/命令一页速查 | [cert/cheatsheets](https://fadewalk.github.io/ai-infra-visual-course/cert/cheatsheets/) |
+| 认证 | **上机实操与 Lab 手册** —— AIO 官方 3 类 Lab 与 AIN 自练清单 | [cert/labs](https://fadewalk.github.io/ai-infra-visual-course/cert/labs/) |
+| 认证 | **48 张检索闪卡** —— 翻卡自测、未掌握过滤与进度保存 | [cert/flashcards](https://fadewalk.github.io/ai-infra-visual-course/cert/flashcards/) |
+| 认证 | **中英术语对照表** —— 140 词可筛选 + 6 组一词多义 | [cert/terms](https://fadewalk.github.io/ai-infra-visual-course/cert/terms/) |
 | 加餐 | **NVIDIA 软件栈与解决方案地图** · **数据中心供电、散热与部署形态** | [01/07](https://fadewalk.github.io/ai-infra-visual-course/01_hardware_architecture/07_nvidia_stack/) · [01/08](https://fadewalk.github.io/ai-infra-visual-course/01_hardware_architecture/08_datacenter_facility/) |
 | 加餐 | **DPU / BlueField 一页通** —— 三种形态 · DOCA · SuperNIC | [02_dpu_programming/01_overview](https://fadewalk.github.io/ai-infra-visual-course/02_dpu_programming/01_overview/) |
 | 加餐 | **AI 服务器上架到验收** · **NVSwitch 与 Fabric Manager** · **GPU 主机软件安装** | [03/08](https://fadewalk.github.io/ai-infra-visual-course/03_ai_cluster_ops/08_server_bringup/) · [03/09](https://fadewalk.github.io/ai-infra-visual-course/03_ai_cluster_ops/09_nvswitch_fabric_manager/) · [03/10](https://fadewalk.github.io/ai-infra-visual-course/03_ai_cluster_ops/10_gpu_host_software/) |
@@ -84,8 +89,8 @@ tools/gen_changelog.py     生成 hugo/content/changelog/{index.md,body.txt}
 tools/check_quizzes.py     测验体检：选项长度、正确项位置、data-why 覆盖率（--core 只查 14 节核心课）
 tools/build_review_bank.py 把全站测验抽成 review.html 的内嵌题库（--check 供 CI）
 QUIZ-STYLE.md              测验设计规范（选项等长、位置轮换、每题一句解释）
-review.html                间隔复习：200 题按 10 分钟→30 天抽题，跨章节混排
-cert/                      认证备考：4 门 NVIDIA 认证、115 条考纲逐条对照（index + 4 门）
+review.html                间隔复习：229 题按 10 分钟→30 天抽题，跨章节混排
+cert/                      认证备考：115 条考纲逐条对照 + 5 个备考工具箱页（速查/实验/闪卡/术语/考试信息）
 hugo/                  Hugo 源站：hugo.yaml、layouts、assets/css/project.css、data/home/zh.yaml
 ```
 

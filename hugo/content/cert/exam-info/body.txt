@@ -1,0 +1,229 @@
+<style>
+.lesson{--bg: var(--bs-body-bg); --fg: var(--bs-body-color); --muted: var(--bs-secondary-color); --card: color-mix(in srgb, var(--bs-body-color) 4%, var(--bs-body-bg)); --border: var(--bs-border-color);
+    --blue: var(--td-accent); --green: var(--bs-success); --orange:#d97706; --red:#dc2626; --purple:#7c3aed; --chip: color-mix(in srgb, var(--bs-body-color) 9%, var(--bs-body-bg));}
+.lesson .stage{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:18px;margin:12px 0}
+.lesson td:first-child{font-weight:500}
+.lesson .grid{display:grid;gap:12px;grid-template-columns:1fr}
+@media(min-width:700px){
+.lesson .grid.c2{grid-template-columns:repeat(2,1fr)}
+.lesson .grid.c3{grid-template-columns:repeat(3,1fr)}
+}
+.lesson .kcard{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:12px 14px}
+.lesson .kcard h4{margin:0 0 6px;font-size:14px;color:var(--purple)}
+.lesson .kcard .def{font-size:13px;margin:0 0 8px}
+.lesson .kcard .ana{font-size:12px;color:var(--muted);border-top:1px dashed var(--border);padding-top:6px}
+.lesson .quiz{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:14px 16px;margin:10px 0}
+.lesson .quiz p{margin:0 0 10px;font-size:14px}
+.lesson .opt{display:block;width:100%;text-align:left;margin:6px 0;padding:8px 12px;background:var(--card);color:var(--fg);border:1px solid var(--border);border-radius:8px;font-size:13px;cursor:pointer}
+.lesson .opt.right{border-color:var(--green);color:var(--green)}
+.lesson .opt.wrong{border-color:var(--red);color:var(--red)}
+.lesson .verdict{display:block;margin-top:10px;font-size:13px;line-height:1.7}
+.lesson .verdict.ok{color:var(--green)}
+.lesson .verdict.bad{color:var(--red)}
+.lesson .foot{margin-top:36px;padding-top:14px;border-top:1px solid var(--border);font-size:13px;color:var(--muted)}
+.lesson .foot ul{margin:6px 0;padding-left:18px}
+.lesson .note{font-size:12px;color:var(--muted)}
+.lesson .tag{display:inline-block;font-size:11px;line-height:1.5;padding:1px 7px;border-radius:999px;white-space:nowrap;font-weight:600}
+.lesson .tag.ok{background:rgba(5,150,105,.14);color:var(--green)}
+.lesson .tag.new{background:rgba(124,58,237,.14);color:var(--purple)}
+.lesson .tag.part{background:rgba(217,119,6,.14);color:var(--orange)}
+.lesson .tag.no{background:rgba(100,116,139,.16);color:var(--muted)}
+.lesson .stats{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));margin:14px 0}
+.lesson .stat{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:10px 14px}
+.lesson .stat b{display:block;font-size:22px;line-height:1.3}
+.lesson .stat span{font-size:12px;color:var(--muted)}
+.lesson .map td:first-child{width:64px;white-space:nowrap;color:var(--muted);font-size:12px;font-weight:500}
+.lesson .map td:last-child{width:66px;white-space:nowrap}
+.lesson .map td:nth-child(2){font-size:13px}
+.lesson .map td a{font-size:12px}
+.lesson .pill{display:inline-block;background:var(--chip);border-radius:6px;padding:1px 7px;font-size:12px;margin:2px 4px 2px 0;white-space:nowrap}
+.lesson .ok{color:var(--green)}
+.lesson .new{color:var(--purple)}
+.lesson .warn{color:var(--orange)}
+.lesson ul.tight{margin:6px 0;padding-left:20px}
+.lesson ul.tight li{margin:4px 0}
+@media(max-width:720px){
+.lesson .stage{overflow-x:auto}
+.lesson button{padding:7px 12px}
+}
+.lesson .callout{border:1px solid var(--border);border-left:4px solid var(--blue);border-radius:10px;padding:12px 16px;margin:12px 0;background:var(--card);font-size:13.5px}
+.lesson .callout.warn{border-left-color:var(--orange)}
+.lesson .callout.ok{border-left-color:var(--green)}
+.lesson .callout b{color:var(--fg)}
+.lesson .jumpbar{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 6px}
+.lesson .jumpbar a{display:inline-block;padding:5px 12px;border:1px solid var(--border);border-radius:999px;background:var(--card);font-size:12.5px;text-decoration:none;color:var(--fg)}
+.lesson .jumpbar a:hover{border-color:var(--purple);color:var(--purple)}
+.lesson .tag.bad{background:rgba(220,38,38,.12);color:var(--red)}
+.lesson .warnbox{background:rgba(217,119,6,.08);border:1px solid rgba(217,119,6,.35);border-radius:10px;padding:12px 14px;margin:12px 0;font-size:13px}
+.lesson .labmeta{font-size:12.5px;color:var(--muted);margin:6px 0 10px}
+.lesson .stepcard{border:1px solid var(--border);border-radius:10px;padding:12px 14px;margin:10px 0;background:var(--card)}
+.lesson .stepcard h4{margin:0 0 8px;font-size:14px;color:var(--purple)}
+.lesson details.checklist{border:1px dashed var(--border);border-radius:10px;padding:10px 14px;margin:10px 0;background:var(--card)}
+.lesson details.checklist summary{cursor:pointer;font-weight:600;font-size:13.5px}
+.lesson .termcount{font-size:13px;color:var(--muted);margin:8px 0}
+.lesson .fbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:12px 0}
+.lesson .fbtn{padding:5px 12px;border:1px solid var(--border);border-radius:999px;background:var(--card);color:var(--fg);font-size:12.5px;cursor:pointer}
+.lesson .fbtn.active{border-color:var(--purple);color:var(--purple);background:rgba(124,58,237,.1);font-weight:600}
+.lesson .fsearch{padding:6px 12px;border:1px solid var(--border);border-radius:8px;background:var(--card);color:var(--fg);font-size:13px;min-width:200px;flex:1;max-width:360px}
+.lesson .fcgrid{display:grid;gap:12px;grid-template-columns:1fr;margin:12px 0}
+@media(min-width:760px){
+.lesson .fcgrid{grid-template-columns:repeat(2,1fr)}
+}
+.lesson .fcard{border:1px solid var(--border);border-radius:12px;padding:14px 16px;background:var(--card);display:flex;flex-direction:column;gap:8px;min-height:190px}
+.lesson .fcard.mastered{border-color:var(--green);box-shadow:inset 0 0 0 1px rgba(5,150,105,.35)}
+.lesson .fcard .tag{align-self:flex-start}
+.lesson .fcq{font-size:14px;font-weight:600;margin:0}
+.lesson .fca{font-size:13px;line-height:1.65;border-top:1px dashed var(--border);padding-top:8px;display:none}
+.lesson .fcard.open .fca{display:block}
+.lesson .fcops{display:flex;gap:8px;margin-top:auto;padding-top:6px}
+.lesson .fcbtn{flex:1;padding:6px 10px;border:1px solid var(--border);border-radius:8px;background:var(--bg);color:var(--fg);font-size:12px;cursor:pointer}
+.lesson .fcbtn.okbtn{color:var(--green)}
+.lesson .kbd{font-family:ui-monospace,Menlo,monospace;font-size:12px;background:var(--chip);border-radius:4px;padding:0 5px}
+</style>
+<div class="wrap">
+
+<div class="callout warn" style="font-size:12.5px">📌 <b>非官方备考整理</b>：考纲与商标归 NVIDIA 所有，本站不托管官方 PDF、不提供考试真题。考试参数与硬件规格已对照 NVIDIA 中国官网及官方文档核验（2026-12），第三方笔记仅作结构参考；考试政策会调整，<b>报名与赴考前请以官方页面和你的预约确认信息为准</b>。</div>
+  <h2 id="official">一、四门官方考试参数（按 NVIDIA 中国官网核对）</h2>
+  <p>很多第三方速记（包括部分参考笔记和本站更早一版概述）把时长统一写成「约 60 分钟、单选/多选」。实际上四门差别很大，尤其 <b>NCP-AIO 和 NCP-AIN 都有远程上机实验（Hands-on Lab）</b>：</p>
+  <div class="stage" style="padding:0;overflow:auto">
+    <table>
+      <thead><tr><th>认证</th><th>时长</th><th>题型与题量</th><th>Hands-on Lab</th><th>计分与结果</th><th>考试费（中国官网）</th><th>语言</th><th>国内考试形式</th></tr></thead>
+      <tbody>
+        <tr><td><a href="/cert/nca-aiio/"><b>NCA-AIIO</b></a></td><td><b>60 分钟</b></td><td>50 道单选或多选题</td><td>无</td><td>通过 / 未通过</td><td><b>¥960</b></td><td>中文或英语（可选）</td><td>现场考试</td></tr>
+        <tr><td><a href="/cert/ncp-aii/"><b>NCP-AII</b></a></td><td><b>120 分钟</b></td><td>70–75 道单选或多选题</td><td>无</td><td>通过 / 未通过</td><td><b>¥2880</b></td><td>中文或英语（可选）</td><td>现场考试</td></tr>
+        <tr><td><a href="/cert/ncp-aio/"><b>NCP-AIO</b></a></td><td><b>120 分钟</b></td><td>30 道多项选择题</td><td><b>有，3 道题</b></td><td>选择题与 Lab <b>各占 50%</b>，合并计分，结果只给通过 / 未通过</td><td><b>¥3600</b></td><td>中文或英文</td><td>现场考试</td></tr>
+        <tr><td><a href="/cert/ncp-ain/"><b>NCP-AIN</b></a></td><td><b>120 分钟</b></td><td>25 道多项选择题（中国官网口径）</td><td><b>有</b>（官网未标具体道数）</td><td>通过 / 未通过</td><td><b>¥3600</b></td><td>中文或英文</td><td>现场考试</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="callout">
+    <b>四个容易漏看的官方细节：</b>
+    <ul class="tight">
+      <li><b>有效期均为 2 年</b>：从签发日起算，到期前可通过重新参加考试续证。</li>
+      <li><b>NCP-AIO 的 Lab 不能放着不管</b>：实验环境在考试开始后自动配置，选择题和 Lab 共用这 120 分钟，必须两部分都在时间内完成；而且 Lab 占了整整一半分。官方明确写出三类 Lab 场景，本站专门做了 <a href="/cert/labs/">上机实操演练页</a>。</li>
+      <li><b>NCP-AIN 中英文官网口径有出入</b>：中国官网写「25 道多项选择题 + Lab」，国际英文官网的 Exam Details 表里则写「Number of questions: 70-75」且同时标了「Hands-on lab: Yes」，两处都写 120 分钟、Pass/Fail。建议以你拿到的预约确认单和考试当天界面显示的题量为准。</li>
+      <li><b>现场考试 vs 国际远程在线考试是两条报名通道</b>：中国官网现场考试每月在<b>北京、上海、苏州、深圳</b>举办（以当月排期为准），通过<a href="https://www.bagevent.com/event/8919062" target="_blank" rel="noopener">官方报名页</a>报名；海外及远程在线考试通过 <a href="https://www.certiverse.com/" target="_blank" rel="noopener">Certiverse</a> 在线预约（美元计价，例如国际页 NCP-AIN 标价 $500）。即使选了中文考试，题干里的命令、报错和工具名仍然是英文。</li>
+    </ul>
+  </div>
+
+  <h2 id="errata">二、参考笔记勘误表：这些「常识」别背反了</h2>
+  <p>参考仓库 <a href="https://github.com/junze-xu/NVIDIA-AI-Certification-Notes" target="_blank" rel="noopener">NVIDIA-AI-Certification-Notes</a> 最值得借鉴的是它的<b>结构</b>：考纲表 → 每章速查表 → 问答闪卡 → 上机实验 → 7 大易混考点。但它的正文里有不少过时或写错的细节。我们把这类坑逐一对照官方文档核了一遍，下面每条都给出官方结论：</p>
+  <div class="stage" style="padding:0;overflow:auto">
+    <table>
+      <thead><tr><th>主题</th><th>参考笔记里的说法</th><th>官方文档核实的结论</th><th>考试 / 实操影响</th></tr></thead>
+      <tbody>
+        <tr><td>NCP-AIO 考法</td><td>时长约 1 小时，题型为单选 / 多选</td><td>120 分钟，30 道多选 + 3 道远程 Lab，各占 50%</td><td>不练 Lab 等于直接放弃一半分</td></tr>
+        <tr><td>NCP-AII 时长</td><td>时长约 1 小时，语言中文</td><td>120 分钟，中文或英语可选，70–75 题</td><td>每题约 1.6 分钟，不是 1 小时冲刺</td></tr>
+        <tr><td>NCA-AIIO 语言与地点</td><td>语言英语，在线远程监考</td><td>中国官网写明中文或英语可选；每月在北京/上海/苏州/深圳办现场考试</td><td>可先用中文备考，但专业术语要中英都认</td></tr>
+        <tr><td>MIG 适用 GPU</td><td>「MIG 仅 Blackwell / Hopper 支持」（术语表）</td><td>MIG User Guide：从 <b>Ampere（计算能力 ≥ 8.0）</b> 起支持。A100、A30、H100、H20、B200、GB200、部分 RTX PRO 均支持；通常最多 7 实例，A30 最多 4</td><td>A100 支持 MIG 是最基础的选择题考点</td></tr>
+        <tr><td>BCM 数据库</td><td>「BCM 用 PostgreSQL 12+，初始化前必须先安装并运行 PostgreSQL」</td><td>BCM 的配置与状态由头节点的 <b>CMDaemon</b> 管理并维护；官方管理员手册里列出的数据库口令是 <b>MySQL</b> 口令，另有 DB 监控子系统，没有「先装 PostgreSQL 12+」这条规则</td><td>装 BCM / 排查时别被错误的预装依赖误导</td></tr>
+        <tr><td>BCM 节点状态</td><td>四态 ready / unknown / not ready / provisioning</td><td>常态设备状态是 <code>UP</code>、<code>DOWN</code>，维护关闭状态叠加显示为 <code>UP/CLOSED</code>、<code>DOWN/CLOSED</code>；装机启动过程中还有 <code>BOOTING</code>、<code>INSTALLING</code> 等。DOWN 指头节点上的 CMDaemon 探测不到该节点的 CMDaemon</td><td>在 Base View / cmsh 里找不到 ready/unknown 字样</td></tr>
+        <tr><td>BCM 同步命令</td><td><code>device sync &lt;node&gt;</code> 同步软件、<code>device update &lt;node&gt;</code> 更新固件</td><td>更新运行节点的软件镜像用 <code>imageupdate -n &lt;node&gt;</code>（<b>默认 dry-run</b>，用 <code>synclog</code> 看差异，加 <code>-w</code> 才真正写入）；cmsh 里改完对象属性必须 <code>commit</code> 才保存（提示符带 <code>*</code> 表示未提交）</td><td>考 Lab 时光敲命令不 commit / 不 -w，结果等于没改</td></tr>
+        <tr><td>DGX H100 NVSwitch</td><td>NVSwitch 数量 H100 = 18 颗、A100 = 6 颗；后文又写每基板 4 颗</td><td>DGX H100/H200 用户指南组件表写的是 <b>4 × 第四代 NVSwitch</b>，GPU 间带宽 900 GB/s；A100 DGX 为 6 颗第三代 NVSwitch</td><td>18 颗不是 DGX H100 单节点的 NVSwitch 数</td></tr>
+        <tr><td>DGX 电源冗余</td><td>6×3300W，N+2（坏 2 个完全无影响）</td><td>官方写法是 <b>6 × 3.3 kW，4+2 冗余，系统最大功耗 10.2 kW</b>：至少 3 个 PSU 正常才能开机；若只剩 3 个供电，系统<b>可继续运行但性能下降</b>，且此时换正常电源前需先关机</td><td>「坏 2 个毫无影响」说法太满；机架功率按 10.2 kW 估而非 6×3.3=19.8 kW</td></tr>
+        <tr><td>NCCL 算法回退</td><td>「没有聚合树 SAT 时 NCCL 静默回退到 ring/tree」</td><td>未限制算法时 NCCL 会自动挑可用算法；但 NCCL 2.24+ 若用户用 <code>NCCL_ALGO</code> 只给了 CollNet 而没列 ring，<b>不会回退 ring，而是报错失败</b>。另外 NVLink 域内的是 NVLS，IB 网络里才是 SHARP</td><td>排障时先看 NCCL_DEBUG 日志，别默认一定在 fallback</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="note">官方出处：<a href="https://docs.nvidia.com/datacenter/tesla/mig-user-guide/latest/supported-gpus.html" target="_blank" rel="noopener">MIG Supported GPUs</a> · <a href="https://docs.nvidia.com/base-command-manager/product-manuals/10/admin/provisioning" target="_blank" rel="noopener">BCM Node Provisioning / 状态与 imageupdate</a> · <a href="https://docs.nvidia.com/base-command-manager/product-manuals/10/admin/clustermanagement" target="_blank" rel="noopener">BCM Cluster Management / cmsh 与 MySQL</a> · <a href="https://docs.nvidia.com/dgx/dgxh100-user-guide/introduction-to-dgxh100.html" target="_blank" rel="noopener">DGX H100/H200 组件与电源规格</a> · <a href="https://docs.nvidia.com/deeplearning/nccl/user-guide/docs/env.html" target="_blank" rel="noopener">NCCL 环境变量</a></p>
+
+  <h2 id="exam-day">三、报名流程与时间分配建议</h2>
+  <div class="grid c2">
+    <div class="kcard"><h4>中国大陆现场考试报名 4 步</h4>
+      <p class="def">1. 去 NVIDIA 中国官网认证页或「<a href="https://www.bagevent.com/event/8919062" target="_blank" rel="noopener">现场考试报名页</a>」选科目与场次（北京 / 上海 / 苏州 / 深圳）。</p>
+      <p class="def">2. 按页面指引购买或兑换考试券（人民币价格见上表），填写与证件一致的姓名信息。</p>
+      <p class="def">3. 收到报名确认后留意邮件里的考试时间、考点地址、携带证件（身份证件）与注意事项。</p>
+      <p class="def">4. 海外或在线远程考试改走 NVIDIA 国际认证页 → Certiverse 账户预约与监考。</p>
+    </div>
+    <div class="kcard"><h4>考场时间预算（建议值，按自己节奏微调）</h4>
+      <p class="def"><b>NCA-AIIO</b>：50 题 / 60 分钟。前 40 分钟顺次作答并标记犹豫题，留 20 分钟复查。</p>
+      <p class="def"><b>NCP-AII</b>：70–75 题 / 120 分钟。平均每题约 1.6 分钟，遇到长硬件规格题先记关键词别死磕。</p>
+      <p class="def"><b>NCP-AIO</b>：30 道选择建议控制在 30–35 分钟内做完，给 3 道 Lab 留出 <b>85–90 分钟</b>。</p>
+      <p class="def"><b>NCP-AIN</b>：25 道选择 + Lab。选择可先快速拿稳（建议 25–30 分钟），剩余约 90 分钟集中配 Lab、跑验证命令。</p>
+    </div>
+  </div>
+  <ul class="tight">
+    <li><b>查成绩与数字徽章</b>：通过后可在 <a href="https://certified.nvidia.com/" target="_blank" rel="noopener">certified.nvidia.com</a> 查询认证名录与数字徽章（部分场次在个人账户内提供可分享的徽章链接）。</li>
+    <li><b>官方咨询</b>：中国培训与认证问题可邮件联系 <code>dlichina@nvidia.com</code>，NVIDIA 培训中文主页：<a href="https://www.nvidia.cn/training/" target="_blank" rel="noopener">nvidia.cn/training</a>。</li>
+  </ul>
+
+  <h2 id="mock">四、官方免费模拟题与学习指南（优先级最高）</h2>
+  <p>四门的中国官网认证页都内嵌了<b>「模拟测试 / 学习模式」</b>：做完一题立即给出正确答案、解析和进一步学习的官方链接。任何第三方题库都不如这个贴近出题口径。</p>
+  <div class="grid c2">
+    <div class="kcard"><h4>NCA-AIIO 官方模拟测试</h4><p class="def">50 题入门定位：AI 基础概念、GPU 硬件、网络与机房、运营监控。</p><p class="ana"><a href="https://www.nvidia.cn/training/certification/ai-infrastructure-operations-associate/#exam" target="_blank" rel="noopener">去官网做模拟题（#exam）↗</a> · <a href="https://images.nvidia.cn/aem-dam/zh_cn/Solutions/training/certification/nvt-certification-exam-study-guide-aiio-web-cn.pdf" target="_blank" rel="noopener">官方中文 Study Guide PDF（外链）↗</a></p></div>
+    <div class="kcard"><h4>NCP-AII 官方模拟测试</h4><p class="def">看硬件规格、装机顺序、固件与验证类题官方怎么措辞。</p><p class="ana"><a href="https://www.nvidia.cn/training/certification/ai-infrastructure-professional/#exam" target="_blank" rel="noopener">去官网做模拟题（#exam）↗</a> · <a href="/cert/ncp-aii/">看本站 39 条对照 →</a></p></div>
+    <div class="kcard"><h4>NCP-AIO 官方模拟测试</h4><p class="def">选择题之外，重点配合本站的 Lab 演练一起准备。</p><p class="ana"><a href="https://www.nvidia.cn/training/certification/ai-operations-professional/#exam" target="_blank" rel="noopener">去官网做模拟题（#exam）↗</a> · <a href="/cert/labs/">去练 3 道 Lab 场景 →</a></p></div>
+    <div class="kcard"><h4>NCP-AIN 官方模拟测试</h4><p class="def">重点感受 Spectrum-X 与 InfiniBand 两类配置/排错题。</p><p class="ana"><a href="https://www.nvidia.cn/training/certification/ai-networking-professional/#exam" target="_blank" rel="noopener">去官网做模拟题（#exam）↗</a> · <a href="/cert/ncp-ain/">看本站 23 条对照 →</a></p></div>
+  </div>
+  <p class="note">说明：NVIDIA 考试签有保密协议，网上售卖的「真题回忆」既不可靠也有版权风险。本站不提供真题，练题组合 = 官方模拟题 + 本站各页小测验 + <a href="/review/">间隔复习页</a>。其他科目的 Study Guide 请直接从对应官网认证页下载最新版，不要存第三方转载的旧 PDF。</p>
+
+  <h2 id="dli">五、DLI 官方培训与一手文档索引（过滤二手博客）</h2>
+  <p>参考笔记的 references 文件里混了大量 Medium 个人文章和第三方镜像站。备考基础设施认证，建议只以 <b>NVIDIA 官方文档（docs.nvidia.com）+ DLI 官方课程</b>为主：</p>
+  <div class="stage" style="padding:0;overflow:auto">
+    <table>
+      <thead><tr><th>科目</th><th>官方 DLI 课程</th><th>优先精读的一手文档</th></tr></thead>
+      <tbody>
+        <tr><td><b>NCA-AIIO</b></td><td><a href="https://learn.nvidia.com/courses/course-detail?course_id=course-v1:DLI+S-NP-04+V1-ZH" target="_blank" rel="noopener">AI Infrastructure and Operations Fundamentals（S-NP-04，中文自学课）</a><br><a href="https://academy.nvidia.com/en/course/ai-infrastructure-operations-fundamentals/?cm=64727" target="_blank" rel="noopener">Academy 课程页</a></td><td>官方中文 Study Guide（见上节）· <a href="https://docs.nvidia.com/dgx-systems/" target="_blank" rel="noopener">DGX 文档总入口</a> · <a href="https://docs.nvidia.com/mig-user-guide/" target="_blank" rel="noopener">MIG User Guide</a></td></tr>
+        <tr><td><b>NCP-AII</b></td><td><a href="https://academy.nvidia.com/en/ai-infrastructure-public-training/" target="_blank" rel="noopener">AI Infrastructure 专业级讲师培训班（官网 Workshop）</a></td><td><a href="https://docs.nvidia.com/dgx/dgxh100-user-guide/introduction-to-dgxh100.html" target="_blank" rel="noopener">DGX H100/H200 User Guide（装机/电源/BMC）</a> · <a href="https://docs.nvidia.com/datacenter/tesla/" target="_blank" rel="noopener">数据中心 GPU 文档（驱动 / CUDA / DCGM）</a></td></tr>
+        <tr><td><b>NCP-AIO</b></td><td><a href="https://www.nvidia.com/en-us/training/academy/course-detail/?id=course%3A15932192" target="_blank" rel="noopener">AI Operations 专业级课程（官网 Workshop）</a></td><td><a href="https://docs.nvidia.com/base-command-manager/product-manuals/10/admin/provisioning" target="_blank" rel="noopener">BCM 节点装机手册（状态 / imageupdate）</a> · <a href="https://docs.nvidia.com/base-command-manager/product-manuals/10/admin/clustermanagement" target="_blank" rel="noopener">BCM 集群管理与 cmsh 手册</a> · <a href="https://docs.nvidia.com/ngc/ngc-deploy-public-cloud/" target="_blank" rel="noopener">云上 VMI 部署 NGC 容器官方指南</a></td></tr>
+        <tr><td><b>NCP-AIN</b></td><td><a href="https://www.nvidia.com/en-us/training/academy/course-detail/?id=course%3A15139827" target="_blank" rel="noopener">InfiniBand Essentials（自学课）</a><br><a href="https://www.nvidia.com/en-us/training/academy/course-detail/?id=course%3A15139854" target="_blank" rel="noopener">InfiniBand Network Administration（自学课）</a><br><a href="https://www.nvidia.cn/training/" target="_blank" rel="noopener">DLI 中文主页搜 Cumulus Linux</a></td><td><a href="https://docs.nvidia.com/networking/display/cloudai150/index.html" target="_blank" rel="noopener">CloudAI Benchmark 官方文档</a> · <a href="https://github.com/NVIDIA/cloudai" target="_blank" rel="noopener">CloudAI GitHub 仓库</a> · <a href="https://docs.nvidia.com/networking-ethernet-software/nvue-reference/Config-Commands/" target="_blank" rel="noopener">NVUE 5.x Config Commands</a> · <a href="https://networking-docs.nvidia.com/hpcxum/2.51/nccl-rdma-sharp-plugins" target="_blank" rel="noopener">HPC-X NCCL SHARP 插件</a></td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h2 id="other6">六、参考仓里的另外 6 门认证（本站不做逐条考纲，给导览）</h2>
+  <p>参考仓库一共覆盖了 10 门 NVIDIA 认证。除本站重点做的「AI 基础设施 / AI 运维 / AI 网络」4 门外，另外 6 门偏<b>模型开发、Agent 应用和数据科学</b>。如果你之后想横向了解，先看这张定位表，具体考纲去 NVIDIA 官方目录查：</p>
+  <div class="stage" style="padding:0;overflow:auto">
+    <table>
+      <thead><tr><th>代码</th><th>英文全称</th><th>一句话定位</th><th>和本站四门的关系</th></tr></thead>
+      <tbody>
+        <tr><td><b>NCA-GENL</b></td><td>Generative AI LLMs Associate</td><td>LLM 与生成式 AI 应用基础（入门）</td><td>学 AI 原理与开发入门；AIIO 之外的模型侧入门</td></tr>
+        <tr><td><b>NCP-GENL</b></td><td>Generative AI LLMs Professional</td><td>LLM 微调、RAG、部署与优化（专业）</td><td>更偏模型工程，但推理部署章节与本站推理课互补</td></tr>
+        <tr><td><b>NCA-GENM</b></td><td>Multimodal Generative AI Associate</td><td>多模态生成式 AI 基础（入门）</td><td>模型与内容生成方向，不考机房硬件</td></tr>
+        <tr><td><b>NCP-AAI</b></td><td>Agentic AI Professional</td><td>Agent 工作流、工具编排、评估与上线</td><td>应用层智能体方向（本站第 8 章 Agent 课有概念基础）</td></tr>
+        <tr><td><b>NCA-ADS</b></td><td>Accelerated Data Science Associate</td><td>RAPIDS 加速数据科学（入门）</td><td>CuDF / cuML 数据处理加速，与 GPU 运维弱相关</td></tr>
+        <tr><td><b>NCP-ADS</b></td><td>Accelerated Data Science Professional</td><td>RAPIDS 加速数据科学（专业）</td><td>面向数据科学家做大规模 GPU 数据分析加速</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="note">官方完整认证目录：<a href="https://www.nvidia.cn/training/certification/" target="_blank" rel="noopener">NVIDIA 中国认证主页</a> · <a href="https://www.nvidia.com/en-us/learn/certification/" target="_blank" rel="noopener">NVIDIA 国际认证目录</a>。</p>
+
+  <h2 id="toolkit">七、本区备考工具箱怎么配合用</h2>
+  <div class="grid c2">
+    <div class="kcard"><h4><a href="/cert/cheatsheets/">考前速查与易混对照 →</a></h4><p class="def">四门各一组高频表格、参数、命令与「看起来像、其实不一样」的对比项，考前最后 2 小时刷。</p></div>
+    <div class="kcard"><h4><a href="/cert/labs/">上机实操与 Lab 演练 →</a></h4><p class="def">拆透 NCP-AIO 官方 3 道 Lab（BCM+Slurm 排障、K8s 跑负载、BCM 加节点），加 NCP-AIN 五组自练。</p></div>
+    <div class="kcard"><h4><a href="/cert/flashcards/">48 张检索闪卡 →</a></h4><p class="def">按门筛选、翻面看答案、标记「已掌握」，利用碎片时间做主动回忆（Retrieval Practice）。</p></div>
+    <div class="kcard"><h4><a href="/cert/terms/">中英术语对照表 →</a></h4><p class="def">130+ 个基础设施官方英文术语与惯用中文对照，支持关键词筛选，解决英文题干和命令行看不懂缩写的问题。</p></div>
+  </div>
+
+  <h2 id="quiz">小测验</h2>
+  <div class="quiz"><p>关于 NCP-AIO 的考试计分，官方页面的说法是哪项？</p>
+      <button class="opt" data-ok="1" data-why="NCP-AIO 选择题 30 道与 3 个 Lab 各占总分 50%，合并计分，结果只给通过/未通过。">选择与上机各占一半分</button>
+      <button class="opt" data-why="NCP-AIO 的 Lab 占比高达 50%，不是只占两成。">选择题部分占总分八成</button>
+      <button class="opt" data-why="官方明确 Lab 占总分一半，绝不止 20%。">上机实验占总分约两成</button>
+      <span class="verdict"></span>
+  </div>
+  <div class="quiz"><p>按 DGX H100/H200 官方用户指南，6 个电源只剩 3 个正常供电时系统会怎样？</p>
+      <button class="opt" data-why="官方写明少于 3 个 PSU 才无法开机，恰好 3 个仍能运行。">立即掉电保护并无法开机</button>
+      <button class="opt" data-ok="1" data-why="官方电源说明：只剩 3 个 PSU 时系统仍能运行但性能降低；正常开机也要求至少 3 个 PSU 工作。">可继续运行但性能会下降</button>
+      <button class="opt" data-why="官方明确说 3 个 PSU 时以 reduced performance 运行。">满负载运行且完全不降速</button>
+      <span class="verdict"></span>
+  </div>
+  <div class="quiz"><p>在 BCM 的 cmsh 里把对象属性改完（提示符带 *），下一步要让它真正保存，应执行什么？</p>
+      <button class="opt" data-why="重启机器不会自动替你 commit cmsh 里未提交的对象修改。">执行 reboot 让机器重启</button>
+      <button class="opt" data-why="cmsh 持久化改动靠 commit，不是敲 export。">执行 export 保存配置</button>
+      <button class="opt" data-ok="1" data-why="cmsh 中 add/set 等改动先进入临时修改态（提示符带 *），必须 commit 才会持久化保存。">先执行 commit 再确认</button>
+      <span class="verdict"></span>
+  </div>
+
+  <div class="foot">
+    <b>延伸阅读（官方文档 / 一手资料）</b>
+    <ul>
+      <li><a href="https://www.nvidia.cn/training/certification/ai-infrastructure-operations-associate/" target="_blank" rel="noopener">NVIDIA 中国：NCA-AIIO 认证页</a></li>
+      <li><a href="https://www.nvidia.cn/training/certification/ai-infrastructure-professional/" target="_blank" rel="noopener">NVIDIA 中国：NCP-AII 认证页</a></li>
+      <li><a href="https://www.nvidia.cn/training/certification/ai-operations-professional/" target="_blank" rel="noopener">NVIDIA 中国：NCP-AIO 认证页</a></li>
+      <li><a href="https://www.nvidia.cn/training/certification/ai-networking-professional/" target="_blank" rel="noopener">NVIDIA 中国：NCP-AIN 认证页</a></li>
+      <li><a href="https://www.bagevent.com/event/8919062" target="_blank" rel="noopener">NVIDIA 官方现场考试报名页（BagEvent）</a></li>
+    </ul>
+  </div>
+</div>

@@ -1,0 +1,295 @@
+<style>
+.lesson{--bg: var(--bs-body-bg); --fg: var(--bs-body-color); --muted: var(--bs-secondary-color); --card: color-mix(in srgb, var(--bs-body-color) 4%, var(--bs-body-bg)); --border: var(--bs-border-color);
+    --blue: var(--td-accent); --green: var(--bs-success); --orange:#d97706; --red:#dc2626; --purple:#7c3aed; --chip: color-mix(in srgb, var(--bs-body-color) 9%, var(--bs-body-bg));}
+.lesson .stage{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:18px;margin:12px 0}
+.lesson td:first-child{font-weight:500}
+.lesson .grid{display:grid;gap:12px;grid-template-columns:1fr}
+@media(min-width:700px){
+.lesson .grid.c2{grid-template-columns:repeat(2,1fr)}
+.lesson .grid.c3{grid-template-columns:repeat(3,1fr)}
+}
+.lesson .kcard{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:12px 14px}
+.lesson .kcard h4{margin:0 0 6px;font-size:14px;color:var(--purple)}
+.lesson .kcard .def{font-size:13px;margin:0 0 8px}
+.lesson .kcard .ana{font-size:12px;color:var(--muted);border-top:1px dashed var(--border);padding-top:6px}
+.lesson .quiz{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:14px 16px;margin:10px 0}
+.lesson .quiz p{margin:0 0 10px;font-size:14px}
+.lesson .opt{display:block;width:100%;text-align:left;margin:6px 0;padding:8px 12px;background:var(--card);color:var(--fg);border:1px solid var(--border);border-radius:8px;font-size:13px;cursor:pointer}
+.lesson .opt.right{border-color:var(--green);color:var(--green)}
+.lesson .opt.wrong{border-color:var(--red);color:var(--red)}
+.lesson .verdict{display:block;margin-top:10px;font-size:13px;line-height:1.7}
+.lesson .verdict.ok{color:var(--green)}
+.lesson .verdict.bad{color:var(--red)}
+.lesson .foot{margin-top:36px;padding-top:14px;border-top:1px solid var(--border);font-size:13px;color:var(--muted)}
+.lesson .foot ul{margin:6px 0;padding-left:18px}
+.lesson .note{font-size:12px;color:var(--muted)}
+.lesson .tag{display:inline-block;font-size:11px;line-height:1.5;padding:1px 7px;border-radius:999px;white-space:nowrap;font-weight:600}
+.lesson .tag.ok{background:rgba(5,150,105,.14);color:var(--green)}
+.lesson .tag.new{background:rgba(124,58,237,.14);color:var(--purple)}
+.lesson .tag.part{background:rgba(217,119,6,.14);color:var(--orange)}
+.lesson .tag.no{background:rgba(100,116,139,.16);color:var(--muted)}
+.lesson .stats{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));margin:14px 0}
+.lesson .stat{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:10px 14px}
+.lesson .stat b{display:block;font-size:22px;line-height:1.3}
+.lesson .stat span{font-size:12px;color:var(--muted)}
+.lesson .map td:first-child{width:64px;white-space:nowrap;color:var(--muted);font-size:12px;font-weight:500}
+.lesson .map td:last-child{width:66px;white-space:nowrap}
+.lesson .map td:nth-child(2){font-size:13px}
+.lesson .map td a{font-size:12px}
+.lesson .pill{display:inline-block;background:var(--chip);border-radius:6px;padding:1px 7px;font-size:12px;margin:2px 4px 2px 0;white-space:nowrap}
+.lesson .ok{color:var(--green)}
+.lesson .new{color:var(--purple)}
+.lesson .warn{color:var(--orange)}
+.lesson ul.tight{margin:6px 0;padding-left:20px}
+.lesson ul.tight li{margin:4px 0}
+@media(max-width:720px){
+.lesson .stage{overflow-x:auto}
+.lesson button{padding:7px 12px}
+}
+.lesson .callout{border:1px solid var(--border);border-left:4px solid var(--blue);border-radius:10px;padding:12px 16px;margin:12px 0;background:var(--card);font-size:13.5px}
+.lesson .callout.warn{border-left-color:var(--orange)}
+.lesson .callout.ok{border-left-color:var(--green)}
+.lesson .callout b{color:var(--fg)}
+.lesson .jumpbar{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 6px}
+.lesson .jumpbar a{display:inline-block;padding:5px 12px;border:1px solid var(--border);border-radius:999px;background:var(--card);font-size:12.5px;text-decoration:none;color:var(--fg)}
+.lesson .jumpbar a:hover{border-color:var(--purple);color:var(--purple)}
+.lesson .tag.bad{background:rgba(220,38,38,.12);color:var(--red)}
+.lesson .warnbox{background:rgba(217,119,6,.08);border:1px solid rgba(217,119,6,.35);border-radius:10px;padding:12px 14px;margin:12px 0;font-size:13px}
+.lesson .labmeta{font-size:12.5px;color:var(--muted);margin:6px 0 10px}
+.lesson .stepcard{border:1px solid var(--border);border-radius:10px;padding:12px 14px;margin:10px 0;background:var(--card)}
+.lesson .stepcard h4{margin:0 0 8px;font-size:14px;color:var(--purple)}
+.lesson details.checklist{border:1px dashed var(--border);border-radius:10px;padding:10px 14px;margin:10px 0;background:var(--card)}
+.lesson details.checklist summary{cursor:pointer;font-weight:600;font-size:13.5px}
+.lesson .termcount{font-size:13px;color:var(--muted);margin:8px 0}
+.lesson .fbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:12px 0}
+.lesson .fbtn{padding:5px 12px;border:1px solid var(--border);border-radius:999px;background:var(--card);color:var(--fg);font-size:12.5px;cursor:pointer}
+.lesson .fbtn.active{border-color:var(--purple);color:var(--purple);background:rgba(124,58,237,.1);font-weight:600}
+.lesson .fsearch{padding:6px 12px;border:1px solid var(--border);border-radius:8px;background:var(--card);color:var(--fg);font-size:13px;min-width:200px;flex:1;max-width:360px}
+.lesson .fcgrid{display:grid;gap:12px;grid-template-columns:1fr;margin:12px 0}
+@media(min-width:760px){
+.lesson .fcgrid{grid-template-columns:repeat(2,1fr)}
+}
+.lesson .fcard{border:1px solid var(--border);border-radius:12px;padding:14px 16px;background:var(--card);display:flex;flex-direction:column;gap:8px;min-height:190px}
+.lesson .fcard.mastered{border-color:var(--green);box-shadow:inset 0 0 0 1px rgba(5,150,105,.35)}
+.lesson .fcard .tag{align-self:flex-start}
+.lesson .fcq{font-size:14px;font-weight:600;margin:0}
+.lesson .fca{font-size:13px;line-height:1.65;border-top:1px dashed var(--border);padding-top:8px;display:none}
+.lesson .fcard.open .fca{display:block}
+.lesson .fcops{display:flex;gap:8px;margin-top:auto;padding-top:6px}
+.lesson .fcbtn{flex:1;padding:6px 10px;border:1px solid var(--border);border-radius:8px;background:var(--bg);color:var(--fg);font-size:12px;cursor:pointer}
+.lesson .fcbtn.okbtn{color:var(--green)}
+.lesson .kbd{font-family:ui-monospace,Menlo,monospace;font-size:12px;background:var(--chip);border-radius:4px;padding:0 5px}
+</style>
+<div class="wrap">
+
+<div class="callout warn" style="font-size:12.5px">📌 <b>非官方备考整理</b>：考纲与商标归 NVIDIA 所有，本站不托管官方 PDF、不提供考试真题。考试参数与硬件规格已对照 NVIDIA 中国官网及官方文档核验（2026-12），第三方笔记仅作结构参考；考试政策会调整，<b>报名与赴考前请以官方页面和你的预约确认信息为准</b>。</div>
+  <div class="callout"><b>为什么考试要中英对照？</b>中国官网的四门考试虽然都支持<b>中文或英文</b>作答，但题目里的命令行、工具名称、报错信息和很多专有名词（尤其是 NCP 科目）保留英文。另外如果你去看官方英文文档和模拟题解析，也得对得上号。</div>
+
+  <h2 id="polysemy">先看 6 组最容易翻车的「一词多义」</h2>
+  <div class="grid c2">
+    <div class="kcard"><h4>1. Partition：题目里是队列、网络还是硬盘？</h4><p class="def">Slurm Partition＝作业分区/队列；IB Partition（PKey）＝子网逻辑隔离分区；磁盘 Partition＝分区表。三者完全不相干！</p></div>
+    <div class="kcard"><h4>2. Triton：推理服务器还是编程语言？</h4><p class="def">题干写 <b>Triton Inference Server</b> 指的是 NIM/模型部署里的推理服务器；写 <b>Triton kernels / Triton language</b> 指的是写 GPU Kernel 的编程语言。</p></div>
+    <div class="kcard"><h4>3. Node：哪里的节点？</h4><p class="def">K8s Node 跑 kubelet；BCM 里 Device / Node 指被管物理或虚拟服务器；InfiniBand 里 ibnodes 列出的 Node 包括 HCA 卡和交换机等 IB 设备端口实体。</p></div>
+    <div class="kcard"><h4>4. Fabric：NVLink 还是 InfiniBand？</h4><p class="def">「Fabric Manager / nv-fabricmanager」管的是<b>机内或机架内 NVLink Switch</b> 的路由；「InfiniBand Fabric」说的是整个 IB 子网/网络（由 UFM/SM 管）。</p></div>
+    <div class="kcard"><h4>5. Quota：硬上限还是可以借？</h4><p class="def">K8s ResourceQuota 和 Run:ai 的 Project Quota 是分配给你的基础额度；Run:ai 里超额借用要看 <b>Over-quota</b> 上限与集群是否有空闲资源。</p></div>
+    <div class="kcard"><h4>6. Sync / Update / Commit：名词像，动作差远了</h4><p class="def">BCM 里更新运行节点软件镜像用 <code>imageupdate</code>（默认 dry-run）；NVUE 里 apply 是应用到运行态；cmsh 里 <code>commit</code> 才是把配置修改真正保存落库。</p></div>
+  </div>
+
+  <h2 id="all-terms">可筛选中英术语表（共 140 条，8 大类）</h2>
+  <div class="fbar" id="cat-btns">
+    <button class="fbtn active" data-c="all">全部（140）</button>
+    <button class="fbtn" data-c="GPU 与硬件">GPU 与硬件（20）</button>
+    <button class="fbtn" data-c="互连与拓扑">互连与拓扑（16）</button>
+    <button class="fbtn" data-c="InfiniBand">InfiniBand（20）</button>
+    <button class="fbtn" data-c="以太网与RoCE">以太网与RoCE（16）</button>
+    <button class="fbtn" data-c="集群与调度">集群与调度（24）</button>
+    <button class="fbtn" data-c="云原生与容器">云原生与容器（16）</button>
+    <button class="fbtn" data-c="监控与基准">监控与基准（18）</button>
+    <button class="fbtn" data-c="基础与考试">基础与考试（10）</button>
+  </div>
+  <div class="fbar">
+    <input class="fsearch" id="tkw" type="text" placeholder="搜英文缩写、英文全称或中文，如 cmsh、PFC、基板管理…">
+  </div>
+  <p class="termcount" id="tcount">显示全部 140 个术语</p>
+  <div class="stage" style="padding:0;overflow:auto">
+    <table id="term-tbl">
+      <thead><tr><th>英文原词 / 缩写</th><th>中文惯用译法</th><th>分类</th><th>一句话释义与考点提醒</th></tr></thead>
+      <tbody>
+        <tr data-cat="GPU 与硬件"><td style="white-space:nowrap"><b>GPU Die / SM / Tensor Core</b></td><td>GPU 芯片 / 流多处理器 / 张量核心</td><td><span class="tag part">GPU 与硬件</span></td><td style="font-weight:400">SM 是执行 CUDA 线程块的基本单元；Tensor Core 专门加速矩阵乘加（大模型核心算力）。</td></tr>
+        <tr data-cat="GPU 与硬件"><td style="white-space:nowrap"><b>HBM3 / HBM3e</b></td><td>高带宽内存（第 3 / 3e 代）</td><td><span class="tag part">GPU 与硬件</span></td><td style="font-weight:400">封装在 GPU 旁的堆叠显存，容量与带宽比 GDDR 高得多；H200 用 HBM3e 达 141GB。</td></tr>
+        <tr data-cat="GPU 与硬件"><td style="white-space:nowrap"><b>TDP (Thermal Design Power)</b></td><td>热设计功耗</td><td><span class="tag part">GPU 与硬件</span></td><td style="font-weight:400">散热设计基准功耗参考；注意区分 GPU TDP、节点额定最大功耗和 PDU 侧输入功率。</td></tr>
+        <tr data-cat="GPU 与硬件"><td style="white-space:nowrap"><b>PSU Redundancy (4+2)</b></td><td>电源冗余（4+2 组合）</td><td><span class="tag part">GPU 与硬件</span></td><td style="font-weight:400">6 个电源中 4 个即可供额定满负荷、另 2 个作冗余；DGX H100 官方为 4+2、6×3.3kW。</td></tr>
+        <tr data-cat="GPU 与硬件"><td style="white-space:nowrap"><b>BMC (Baseboard Management Controller)</b></td><td>基板管理控制器（带外管理）</td><td><span class="tag part">GPU 与硬件</span></td><td style="font-weight:400">独立于主 CPU 的小管理电脑，管远程开关机、KVM、传感器与固件，DGX 走 1GbE 口。</td></tr>
+        <tr data-cat="GPU 与硬件"><td style="white-space:nowrap"><b>Redfish / IPMI</b></td><td>现代硬件管理标准 / 传统智能平台管理接口</td><td><span class="tag part">GPU 与硬件</span></td><td style="font-weight:400">Redfish 用 RESTful API（HTTP+JSON）替代传统 IPMI，新服务器带外管理首选。</td></tr>
+        <tr data-cat="GPU 与硬件"><td style="white-space:nowrap"><b>SEL / FRU</b></td><td>系统事件日志 / 现场可更换单元信息</td><td><span class="tag part">GPU 与硬件</span></td><td style="font-weight:400">SEL 记录硬件掉电/过热等故障事件；FRU 记录部件序列号、厂商与型号信息。</td></tr>
+        <tr data-cat="GPU 与硬件"><td style="white-space:nowrap"><b>TPM (Trusted Platform Module)</b></td><td>可信平台模块</td><td><span class="tag part">GPU 与硬件</span></td><td style="font-weight:400">安全芯片，用于安全存储密钥与度量启动；NCP-AII 1.3 与边缘安全考点。</td></tr>
+        <tr data-cat="GPU 与硬件"><td style="white-space:nowrap"><b>Secure Boot</b></td><td>安全启动</td><td><span class="tag part">GPU 与硬件</span></td><td style="font-weight:400">校验启动链数字签名；可能拦截未签名自编译内核驱动模块导致 nvidia-smi 报错。</td></tr>
+        <tr data-cat="GPU 与硬件"><td style="white-space:nowrap"><b>Measured Boot</b></td><td>度量启动</td><td><span class="tag part">GPU 与硬件</span></td><td style="font-weight:400">把启动各阶段固件哈希度量值记入 TPM，供远程证明（Attestation）验证机器未被篡改。</td></tr>
+        <tr data-cat="GPU 与硬件"><td style="white-space:nowrap"><b>SED (Self-Encrypting Drive)</b></td><td>自加密硬盘</td><td><span class="tag part">GPU 与硬件</span></td><td style="font-weight:400">盘内硬件自动加密数据；DGX 数据盘是 NVMe U.2 SED。</td></tr>
+        <tr data-cat="GPU 与硬件"><td style="white-space:nowrap"><b>OSFP / QSFP112</b></td><td>高速光模块/线缆封装规格</td><td><span class="tag part">GPU 与硬件</span></td><td style="font-weight:400">400G 端口常见封装；OSFP 体积略大散热更好，与 QSFP112 不能直接互插。</td></tr>
+        <tr data-cat="GPU 与硬件"><td style="white-space:nowrap"><b>DAC / AOC</b></td><td>直连铜缆 / 有源光缆</td><td><span class="tag part">GPU 与硬件</span></td><td style="font-weight:400">DAC 短距省电便宜；AOC 光缆轻、距离几十米、抗电磁干扰。</td></tr>
+        <tr data-cat="GPU 与硬件"><td style="white-space:nowrap"><b>RAID 0 / RAID 1</b></td><td>条带阵列 / 镜像阵列</td><td><span class="tag part">GPU 与硬件</span></td><td style="font-weight:400">DGX H100 系统盘用 2 块 M.2 做 RAID1 保冗余，数据缓存盘 8 块 U.2 做 RAID0 追带宽。</td></tr>
+        <tr data-cat="GPU 与硬件"><td style="white-space:nowrap"><b>HGX / SXM</b></td><td>面向 OEM 的 GPU 基板模组形态 / 高功耗模组接口</td><td><span class="tag part">GPU 与硬件</span></td><td style="font-weight:400">HGX H100 是 8-GPU（或 4-GPU）基板方案；SXM 是带 NVLink 直连的高功率模块封装。</td></tr>
+        <tr data-cat="GPU 与硬件"><td style="white-space:nowrap"><b>PCIe Gen5 x16 / Above 4G Decoding</b></td><td>第五代 PCIe x16 通道 / 4GB 以上地址空间解码</td><td><span class="tag part">GPU 与硬件</span></td><td style="font-weight:400">单卡 x16 双向带宽约 128 GB/s；Above 4G Decoding 是 BIOS 里让大 BAR 显卡正常寻址的关键开关。</td></tr>
+        <tr data-cat="GPU 与硬件"><td style="white-space:nowrap"><b>NUMA (Non-Uniform Memory Access)</b></td><td>非一致性内存访问</td><td><span class="tag part">GPU 与硬件</span></td><td style="font-weight:400">双路 CPU 各自直连部分内存和 PCIe 设备；跨 NUMA 访问内存/网卡延迟更高。</td></tr>
+        <tr data-cat="GPU 与硬件"><td style="white-space:nowrap"><b>Xid (GPU Error Code)</b></td><td>NVIDIA 驱动内核日志错误码</td><td><span class="tag part">GPU 与硬件</span></td><td style="font-weight:400">dmesg / journal 里的 Xid 编号（如 Xid 13/31/48/79 等）是定位 GPU 软硬件故障的重要线索。</td></tr>
+        <tr data-cat="GPU 与硬件"><td style="white-space:nowrap"><b>ECC (Error-Correcting Code)</b></td><td>错误校验与纠正显存机制</td><td><span class="tag part">GPU 与硬件</span></td><td style="font-weight:400">数据中心 GPU 显存默认开启；不可纠正 ECC 错误（Uncorrectable）常导致进程被杀或卡异常。</td></tr>
+        <tr data-cat="GPU 与硬件"><td style="white-space:nowrap"><b>PUE (Power Usage Effectiveness)</b></td><td>电能利用效率</td><td><span class="tag part">GPU 与硬件</span></td><td style="font-weight:400">数据中心总能耗除以 IT 设备能耗；1.2 表示每 1 度 IT 电还要 0.2 度制冷配电开销。</td></tr>
+        <tr data-cat="互连与拓扑"><td style="white-space:nowrap"><b>NVLink</b></td><td>英伟达高速 GPU 互连总线</td><td><span class="tag part">互连与拓扑</span></td><td style="font-weight:400">GPU 之间高速直接互连（NVLink4 双向 900 GB/s，NVLink5 1.8 TB/s）。</td></tr>
+        <tr data-cat="互连与拓扑"><td style="white-space:nowrap"><b>NVSwitch</b></td><td>NVLink 交换机芯片</td><td><span class="tag part">互连与拓扑</span></td><td style="font-weight:400">把多张 GPU 的 NVLink 连接成全互联交换网络（DGX H100 内为 4 颗第四代 NVSwitch）。</td></tr>
+        <tr data-cat="互连与拓扑"><td style="white-space:nowrap"><b>NVLink Domain / NVL72</b></td><td>NVLink 互连域 / 72 GPU 机架级系统</td><td><span class="tag part">互连与拓扑</span></td><td style="font-weight:400">在域内 GPU 可全互联 NVLink 通信；GB200 NVL72 把 72 个 GPU 纳入同一 NVLink 域，出域走网络。</td></tr>
+        <tr data-cat="互连与拓扑"><td style="white-space:nowrap"><b>Scale-Up / Scale-Out</b></td><td>纵向扩展（域内互联） / 横向扩展（跨机网络）</td><td><span class="tag part">互连与拓扑</span></td><td style="font-weight:400">Scale-Up 指 NVLink 等域内高速互连；Scale-Out 指用 IB/RoCE 网卡扩展成百上千台节点。</td></tr>
+        <tr data-cat="互连与拓扑"><td style="white-space:nowrap"><b>Fabric Manager (nv-fabricmanager)</b></td><td>NVLink 拓扑与路由管理服务</td><td><span class="tag part">互连与拓扑</span></td><td style="font-weight:400">带 NVSwitch 系统的核心守护进程，负责初始化 NVLink 路由、监控链路；多卡训练前必须确认其运行正常。</td></tr>
+        <tr data-cat="互连与拓扑"><td style="white-space:nowrap"><b>NCCL (NVIDIA Collective Communications Library)</b></td><td>英伟达集合通信库</td><td><span class="tag part">互连与拓扑</span></td><td style="font-weight:400">提供 All-Reduce、All-Gather、Reduce-Scatter、Broadcast 等 GPU 集合通信原语。</td></tr>
+        <tr data-cat="互连与拓扑"><td style="white-space:nowrap"><b>NVSHMEM</b></td><td>基于共享内存语义的 GPU 通信库</td><td><span class="tag part">互连与拓扑</span></td><td style="font-weight:400">支持 GPU 发起单边通信（Put/Get），常用于低延迟 All-to-All / MoE 专家并行通信。</td></tr>
+        <tr data-cat="互连与拓扑"><td style="white-space:nowrap"><b>Magnum IO</b></td><td>英伟达数据中心 IO 软件栈总称</td><td><span class="tag part">互连与拓扑</span></td><td style="font-weight:400">包含 NCCL、NVSHMEM、GPUDirect Storage、网络通信加速等一整套 GPU IO 软件。</td></tr>
+        <tr data-cat="互连与拓扑"><td style="white-space:nowrap"><b>NVLS (NVLink SHARP)</b></td><td>NVLink 网内归约 / 多播加速</td><td><span class="tag part">互连与拓扑</span></td><td style="font-weight:400">在 NVLink Switch 芯片内做归约与组播，NCCL 中对应 NVLS / NVLSTree 算法。</td></tr>
+        <tr data-cat="互连与拓扑"><td style="white-space:nowrap"><b>GPUDirect RDMA (GDR)</b></td><td>GPU 直通远程内存访问</td><td><span class="tag part">互连与拓扑</span></td><td style="font-weight:400">网卡直接读写 GPU 显存，省去经过主机内存的中转拷贝（需要驱动 peermem 支持）。</td></tr>
+        <tr data-cat="互连与拓扑"><td style="white-space:nowrap"><b>GPUDirect Storage (GDS)</b></td><td>GPU 直通存储技术</td><td><span class="tag part">互连与拓扑</span></td><td style="font-weight:400">存储直接 DMA 到 GPU 显存，绕过 CPU 缓冲区，降低 IO 延迟与 CPU 开销（cuFile API）。</td></tr>
+        <tr data-cat="互连与拓扑"><td style="white-space:nowrap"><b>GPUDirect P2P</b></td><td>GPU 点对点直接互访</td><td><span class="tag part">互连与拓扑</span></td><td style="font-weight:400">同机内 GPU 通过 PCIe 或 NVLink 直接互相访问显存。</td></tr>
+        <tr data-cat="互连与拓扑"><td style="white-space:nowrap"><b>CUDA P2P / cudaMemcpyPeer</b></td><td>CUDA 点对点访问 API</td><td><span class="tag part">互连与拓扑</span></td><td style="font-weight:400">CUDA Runtime 提供的跨卡显存直接拷贝/访问接口。</td></tr>
+        <tr data-cat="互连与拓扑"><td style="white-space:nowrap"><b>PCIe BAR (Base Address Register)</b></td><td>PCIe 基址寄存器</td><td><span class="tag part">互连与拓扑</span></td><td style="font-weight:400">GPU 显存映射到 CPU 地址空间的窗口；大显存/多卡需要 Resizable BAR / Above 4G 支持。</td></tr>
+        <tr data-cat="互连与拓扑"><td style="white-space:nowrap"><b>ACS (Access Control Services)</b></td><td>PCIe 访问控制服务</td><td><span class="tag part">互连与拓扑</span></td><td style="font-weight:400">控制 PCIe 设备间 P2P 流量是否强制经过根复合体（虚拟化隔离常开，裸金属高性能 P2P 需注意影响）。</td></tr>
+        <tr data-cat="互连与拓扑"><td style="white-space:nowrap"><b>NVLink Rail / Rail-optimized</b></td><td>轨道 / 轨道优化拓扑</td><td><span class="tag part">互连与拓扑</span></td><td style="font-weight:400">把各节点同序号网卡接到同一台轨道 Leaf，使同轨道通信单跳直达。</td></tr>
+        <tr data-cat="InfiniBand"><td style="white-space:nowrap"><b>InfiniBand (IB)</b></td><td>英伟达高性能互连网络协议体系</td><td><span class="tag part">InfiniBand</span></td><td style="font-weight:400">原生支持 RDMA、无损传输、子网管理（SM），AI 训练后端网络主流方案之一。</td></tr>
+        <tr data-cat="InfiniBand"><td style="white-space:nowrap"><b>HCA (Host Channel Adapter)</b></td><td>主机通道适配器（IB 网卡）</td><td><span class="tag part">InfiniBand</span></td><td style="font-weight:400">InfiniBand 网卡的正式名称，如 ConnectX-7 HCA。</td></tr>
+        <tr data-cat="InfiniBand"><td style="white-space:nowrap"><b>Subnet Manager (SM)</b></td><td>子网管理器</td><td><span class="tag part">InfiniBand</span></td><td style="font-weight:400">负责发现 IB 拓扑、分配 LID、计算路由表（LFT）、下发 PKey 和 QoS（常见 OpenSM / UFM）。</td></tr>
+        <tr data-cat="InfiniBand"><td style="white-space:nowrap"><b>LID (Local Identifier)</b></td><td>本地标识符</td><td><span class="tag part">InfiniBand</span></td><td style="font-weight:400">SM 在单个子网内分配的 16 位地址，用于子网内二层转发；不同子网的 LID 命名空间互相独立。</td></tr>
+        <tr data-cat="InfiniBand"><td style="white-space:nowrap"><b>GUID (Global Unique Identifier)</b></td><td>全局唯一标识符</td><td><span class="tag part">InfiniBand</span></td><td style="font-weight:400">网卡/端口出厂烧录或厂商分配的 64 位全球唯一标识（如端口 GUID）。</td></tr>
+        <tr data-cat="InfiniBand"><td style="white-space:nowrap"><b>PKey (Partition Key)</b></td><td>分区键</td><td><span class="tag part">InfiniBand</span></td><td style="font-weight:400">IB 逻辑隔离机制（类似 VLAN）；Full 成员可与分区任何节点通信，Limited 成员彼此不能直接通信。</td></tr>
+        <tr data-cat="InfiniBand"><td style="white-space:nowrap"><b>SL / VL (Service Level / Virtual Lane)</b></td><td>服务级别 / 虚拟通道</td><td><span class="tag part">InfiniBand</span></td><td style="font-weight:400">IB QoS 机制：应用选择 SL，SM 配置 SL 到物理虚拟队列 VL 的映射；VL15 专用于子网管理。</td></tr>
+        <tr data-cat="InfiniBand"><td style="white-space:nowrap"><b>LFT (Linear Forwarding Table)</b></td><td>线性转发表</td><td><span class="tag part">InfiniBand</span></td><td style="font-weight:400">IB 交换机里根据 LID 查输出端口的转发表，由 SM 计算并下发。</td></tr>
+        <tr data-cat="InfiniBand"><td style="white-space:nowrap"><b>UFM (Unified Fabric Manager)</b></td><td>统一网管平台</td><td><span class="tag part">InfiniBand</span></td><td style="font-weight:400">管理 InfiniBand 子网的综合平台，涵盖拓扑、遥测、路由/SHARP/分区配置与告警。</td></tr>
+        <tr data-cat="InfiniBand"><td style="white-space:nowrap"><b>UFM Telemetry / Enterprise / Cyber-AI</b></td><td>UFM 遥测版 / 企业版 / 安全智能版</td><td><span class="tag part">InfiniBand</span></td><td style="font-weight:400">遥测版主打端口计数器采集（约 120 个扩展计数器）；企业版加完整 fabric 管理；Cyber-AI 加预测性维护与安全。</td></tr>
+        <tr data-cat="InfiniBand"><td style="white-space:nowrap"><b>SHARP (Scalable Hierarchical Aggregation and Reduction Protocol)</b></td><td>可扩展分层聚合与归约协议</td><td><span class="tag part">InfiniBand</span></td><td style="font-weight:400">把 All-Reduce 等归约计算卸载到 InfiniBand 交换机内部完成，减少网络传输字节数。</td></tr>
+        <tr data-cat="InfiniBand"><td style="white-space:nowrap"><b>Aggregation Tree / SAT</b></td><td>聚合树</td><td><span class="tag part">InfiniBand</span></td><td style="font-weight:400">SHARP 在交换机之间建立的归约转发树资源；有限资源需预留管理（UFM 的 SHARP 管理组件负责）。</td></tr>
+        <tr data-cat="InfiniBand"><td style="white-space:nowrap"><b>Adaptive Routing (AR)</b></td><td>自适应路由</td><td><span class="tag part">InfiniBand</span></td><td style="font-weight:400">交换机根据实时端口拥塞状态在多条等价路径间动态转发，避免局部链路热点。</td></tr>
+        <tr data-cat="InfiniBand"><td style="white-space:nowrap"><b>Fat-Tree / Clos Topology</b></td><td>胖树 / Clos 网络拓扑</td><td><span class="tag part">InfiniBand</span></td><td style="font-weight:400">典型 AI 计算网拓扑：Leaf（叶）连接服务器，Spine（脊）连接 Leaf，提供多条等价路径。</td></tr>
+        <tr data-cat="InfiniBand"><td style="white-space:nowrap"><b>Oversubscription Ratio</b></td><td>超售比（收敛比）</td><td><span class="tag part">InfiniBand</span></td><td style="font-weight:400">下联带宽与上联带宽之比；训练后端计算网常要求 1:1 无阻塞，前端/存储网可适当超售。</td></tr>
+        <tr data-cat="InfiniBand"><td style="white-space:nowrap"><b>Super-Spine</b></td><td>超级脊交换机</td><td><span class="tag part">InfiniBand</span></td><td style="font-weight:400">三层 Clos 中连接多个 Spine Pod 的顶层交换层，用于突破单 Pod 端口规模上限。</td></tr>
+        <tr data-cat="InfiniBand"><td style="white-space:nowrap"><b>NVOS</b></td><td>NVIDIA 交换机操作系统</td><td><span class="tag part">InfiniBand</span></td><td style="font-weight:400">用于部分 NVIDIA 交换机（如新一代 Quantum / Spectrum 平台）的网络操作系统。</td></tr>
+        <tr data-cat="InfiniBand"><td style="white-space:nowrap"><b>IB Router</b></td><td>InfiniBand 路由器</td><td><span class="tag part">InfiniBand</span></td><td style="font-weight:400">连接不同 IB 子网进行跨子网转发；单个子网内节点互访不需要它。</td></tr>
+        <tr data-cat="InfiniBand"><td style="white-space:nowrap"><b>Subnet Administrator (SA)</b></td><td>子网管理代理</td><td><span class="tag part">InfiniBand</span></td><td style="font-weight:400">SM 对外提供 LID 查询、PKey 查询等管理服务的接口部分，ib 查询工具通过它读信息。</td></tr>
+        <tr data-cat="InfiniBand"><td style="white-space:nowrap"><b>Link Width (4X / 2X / 1X)</b></td><td>链路通道宽度</td><td><span class="tag part">InfiniBand</span></td><td style="font-weight:400">iblinkinfo 里常见 4X 代表满配 4 条物理通道；掉到 1X 会使带宽骤降到四分之一。</td></tr>
+        <tr data-cat="以太网与RoCE"><td style="white-space:nowrap"><b>RoCE (RDMA over Converged Ethernet)</b></td><td>融合以太网上的 RDMA</td><td><span class="tag part">以太网与RoCE</span></td><td style="font-weight:400">把 RDMA 跑在以太网上；RoCEv2 基于 UDP/IP 可跨三层路由（需配 IP/路由）。</td></tr>
+        <tr data-cat="以太网与RoCE"><td style="white-space:nowrap"><b>Lossless Ethernet</b></td><td>无损以太网</td><td><span class="tag part">以太网与RoCE</span></td><td style="font-weight:400">通过 PFC、ECN 与流量控制减少丢包，让以太网满足 RDMA 对丢包敏感的要求。</td></tr>
+        <tr data-cat="以太网与RoCE"><td style="white-space:nowrap"><b>PFC (Priority Flow Control)</b></td><td>基于优先级的流量控制</td><td><span class="tag part">以太网与RoCE</span></td><td style="font-weight:400">按 802.1p 优先级队列发送暂停帧，防止该队列丢包；误配会导致队头阻塞或死锁。</td></tr>
+        <tr data-cat="以太网与RoCE"><td style="white-space:nowrap"><b>ECN (Explicit Congestion Notification)</b></td><td>显式拥塞通知</td><td><span class="tag part">以太网与RoCE</span></td><td style="font-weight:400">交换机拥塞时在 IP 头打 CE 标记，通知发送端降速，不丢包也能控制队列积压。</td></tr>
+        <tr data-cat="以太网与RoCE"><td style="white-space:nowrap"><b>DSCP / PCP</b></td><td>差分服务代码点 / 以太网帧优先级位</td><td><span class="tag part">以太网与RoCE</span></td><td style="font-weight:400">IP 头部的 QoS 分类字段（DSCP）与二层 VLAN 标签优先级字段（PCP），需映射一致。</td></tr>
+        <tr data-cat="以太网与RoCE"><td style="white-space:nowrap"><b>Spectrum-X</b></td><td>英伟达以太网 AI 网络平台</td><td><span class="tag part">以太网与RoCE</span></td><td style="font-weight:400">Spectrum 交换机 + SuperNIC 协同优化 RoCE 的端到端方案（自适应路由、遥测与拥塞控制）。</td></tr>
+        <tr data-cat="以太网与RoCE"><td style="white-space:nowrap"><b>SuperNIC</b></td><td>超级网卡</td><td><span class="tag part">以太网与RoCE</span></td><td style="font-weight:400">面向 AI 网络优化的网卡（如 BlueField-3 SuperNIC），侧重 RDMA、拥塞控制卸载（PCC）与高性能包处理。</td></tr>
+        <tr data-cat="以太网与RoCE"><td style="white-space:nowrap"><b>ConnectX-7 / ConnectX-8</b></td><td>NVIDIA 第七代 / 第八代高速网卡</td><td><span class="tag part">以太网与RoCE</span></td><td style="font-weight:400">主流高速互连网卡系列，支持 InfiniBand / Ethernet 多速率协议。</td></tr>
+        <tr data-cat="以太网与RoCE"><td style="white-space:nowrap"><b>BlueField-3 (BF3)</b></td><td>英伟达第三代 DPU</td><td><span class="tag part">以太网与RoCE</span></td><td style="font-weight:400">集成 Arm 核与网络加速引擎的 DPU，可卸载网络、存储、安全基础设施任务（跑 DOCA）。</td></tr>
+        <tr data-cat="以太网与RoCE"><td style="white-space:nowrap"><b>DOCA (Data Center Infrastructure-on-a-Chip Architecture)</b></td><td>DPU 软件框架</td><td><span class="tag part">以太网与RoCE</span></td><td style="font-weight:400">在 BlueField DPU 上开发、部署和管理卸载服务与应用的软件框架（含 DOCA 容器与服务）。</td></tr>
+        <tr data-cat="以太网与RoCE"><td style="white-space:nowrap"><b>PCC (Programmable Congestion Control)</b></td><td>可编程拥塞控制</td><td><span class="tag part">以太网与RoCE</span></td><td style="font-weight:400">把拥塞控制算法卸载到网卡硬件并支持可编程策略（SuperNIC/部分 CX 网卡特性）。</td></tr>
+        <tr data-cat="以太网与RoCE"><td style="white-space:nowrap"><b>Spectrum-4 / Spectrum-3</b></td><td>英伟达 Spectrum 系列以太网交换芯片/机型</td><td><span class="tag part">以太网与RoCE</span></td><td style="font-weight:400">面向 AI 以太网（如 SN5600 等）的高容量低延迟以太网交换机芯片代际。</td></tr>
+        <tr data-cat="以太网与RoCE"><td style="white-space:nowrap"><b>BGP-EVPN / VXLAN</b></td><td>以太网虚拟私有网络路由协议 / 虚拟扩展局域网封装</td><td><span class="tag part">以太网与RoCE</span></td><td style="font-weight:400">数据中心多租户网络经典组合：EVPN 做控制面分发 MAC/IP，VXLAN 做数据面封装（VNI/VRF 隔离）。</td></tr>
+        <tr data-cat="以太网与RoCE"><td style="white-space:nowrap"><b>VRF / VNI</b></td><td>虚拟路由转发实例 / VXLAN 网络标识</td><td><span class="tag part">以太网与RoCE</span></td><td style="font-weight:400">VRF 隔离三层路由表；VNI（24 位）在 VXLAN 里标识不同租户/二层网络（类似 VLAN ID 但空间大得多）。</td></tr>
+        <tr data-cat="以太网与RoCE"><td style="white-space:nowrap"><b>Microsegmentation</b></td><td>微分段</td><td><span class="tag part">以太网与RoCE</span></td><td style="font-weight:400">在租户/工作负载内部进一步做细粒度东西向访问控制策略，限制攻击横向移动。</td></tr>
+        <tr data-cat="以太网与RoCE"><td style="white-space:nowrap"><b>Cumulus Linux</b></td><td>英伟达数据中心开源网络交换机操作系统</td><td><span class="tag part">以太网与RoCE</span></td><td style="font-weight:400">跑在 Spectrum 交换机上的 Linux NOS，用 NVUE 进行声明式配置，支持 BGP、EVPN 等。</td></tr>
+        <tr data-cat="集群与调度"><td style="white-space:nowrap"><b>BCM (Base Command Manager)</b></td><td>Base Command 管理器（原 Bright Cluster Manager）</td><td><span class="tag part">集群与调度</span></td><td style="font-weight:400">管理裸金属集群生命周期（PXE 装机、镜像、监控、配置下发、对接调度器）的平台。</td></tr>
+        <tr data-cat="集群与调度"><td style="white-space:nowrap"><b>CMDaemon</b></td><td>BCM 集群管理守护进程</td><td><span class="tag part">集群与调度</span></td><td style="font-weight:400">运行在头节点与各节点上的核心管理进程；节点 DOWN 常指头节点探测不到节点上的 CMDaemon。</td></tr>
+        <tr data-cat="集群与调度"><td style="white-space:nowrap"><b>cmsh (Cluster Management Shell)</b></td><td>BCM 命令行管理 Shell</td><td><span class="tag part">集群与调度</span></td><td style="font-weight:400">分模式的交互/批处理命令行（如 device、category、softwareimage 模式），改完需 commit。</td></tr>
+        <tr data-cat="集群与调度"><td style="white-space:nowrap"><b>Base View</b></td><td>BCM Web 图形管理界面</td><td><span class="tag part">集群与调度</span></td><td style="font-weight:400">提供节点状态、监控面板（CPU/GPU/内存/温度）、集群配置与远程控制台等图形界面。</td></tr>
+        <tr data-cat="集群与调度"><td style="white-space:nowrap"><b>Head Node / Compute Node</b></td><td>头节点（管理节点） / 计算节点</td><td><span class="tag part">集群与调度</span></td><td style="font-weight:400">头节点运行 BCM 管理服务与调度器组件；计算节点跑实际 GPU/CPU 作业。</td></tr>
+        <tr data-cat="集群与调度"><td style="white-space:nowrap"><b>Node Category</b></td><td>节点类别</td><td><span class="tag part">集群与调度</span></td><td style="font-weight:400">BCM 里把相同硬件或角色的一组节点归为一类，共享软件镜像、网络与配置属性。</td></tr>
+        <tr data-cat="集群与调度"><td style="white-space:nowrap"><b>Software Image</b></td><td>软件镜像</td><td><span class="tag part">集群与调度</span></td><td style="font-weight:400">BCM 用来给节点装机和更新的根文件系统模板（可在 softwareimage 模式下管理）。</td></tr>
+        <tr data-cat="集群与调度"><td style="white-space:nowrap"><b>Provisioning</b></td><td>节点配置下发 / 装机</td><td><span class="tag part">集群与调度</span></td><td style="font-weight:400">把操作系统和配置部署到新机器上的过程；装机状态经历 BOOTING → INSTALLING → UP。</td></tr>
+        <tr data-cat="集群与调度"><td style="white-space:nowrap"><b>imageupdate</b></td><td>BCM 运行节点镜像同步命令</td><td><span class="tag part">集群与调度</span></td><td style="font-weight:400">cmsh 中把最新软件镜像改动同步到运行中节点；默认 dry-run，加 -w 执行。</td></tr>
+        <tr data-cat="集群与调度"><td style="white-space:nowrap"><b>Fleet Command</b></td><td>边缘 AI 管理服务</td><td><span class="tag part">集群与调度</span></td><td style="font-weight:400">托管云服务，跨分布式边缘站点集中部署/更新应用、管理边缘系统、监控健康。</td></tr>
+        <tr data-cat="集群与调度"><td style="white-space:nowrap"><b>Mission Control</b></td><td>AI 工厂运营平台工具包</td><td><span class="tag part">集群与调度</span></td><td style="font-weight:400">在 BCM/调度器之上做 AI 工厂统一库存、健康、可观测与工作负载运营。</td></tr>
+        <tr data-cat="集群与调度"><td style="white-space:nowrap"><b>Slurm (slurmctld / slurmd / slurmdbd)</b></td><td>开源 HPC 作业调度器及其守护进程</td><td><span class="tag part">集群与调度</span></td><td style="font-weight:400">slurmctld 主控制调度、slurmd 跑在各计算节点执行作业、slurmdbd 记作业账目与配额。</td></tr>
+        <tr data-cat="集群与调度"><td style="white-space:nowrap"><b>sbatch / srun / salloc</b></td><td>批处理提交 / 交互运行 / 预留资源申请</td><td><span class="tag part">集群与调度</span></td><td style="font-weight:400">Slurm 三种核心作业入口：sbatch 后台跑脚本、srun 直接执行、salloc 先申请资源再交互操作。</td></tr>
+        <tr data-cat="集群与调度"><td style="white-space:nowrap"><b>sinfo / squeue / scontrol / sacct</b></td><td>Slurm 状态与管控命令组</td><td><span class="tag part">集群与调度</span></td><td style="font-weight:400">查节点队列状态（sinfo）、查作业队列（squeue）、修改节点/作业状态（scontrol）、查历史账目（sacct）。</td></tr>
+        <tr data-cat="集群与调度"><td style="white-space:nowrap"><b>GRES (Generic Resource)</b></td><td>通用资源</td><td><span class="tag part">集群与调度</span></td><td style="font-weight:400">Slurm 里调度非 CPU 资源的机制，GPU 通过 --gres=gpu:N 申请并在节点配置里定义 Gres。</td></tr>
+        <tr data-cat="集群与调度"><td style="white-space:nowrap"><b>DRAIN / RESUME (Slurm)</b></td><td>排空节点 / 恢复节点调度</td><td><span class="tag part">集群与调度</span></td><td style="font-weight:400">DRAIN 让节点跑完手头作业但不再接新作业；RESUME 解除该状态恢复派活。</td></tr>
+        <tr data-cat="集群与调度"><td style="white-space:nowrap"><b>Backfill (回填调度)</b></td><td>回填调度</td><td><span class="tag part">集群与调度</span></td><td style="font-weight:400">在不推迟队首高优先级预留作业启动时间的前提下，插入运行短的小作业提高集群利用率。</td></tr>
+        <tr data-cat="集群与调度"><td style="white-space:nowrap"><b>Enroot / Pyxis</b></td><td>NVIDIA HPC 容器工具 / Slurm 容器插件</td><td><span class="tag part">集群与调度</span></td><td style="font-weight:400">Enroot 把容器镜像转成可高效分发的 squashfs 格式并运行；Pyxis 让 srun 直接加 --container-image。</td></tr>
+        <tr data-cat="集群与调度"><td style="white-space:nowrap"><b>Run:ai</b></td><td>GPU 资源调度与池化平台</td><td><span class="tag part">集群与调度</span></td><td style="font-weight:400">基于 Kubernetes 的 AI 工作负载调度层，提供 Project 配额、公平共享、超额借用（Over-quota）。</td></tr>
+        <tr data-cat="集群与调度"><td style="white-space:nowrap"><b>MIG (Multi-Instance GPU)</b></td><td>多实例 GPU</td><td><span class="tag part">集群与调度</span></td><td style="font-weight:400">把一块物理 GPU 硬件切分为多个独立实例（专属显存与算力），Ampere 起支持，主流上限 7。</td></tr>
+        <tr data-cat="集群与调度"><td style="white-space:nowrap"><b>MPS (Multi-Process Service)</b></td><td>多进程服务</td><td><span class="tag part">集群与调度</span></td><td style="font-weight:400">CUDA 提供的多进程共享 GPU 上下文机制，提升多小任务并发效率，但不做显存硬隔离。</td></tr>
+        <tr data-cat="集群与调度"><td style="white-space:nowrap"><b>NGC (NVIDIA GPU Cloud)</b></td><td>NVIDIA 云端软件与容器仓库</td><td><span class="tag part">集群与调度</span></td><td style="font-weight:400">nvcr.io 托管的官方优化容器（PyTorch、Triton、NIM 等）、预训练模型与 Helm Chart 目录。</td></tr>
+        <tr data-cat="集群与调度"><td style="white-space:nowrap"><b>VMI (Virtual Machine Image)</b></td><td>虚拟机镜像</td><td><span class="tag part">集群与调度</span></td><td style="font-weight:400">云厂商市场里预装 OS 与软件的 VM 镜像；NVIDIA VMI 预装驱动、Container Toolkit、NGC CLI 等。</td></tr>
+        <tr data-cat="集群与调度"><td style="white-space:nowrap"><b>NIM (NVIDIA Inference Microservices)</b></td><td>英伟达推理微服务</td><td><span class="tag part">集群与调度</span></td><td style="font-weight:400">预打包优化好的模型推理容器（支持 Triton/TensorRT-LLM/vLLM 后端），方便在 K8s/Slurm 部署。</td></tr>
+        <tr data-cat="云原生与容器"><td style="white-space:nowrap"><b>GPU Operator</b></td><td>GPU 运维自动化 Operator</td><td><span class="tag part">云原生与容器</span></td><td style="font-weight:400">自动在 K8s 节点部署驱动、Container Toolkit、Device Plugin、DCGM Exporter 等组件。</td></tr>
+        <tr data-cat="云原生与容器"><td style="white-space:nowrap"><b>Device Plugin</b></td><td>Kubernetes 硬件设备插件</td><td><span class="tag part">云原生与容器</span></td><td style="font-weight:400">通过 kubelet gRPC 接口向节点注册上报扩展资源（如 nvidia.com/gpu）并分配设备节点与挂载。</td></tr>
+        <tr data-cat="云原生与容器"><td style="white-space:nowrap"><b>Network Operator</b></td><td>网络硬件与驱动管理 Operator</td><td><span class="tag part">云原生与容器</span></td><td style="font-weight:400">通过 NicClusterPolicy 管理 OFED 驱动容器、RDMA/SR-IOV 设备插件与相关网络 CNI。</td></tr>
+        <tr data-cat="云原生与容器"><td style="white-space:nowrap"><b>NicClusterPolicy</b></td><td>Network Operator 核心策略 CRD</td><td><span class="tag part">云原生与容器</span></td><td style="font-weight:400">自定义资源对象，声明网卡驱动类型（MOFED/inbox）、RDMA 设备插件模式、SR-IOV 与 IPoIB 设置。</td></tr>
+        <tr data-cat="云原生与容器"><td style="white-space:nowrap"><b>NFD (Node Feature Discovery)</b></td><td>节点特性发现</td><td><span class="tag part">云原生与容器</span></td><td style="font-weight:400">自动扫描节点硬件特征（GPU 型号、PCIe 拓扑、CPU 特性）并打 node label 辅助调度。</td></tr>
+        <tr data-cat="云原生与容器"><td style="white-space:nowrap"><b>SR-IOV (Single Root I/O Virtualization)</b></td><td>单根 IO 虚拟化</td><td><span class="tag part">云原生与容器</span></td><td style="font-weight:400">把一张物理网卡虚拟出多个 VF（虚拟功能）直接分给不同 VM 或容器，绕过宿主机软件网络栈。</td></tr>
+        <tr data-cat="云原生与容器"><td style="white-space:nowrap"><b>VF / PF</b></td><td>虚拟功能 / 物理功能</td><td><span class="tag part">云原生与容器</span></td><td style="font-weight:400">SR-IOV 里 PF 是物理整口负责管理，VF 是分给上层使用的轻量数据通道。</td></tr>
+        <tr data-cat="云原生与容器"><td style="white-space:nowrap"><b>Multus CNI</b></td><td>Kubernetes 多网络插件</td><td><span class="tag part">云原生与容器</span></td><td style="font-weight:400">允许一个 Pod 挂多张网卡（如默认 eth0 走业务网，net1 走 RDMA 数据面），通过 NetworkAttachmentDefinition 定义。</td></tr>
+        <tr data-cat="云原生与容器"><td style="white-space:nowrap"><b>NetworkAttachmentDefinition (Net-Attach-Def)</b></td><td>网络附加定义 CRD</td><td><span class="tag part">云原生与容器</span></td><td style="font-weight:400">Multus 用来描述附加网络（如 SR-IOV、RDMA、MACVLAN 配置）的自定义资源。</td></tr>
+        <tr data-cat="云原生与容器"><td style="white-space:nowrap"><b>Container Toolkit</b></td><td>NVIDIA 容器工具包</td><td><span class="tag part">云原生与容器</span></td><td style="font-weight:400">原 nvidia-docker2 / nvidia-container-toolkit：让 Docker/containerd 在容器里正确挂载 GPU 驱动库和设备。</td></tr>
+        <tr data-cat="云原生与容器"><td style="white-space:nowrap"><b>RuntimeClass</b></td><td>Kubernetes 运行时类</td><td><span class="tag part">云原生与容器</span></td><td style="font-weight:400">K8s 用来指定 Pod 使用哪个容器运行时（如 runtimeClassName: nvidia 走 nvidia runtime）。</td></tr>
+        <tr data-cat="云原生与容器"><td style="white-space:nowrap"><b>ResourceQuota / LimitRange</b></td><td>资源配额 / 资源限制范围</td><td><span class="tag part">云原生与容器</span></td><td style="font-weight:400">命名空间级配额上限控制 vs 单个容器默认 request/limit 与最小最大边界约束。</td></tr>
+        <tr data-cat="云原生与容器"><td style="white-space:nowrap"><b>HPA / Cluster Autoscaler</b></td><td>Pod 水平扩缩容 / 集群节点自动扩缩容</td><td><span class="tag part">云原生与容器</span></td><td style="font-weight:400">HPA 扩副本数量；CA 在资源不足 Pending 时扩底层计算节点数量。</td></tr>
+        <tr data-cat="云原生与容器"><td style="white-space:nowrap"><b>NUMA Topology Manager</b></td><td>kubelet 拓扑对齐组件</td><td><span class="tag part">云原生与容器</span></td><td style="font-weight:400">把 CPU 核、GPU 和网卡对齐到同一个 NUMA 节点上，避免跨插槽内存访问导致性能抖动。</td></tr>
+        <tr data-cat="云原生与容器"><td style="white-space:nowrap"><b>TensorRT / TensorRT-LLM</b></td><td>推理优化编译器 / 大模型推理加速库</td><td><span class="tag part">云原生与容器</span></td><td style="font-weight:400">把模型图编译优化成特定 GPU 上极致运行的推理引擎；TensorRT-LLM 专注大模型推理优化。</td></tr>
+        <tr data-cat="云原生与容器"><td style="white-space:nowrap"><b>Triton Inference Server</b></td><td>NVIDIA 多框架推理服务器</td><td><span class="tag part">云原生与容器</span></td><td style="font-weight:400">注意与 OpenAI 的 Triton GPU 编程语言区分！前者部署托管模型推理服务（HTTP/gRPC），后者写 GPU 核函数。</td></tr>
+        <tr data-cat="监控与基准"><td style="white-space:nowrap"><b>DCGM / DCGM Exporter</b></td><td>数据中心 GPU 管理器 / 指标导出器</td><td><span class="tag part">监控与基准</span></td><td style="font-weight:400">DCGM 提供 dcgm/dcgmi 监控、诊断（如 dcgmi diag）与健康策略；dcgm-exporter 把指标转 Prometheus 格式。</td></tr>
+        <tr data-cat="监控与基准"><td style="white-space:nowrap"><b>NVSM (NVIDIA System Management)</b></td><td>英伟达系统管理工具</td><td><span class="tag part">监控与基准</span></td><td style="font-weight:400">面向 DGX 系统的系统级健康监控、事件管理与告警（与硬件 BMC 协同）。</td></tr>
+        <tr data-cat="监控与基准"><td style="white-space:nowrap"><b>dcgmi diag</b></td><td>DCGM 命令行诊断命令</td><td><span class="tag part">监控与基准</span></td><td style="font-weight:400">对 GPU 运行指定级别（如 -r 1/2/3）的硬件健康测试，级别越高越深入越耗时。</td></tr>
+        <tr data-cat="监控与基准"><td style="white-space:nowrap"><b>Prometheus / Grafana</b></td><td>开源指标时序数据库 / 可视化看板</td><td><span class="tag part">监控与基准</span></td><td style="font-weight:400">AI 基础设施监控常见组合：dcgm-exporter、Node Exporter 等出指标，Prometheus 存，Grafana 画看板。</td></tr>
+        <tr data-cat="监控与基准"><td style="white-space:nowrap"><b>Xid Error / GPU Reset</b></td><td>GPU 异常码 / 重置恢复</td><td><span class="tag part">监控与基准</span></td><td style="font-weight:400">GPU 遇到不可恢复错误有时需 nvidia-smi --gpu-reset 或节点重启（具体依 Xid 处置指南）。</td></tr>
+        <tr data-cat="监控与基准"><td style="white-space:nowrap"><b>HPL (High-Performance Linpack)</b></td><td>双精度矩阵计算基准</td><td><span class="tag part">监控与基准</span></td><td style="font-weight:400">衡量超算/服务器 FP64 峰值算力与散热稳定性的经典基准测试。</td></tr>
+        <tr data-cat="监控与基准"><td style="white-space:nowrap"><b>NCCL Tests (all_reduce_perf 等)</b></td><td>NCCL 性能测试套件</td><td><span class="tag part">监控与基准</span></td><td style="font-weight:400">测试不同消息大小下 All-Reduce 等的 algbw（算法带宽）与 busbw（总线带宽）。</td></tr>
+        <tr data-cat="监控与基准"><td style="white-space:nowrap"><b>ClusterKit</b></td><td>集群验收基准测试套件</td><td><span class="tag part">监控与基准</span></td><td style="font-weight:400">打包了 HPL、NCCL Tests、GDS 测试等 DGX 集群验收用例的标准工具包。</td></tr>
+        <tr data-cat="监控与基准"><td style="white-space:nowrap"><b>CloudAI Benchmark</b></td><td>数据中心级 AI 基准测试框架</td><td><span class="tag part">监控与基准</span></td><td style="font-weight:400">开源框架（NVIDIA/cloudai），用 System/Test/Test Scenario 三种 Schema 自动化运行与比较 AI 基准。</td></tr>
+        <tr data-cat="监控与基准"><td style="white-space:nowrap"><b>ibstat / ibv_devinfo</b></td><td>IB 端口状态 / verbs 设备详情命令</td><td><span class="tag part">监控与基准</span></td><td style="font-weight:400">ibstat 快速看 Active 状态和 Rate；ibv_devinfo 更详细列出 HCA 能力与端口参数。</td></tr>
+        <tr data-cat="监控与基准"><td style="white-space:nowrap"><b>ibnodes / iblinkinfo / ibdiagnet</b></td><td>IB 拓扑与链路诊断三件套</td><td><span class="tag part">监控与基准</span></td><td style="font-weight:400">分别列节点清单、列每条链路速率/链宽状态、做一次全网布线/配置/错误综合体检。</td></tr>
+        <tr data-cat="监控与基准"><td style="white-space:nowrap"><b>ib_write_bw / ib_write_lat</b></td><td>RDMA 写带宽 / 写延迟测试工具</td><td><span class="tag part">监控与基准</span></td><td style="font-weight:400">来自 perftest 包：ib_write_bw 打带宽、ib_write_lat 打延迟，排查网络原始性能的利器。</td></tr>
+        <tr data-cat="监控与基准"><td style="white-space:nowrap"><b>WJH (What Just Happened)</b></td><td>丢包原因实时遥测技术</td><td><span class="tag part">监控与基准</span></td><td style="font-weight:400">NVIDIA Spectrum 交换机的遥测工具，实时给出数据包被丢弃的硬件流水线原因和端口信息。</td></tr>
+        <tr data-cat="监控与基准"><td style="white-space:nowrap"><b>NetQ</b></td><td>网络可观测与验证平台</td><td><span class="tag part">监控与基准</span></td><td style="font-weight:400">NVIDIA 基于 Cumulus 遥测的网络运维工具，做拓扑可视化、配置一致性校验、延迟与拥塞历史追踪。</td></tr>
+        <tr data-cat="监控与基准"><td style="white-space:nowrap"><b>NVIDIA Air / DSX Air</b></td><td>网络云端数字孪生仿真平台</td><td><span class="tag part">监控与基准</span></td><td style="font-weight:400">在云上模拟真实交换机硬件拓扑和 OS，先在仿真环境测配置和自动化脚本再上线物理设备。</td></tr>
+        <tr data-cat="监控与基准"><td style="white-space:nowrap"><b>NVUE (NVIDIA User Experience)</b></td><td>Cumulus Linux 声明式配置 CLI/API</td><td><span class="tag part">监控与基准</span></td><td style="font-weight:400">基于数据模型的统一配置工具（nv set / nv show / nv config apply），不用记底层分散命令。</td></tr>
+        <tr data-cat="监控与基准"><td style="white-space:nowrap"><b>Ansible Playbook</b></td><td>自动化运维编排脚本</td><td><span class="tag part">监控与基准</span></td><td style="font-weight:400">无代理 SSH 批量配置管理工具；NCP-AIN 考写 playbook 自动配 VLAN/RoCE 与模板。</td></tr>
+        <tr data-cat="监控与基准"><td style="white-space:nowrap"><b>Telemetry / Streaming Telemetry</b></td><td>遥测 / 流式遥测</td><td><span class="tag part">监控与基准</span></td><td style="font-weight:400">设备主动持续推送性能与状态指标（而不是管理系统被动轮询），适合秒级/亚秒级网络监控。</td></tr>
+        <tr data-cat="基础与考试"><td style="white-space:nowrap"><b>Partition (三个意思！)</b></td><td>分区（三种完全不同含义）</td><td><span class="tag part">基础与考试</span></td><td style="font-weight:400">① Slurm Partition＝作业队列/节点集合；② IB Partition＝由 PKey 标识的逻辑子网；③ Disk Partition＝磁盘分区。看上下文判断！</td></tr>
+        <tr data-cat="基础与考试"><td style="white-space:nowrap"><b>Fabric</b></td><td>互连织网 / 交换网络结构</td><td><span class="tag part">基础与考试</span></td><td style="font-weight:400">NVLink Fabric 指 GPU 间高速互连网络；InfiniBand Fabric 指 IB 交换机与链路构成的网络整体。</td></tr>
+        <tr data-cat="基础与考试"><td style="white-space:nowrap"><b>Node (节点)</b></td><td>节点（各平台范围不同）</td><td><span class="tag part">基础与考试</span></td><td style="font-weight:400">IB 里一个端口设备也有 GUID node；BCM 里 device node 指被管服务器/设备；K8s Node 指运行 kubelet 的机器。</td></tr>
+        <tr data-cat="基础与考试"><td style="white-space:nowrap"><b>Quota vs Fair-Share</b></td><td>配额 vs 公平份额</td><td><span class="tag part">基础与考试</span></td><td style="font-weight:400">Quota 是硬性分配/上限指标；Fair-share 是根据历史使用与共享关系动态计算的公平优先级权重。</td></tr>
+        <tr data-cat="基础与考试"><td style="white-space:nowrap"><b>Throughput vs Latency</b></td><td>吞吐量 vs 时延</td><td><span class="tag part">基础与考试</span></td><td style="font-weight:400">训练批量任务追求吞吐最大化；在线交互推理追求 TTFT/TPOT 尾时延最小化。</td></tr>
+        <tr data-cat="基础与考试"><td style="white-space:nowrap"><b>On-Premises / Cloud / Hybrid / Colocation</b></td><td>本地自建 / 公有云 / 混合云 / 托管机房</td><td><span class="tag part">基础与考试</span></td><td style="font-weight:400">On-Prem 自己买服务器建机房；Colocation 租第三方机房的机柜电力网络放自己硬件；混合云两者结合。</td></tr>
+        <tr data-cat="基础与考试"><td style="white-space:nowrap"><b>Day-1 / Day-2 Operations</b></td><td>首日部署 / 日常运维</td><td><span class="tag part">基础与考试</span></td><td style="font-weight:400">Day-1 把系统装起来并上线；Day-2 指升级、扩容、监控、排障、打补丁等长期运营动作。</td></tr>
+        <tr data-cat="基础与考试"><td style="white-space:nowrap"><b>Pass/Fail</b></td><td>通过 / 未通过（计分制）</td><td><span class="tag part">基础与考试</span></td><td style="font-weight:400">四门认证考试都不给公开百分制分数排名，只给通过或未通过结论（以及成绩报告的领域表现反馈）。</td></tr>
+        <tr data-cat="基础与考试"><td style="white-space:nowrap"><b>Certified Professional vs Associate</b></td><td>专业级认证 vs 入门级认证</td><td><span class="tag part">基础与考试</span></td><td style="font-weight:400">NCP 开头是 Professional（如 AIO/AII/AIN），NCA 开头是 Associate（如 AIIO），考试深度与题型不同。</td></tr>
+        <tr data-cat="基础与考试"><td style="white-space:nowrap"><b>DGX BasePOD / DGX SuperPOD</b></td><td>标准单元架构 / 大型旗舰参考架构</td><td><span class="tag part">基础与考试</span></td><td style="font-weight:400">DGX SuperPOD 是 NVIDIA 面向大规模 AI 训练、经过整体验证的 DGX 集群参考架构（硬件+网络+存储+BCM）。</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="note">想找 SRE 视角的「黑话类比」（如把 RDMA 类比成直接内存快递），也可以看全站通用的 <a href="/glossary/">术语图鉴</a>。</p>
+<script>
+(function(){
+  var curC = 'all';
+  function run(){
+    var kw = (document.getElementById('tkw').value || '').trim().toLowerCase();
+    var rows = document.querySelectorAll('#term-tbl tbody tr');
+    var n = 0;
+    rows.forEach(function(r){
+      var ok = (curC === 'all' || r.getAttribute('data-cat') === curC);
+      if (ok && kw && r.textContent.toLowerCase().indexOf(kw) < 0) ok = false;
+      r.style.display = ok ? '' : 'none';
+      if (ok) n++;
+    });
+    document.getElementById('tcount').textContent = '当前显示 ' + n + ' 个术语（共 140 个）';
+    document.querySelectorAll('#cat-btns .fbtn').forEach(function(b){
+      b.classList.toggle('active', b.getAttribute('data-c') === curC);
+    });
+  }
+  document.querySelectorAll('#cat-btns .fbtn').forEach(function(b){
+    b.onclick = function(){ curC = b.getAttribute('data-c'); run(); };
+  });
+  document.getElementById('tkw').oninput = run;
+})();
+</script>
+
+  <div class="foot">
+    <b>延伸阅读（官方文档 / 一手资料）</b>
+    <ul>
+      <li><a href="https://docs.nvidia.com/datacenter/tesla/mig-user-guide/latest/supported-gpus.html" target="_blank" rel="noopener">MIG User Guide</a></li>
+      <li><a href="https://docs.nvidia.com/base-command-manager/product-manuals/10/admin/clustermanagement" target="_blank" rel="noopener">BCM 管理员手册术语与命令</a></li>
+      <li><a href="https://docs.nvidia.com/deeplearning/nccl/user-guide/docs/env.html" target="_blank" rel="noopener">NCCL 官方用户指南（环境变量）</a></li>
+    </ul>
+  </div>
+</div>

@@ -123,6 +123,73 @@
     <li><b>答题口径</b>：问"描述 Mission Control 工具包"就答：作用（AI 工厂统一运营）+ 管什么（inventory / health / observability / workload）+ 与 BCM、Run:ai、K8s 的关系。</li>
   </ul>
 
+  
+  <h2 id="cmsh">七、BCM cmsh 实操与节点状态（附第三方笔记勘误）</h2>
+  <div class=style="border-left:4px solid var(--orange,#d97706);background:var(--card,#fff);border-radius:8px;padding:10px 14px;margin:12px 0">
+    <b>先看三个网上第三方笔记常写错的地方（已按 BCM 10 官方 Admin Manual 核实纠正）：</b><br>
+    ① 节点基本状态不是 ready / not ready / provisioning，而是 <b>UP / DOWN</b>（可叠加 <b>CLOSED</b>，显示为 <code>UP/CLOSED</code> 或 <code>DOWN/CLOSED</code>），装机过程另有 <code>BOOTING</code>、<code>INSTALLING</code> 等状态。<br>
+    ② 同步运行节点软件镜像的命令是 <code>imageupdate</code>（<b>默认只 dry-run 预演，加 -w 才真正写入</b>），不是什么 <code>device sync</code>。<br>
+    ③ BCM 手册中明确列出的数据库口令是 <b>MySQL</b> 口令（配置由 CMDaemon 管理），并没有「必须先装 PostgreSQL 12+」的要求。
+  </div>
+
+  <h3>7.1 状态含义与维护命令（背熟这张表，Lab 1 直接受益）</h3>
+  <div class="stage">
+    <table>
+      <thead><tr><th>状态 / 命令</th><th>含义与适用场景</th><th>Lab 里怎么用</th></tr></thead>
+      <tbody>
+        <tr><td><b>UP</b> / <b>DOWN</b></td><td>UP＝头节点 CMDaemon 能探测到节点 CMDaemon 正常运行；DOWN＝探测不到（可能机器关机、网断、节点 CMDaemon 挂了）</td><td>节点 DOWN 先看 ping 和 BMC，不要一上来就重装系统</td></tr>
+        <tr><td><b>CLOSED</b>（如 UP/CLOSED）</td><td>用 <code>close -m "维护原因" -n node001</code> 设置，表示管理员暂时关闭对该节点的多数监控动作（仍跟踪状态、不记监控告警日志）；修好后用 <code>open</code> 恢复</td><td>维修硬件前先 close 屏蔽告警，修完 open 打开监控</td></tr>
+        <tr><td><b>restart-required 标记</b></td><td>当节点的软件镜像、磁盘设置、网络设置或 category 被修改后，BCM 会打上需要重启标记</td><td>别漏看标记：改了镜像不重启，节点跑的还是旧环境</td></tr>
+        <tr><td><b>imageupdate</b></td><td><code>imageupdate -n node001</code> 默认 dry-run（不写盘，可用 <code>synclog</code> 看同步差异日志）；确认无误后加 <code>-w</code> 实际执行；<code>excludelistupdate</code> 控制不同步的排除文件</td><td>先 dry-run 检查会覆盖哪些本地文件（比如别误覆盖节点上正在写的配置），再 -w 执行</td></tr>
+        <tr><td><b>power / drain</b></td><td><code>power -f on</code> / <code>power -f off</code> / <code>power -f reset</code> 控制电源；<code>drain</code> / <code>undrain</code> 控制节点是否可接新负载</td><td>配合 Slurm 的 DRAIN 与 RESUME 区分清楚「BCM 层排空」和「Slurm 层排空」</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3>7.2 cmsh 最常用的一条龙命令模板</h3>
+  <pre><code># 不进交互界面直接批处理执行（适合脚本与考试快速验证）：
+cmsh -c "device status"
+cmsh -c "device list"
+
+# 交互式操作：注意提示符与 * 号
+cmsh
+[head]% device
+[head->device]% list
+[head->device]% status node001
+# 克隆一个节点（官方 RA 文档示例写法，--next-ip 自动分配下一个可用 IP）：
+[head->device]% clone template-default-node oem-node001 --next-ip
+[head->device]% set category default
+[head->device]% * commit              # 提示符前的 * 表示有未提交改动！commit 后才持久化
+[head->device]% commit -w             # 加 -w 可等待触发的后台任务跑完再返回</code></pre>
+
+  <h2 id="fleet">八、BCM vs Mission Control vs Fleet Command（官网补充考点）</h2>
+  <p>中国官网 NCP-AIO 考纲在集群管理里明确列了 <b>管理 Fleet Command</b>，很多只背 BCM 资料的同学容易漏。三者的定位和管辖范围要分清楚：</p>
+  <div class="stage">
+    <table>
+      <thead><tr><th>工具</th><th>部署与归属</th><th>核心管什么</th><th>一句话记住它</th></tr></thead>
+      <tbody>
+        <tr><td><b>BCM（Base Command Manager）</b></td><td>部署在客户本地集群的头节点上</td><td>裸金属装机（PXE/镜像）、节点分组与配置、监控、对接 Slurm/K8s</td><td>本地大集群的「裸金属大管家」</td></tr>
+        <tr><td><b>Mission Control</b></td><td>叠加在 AI 集群软件栈上</td><td>统一库存视图、集群健康与工作负载运营、跨工具的可观测与运营流程</td><td>AI 工厂的「运营驾驶舱」</td></tr>
+        <tr><td><b>Fleet Command</b></td><td>NVIDIA 提供的<b>托管云服务</b>（通过浏览器控制台或 NGC CLI 使用）</td><td>跨全球/跨地域的分布式<b>边缘站点（Location）</b>：远程初始化边缘主机（provision）、部署与 OTA 更新 AI 应用（Helm Chart / 私有镜像仓库）、远程访问、监控告警与日志</td><td>把 AI 应用铺到成百上千个远端边缘机房的「远程应用分发与运维平台」</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>Fleet Command 的安全机制也值得记两个词：<b>零信任分层安全</b>（容器/恶意软件扫描、传输与静态加密）以及硬件信任根（如 <b>Secure Boot</b>、<b>Measured Boot</b> 与 <b>TPM 2.0</b> 相关的平台完整性检查）。</p>
+
+  <h2 id="vmi">九、云 VMI 与 NGC 容器部署（官网补充考点）</h2>
+  <p>中国官网 NCP-AIO 域 1 有一条原文是 <b>「部署云 VMI 容器」</b>（英文 deploy containers on cloud VMI）。这里的 <b>VMI</b> 指的是 <b>Virtual Machine Image（虚拟机镜像）</b>，不是显卡也不是容器运行时。</p>
+  <ol>
+    <li><b>拿到 VMI 并开机：</b>在公有云（AWS、Azure、GCP 等）的镜像市场选择 NVIDIA 发布的 GPU 优化虚拟机镜像（如 NVIDIA AI Enterprise On-Demand VMI）。这类 VMI 通常已经预装好了 Ubuntu、Data Center GPU Driver、Docker、NVIDIA Container Toolkit、CSP CLI、NGC CLI、Miniconda 与 JupyterLab 等。</li>
+    <li><b>激活订阅 / 配好凭据：</b>对付费订阅型的 AI Enterprise VMI，按官方 Quick Start 指引，用云实例的身份 Token 在 NVIDIA 的 Activate Subscription 页面完成激活并获取 API Key（或使用 NGC API Key 配置进 VMI），让 VMI 有权限拉取受许可保护的软件。</li>
+    <li><b>在 VMI 上跑 NGC 容器：</b>由于驱动与 NVIDIA Container Toolkit 已经预装就绪，直接执行：
+      <pre><code># 从 NGC（nvcr.io）拉取 NVIDIA 官方优化的容器并在容器内直通 GPU：
+docker run --gpus all --rm -it nvcr.io/nvidia/pytorch:24.xx-py3 bash
+# 推理类模型服务也可以拉 NIM 容器（具体 tag 以 NGC 目录页当前最新为准）：
+# docker run --gpus all -e NGC_API_KEY=$NGC_API_KEY -p 8000:8000 nvcr.io/nim/...</code></pre>
+    </li>
+  </ol>
+  <p class="note">注意考试题干关键词：看到「VMI 已经预装驱动和 Container Toolkit，接下来部署 NGC 容器」→ 走 <code>docker run --gpus all</code> 或对应编排工具即可，<b>不需要</b>在容器里重装内核 GPU 驱动！容器共享宿主机内核，只打包用户态 CUDA 库与应用。参考：<a href="https://docs.nvidia.com/ngc/ngc-deploy-public-cloud/" target="_blank" rel="noopener">NVIDIA NGC 公有云部署官方文档</a></p>
+
   <h2 id="quiz">小测验</h2>
   <div class="quiz"><p>Q1 · BCM 的 node category 用来做什么？</p>
       <button class="opt" data-ok="1" data-why="同一类别的节点共享一套镜像、配置与调度参数。">按硬件或角色给节点分组</button>
@@ -142,6 +209,25 @@
       <button class="opt" data-why="Base View 才是 BCM 里的监控面板。">BCM 里的一个监控面板</button>
       <span class="verdict"></span>
   </div>
+  <div class="quiz"><p>Q4 · 在 BCM 的 cmsh 里执行 imageupdate（不加任何参数）会立刻重写节点磁盘吗？</p>
+      <button class="opt" data-ok="1" data-why="官方 Admin Manual 说明 imageupdate 默认执行 dry-run（rsync 预演不写数据），确认后用 -w 选项才真正同步写入。">不会，默认只预演差异</button>
+      <button class="opt" data-why="在默认参数下它确实不会写盘，加 -w 才会真正执行同步。">会，立刻全盘覆盖写入</button>
+      <button class="opt" data-why="imageupdate 同步软件镜像文件，不负责打印网络拓扑。">不会，仅显示网络拓扑</button>
+      <span class="verdict"></span>
+  </div>
+  <div class="quiz"><p>Q5 · BCM 节点状态显示 DOWN/CLOSED 中的 CLOSED 表示什么？</p>
+      <button class="opt" data-why="CLOSED 是管理层面的监控维护开关，不会修改磁盘文件系统挂载权限。">系统根目录已被锁只读</button>
+      <button class="opt" data-ok="1" data-why="CLOSED 是用 close 命令设置的维护标记，CMDaemon 暂停对该节点的大部分监控动作与日志记录，但状态仍跟踪；open 可恢复。">管理员关闭多数监控项</button>
+      <button class="opt" data-why="被 close 不代表设备下架报废，管理员执行 open 即可恢复监控。">硬件已被厂商报废回收</button>
+      <span class="verdict"></span>
+  </div>
+  <div class="quiz"><p>Q6 · 要在 500 个不同地域的零售门店边缘服务器上批量远程部署和 OTA 更新 AI 推理应用，最对口哪个工具？</p>
+      <button class="opt" data-why="cmsh 适合本地集群节点管理，跨 500 个公网边缘站点统一 OTA 分发应用不是它的主场。">本地单机交互式命令行</button>
+      <button class="opt" data-why="nvidia-smi topo 只打印本机 GPU 拓扑，完全不涉及远程部署。">查看本机拓扑关系命令</button>
+      <button class="opt" data-ok="1" data-why="指 Fleet Command：它专门面向跨地域分布式边缘站点（Location）远程 provision 主机、分发/OTA 更新应用与集中监控告警。">边缘站点应用分发平台</button>
+      <span class="verdict"></span>
+  </div>
+  
 
   <div class="foot">
     <b>延伸阅读（官方文档 / 上游硬核版）</b>

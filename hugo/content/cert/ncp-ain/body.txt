@@ -46,6 +46,9 @@
 .lesson .stage{overflow-x:auto}
 .lesson button{padding:7px 12px}
 }
+.lesson .jumpbar{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 4px}
+.lesson .jumpbar a{display:inline-block;padding:5px 12px;border:1px solid var(--border);border-radius:999px;background:var(--card);font-size:12.5px;text-decoration:none;color:var(--fg)}
+.lesson .jumpbar a:hover{border-color:var(--purple);color:var(--purple)}
 </style>
 <div class="wrap">
 
@@ -56,6 +59,21 @@
     <div class="stat"><b>1</b><span>✅ 原有课程已覆盖的条目</span></div>
     <div class="stat"><b>22</b><span>🆕 本轮按考纲新补的条目</span></div>
     <div class="stat"><b>6</b><span>考试权重域</span></div>
+  </div>
+
+
+  <div class="stage" style="margin-top:14px">
+    <p style="margin:4px 0 8px"><b>📋 NCP-AIN 官方考试参数（中国官网实时核对）</b></p>
+    <p style="margin:0 0 6px">中国官网：120 分钟 · 25 道多项选择题 + 远程上机 Lab（未标 Lab 道数）· 仅通过/未通过 · ¥3600 · 中英可选 · 2 年 · 四城现场。（国际英文官网写 70–75 题 + Lab，标价 $500）</p>
+    <p class="note" style="margin:0 0 10px"><b>考纲权重：</b>AI 数据中心设计 5% · Spectrum 30% · InfiniBand 30% · Kubernetes 集成 5% · 排障工具 20% · 自动化与配置 10%</p>
+    <div class="jumpbar">
+      <a href="/cert/exam-info/">考试信息与资料总表</a>
+      <a href="/cert/cheatsheets/#ncp-ain">本科考前速查表</a>
+      <a href="/cert/labs/">上机实操手册</a>
+      <a href="/cert/flashcards/#ncp-ain">闪卡自测（已定位本科）</a>
+      <a href="/cert/terms/">中英术语表</a>
+      <a href="https://www.nvidia.cn/training/certification/ai-networking-professional/" target="_blank" rel="noopener">NVIDIA 官方认证页 ↗</a>
+    </div>
   </div>
 
   <h2 id="how">怎么用这张表</h2>
@@ -149,6 +167,22 @@
       <tbody>
         <tr><td>6.1</td><td>通过 NVUE 模板管理 Spectrum-X 交换机配置</td><td><a href="/03_ai_cluster_ops/12_spectrum_roce/#automation">NVUE 模板</a></td><td><span class="tag new">🆕 新补</span></td></tr>
         <tr><td>6.2</td><td>写 Ansible Playbook 自动化网络设置任务（VLAN、RoCE 等）</td><td><a href="/03_ai_cluster_ops/12_spectrum_roce/#automation">Ansible</a></td><td><span class="tag new">🆕 新补</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+
+
+  <h2 id="extra">官网页面补充考点（参考仓对照之外的增量）</h2>
+  <p class="note">下面几行来自我们直接抓取核对 NVIDIA 中国/国际官网考纲页时发现、参考仓 <code>exam-objectives</code> 或教程里没有完全展开的点，已补进本站对应精讲页与速查表。注意：<b>参考仓把 NCP-AIO / NCP-AIN 的考试时长与题型写错了</b>（上方卡片才是官网真实参数）。</p>
+  <div class="stage" style="padding:0;overflow:auto">
+    <table>
+      <thead><tr><th>补充考点</th><th>官方口径与本站讲解要点</th><th>直达精讲 / 速查</th></tr></thead>
+      <tbody>
+        <tr><td><b>CloudAI Benchmark</b></td><td>官网排障与测试工具点名 CloudAI：System / Test / Test Scenario 三层 Schema，cloudai dry-run 预演与 cloudai run 正式执行（新版配置为 TOML，旧版文档为 YAML）</td><td><a href="/03_ai_cluster_ops/12_spectrum_roce/#cloudai">03/12 CloudAI Benchmark</a></td></tr>
+        <tr><td><b>微分段 Microsegmentation</b></td><td>国际英文页 Spectrum-X 域明确写 Microsegmentation：在 EVPN 多租户隔离之上做更细粒度东西向访问策略，限制被入侵主机横向移动</td><td><a href="/03_ai_cluster_ops/12_spectrum_roce/#cloudai">03/12 微分段加固</a></td></tr>
+        <tr><td><b>IB SHARP 深入与 NVLS 区分</b></td><td>网内归约卸载到 Quantum IB 交换机 ASIC；由 UFM SHARP 管理组件分配有限聚合流资源；NCCL 用 NCCL_COLLNET_ENABLE=1 + SHARP 插件走 CollNet；注意与 NVLink 域的 NVLS 区分</td><td><a href="/03_ai_cluster_ops/13_infiniband_ufm/#sharp">03/13 SHARP 与 NVLS</a></td></tr>
+        <tr><td><b>IB Router（跨子网互联）</b></td><td>独立 IB 子网有各自 SM 和 LID 空间，跨子网通信靠 IB Router；同子网内通信走 LFT 二层转发不需要 IB Router；新一代 NVOS 平台集成相关能力</td><td><a href="/03_ai_cluster_ops/13_infiniband_ufm/#router">03/13 IB Router</a></td></tr>
+        <tr><td><b>SuperNIC 包处理与 PCC</b></td><td>BlueField-3 SuperNIC 强调面向 AI 负载的包处理与可编程拥塞控制卸载（PCC），与交换机侧自适应路由配合降低拥塞与尾延迟</td><td><a href="/cert/cheatsheets/#ncp-ain">cheatsheets 速查 #ncp-ain</a></td></tr>
       </tbody>
     </table>
   </div>

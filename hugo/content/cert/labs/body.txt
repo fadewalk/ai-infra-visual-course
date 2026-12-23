@@ -1,0 +1,411 @@
+<style>
+.lesson{--bg: var(--bs-body-bg); --fg: var(--bs-body-color); --muted: var(--bs-secondary-color); --card: color-mix(in srgb, var(--bs-body-color) 4%, var(--bs-body-bg)); --border: var(--bs-border-color);
+    --blue: var(--td-accent); --green: var(--bs-success); --orange:#d97706; --red:#dc2626; --purple:#7c3aed; --chip: color-mix(in srgb, var(--bs-body-color) 9%, var(--bs-body-bg));}
+.lesson .stage{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:18px;margin:12px 0}
+.lesson td:first-child{font-weight:500}
+.lesson .grid{display:grid;gap:12px;grid-template-columns:1fr}
+@media(min-width:700px){
+.lesson .grid.c2{grid-template-columns:repeat(2,1fr)}
+.lesson .grid.c3{grid-template-columns:repeat(3,1fr)}
+}
+.lesson .kcard{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:12px 14px}
+.lesson .kcard h4{margin:0 0 6px;font-size:14px;color:var(--purple)}
+.lesson .kcard .def{font-size:13px;margin:0 0 8px}
+.lesson .kcard .ana{font-size:12px;color:var(--muted);border-top:1px dashed var(--border);padding-top:6px}
+.lesson .quiz{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:14px 16px;margin:10px 0}
+.lesson .quiz p{margin:0 0 10px;font-size:14px}
+.lesson .opt{display:block;width:100%;text-align:left;margin:6px 0;padding:8px 12px;background:var(--card);color:var(--fg);border:1px solid var(--border);border-radius:8px;font-size:13px;cursor:pointer}
+.lesson .opt.right{border-color:var(--green);color:var(--green)}
+.lesson .opt.wrong{border-color:var(--red);color:var(--red)}
+.lesson .verdict{display:block;margin-top:10px;font-size:13px;line-height:1.7}
+.lesson .verdict.ok{color:var(--green)}
+.lesson .verdict.bad{color:var(--red)}
+.lesson .foot{margin-top:36px;padding-top:14px;border-top:1px solid var(--border);font-size:13px;color:var(--muted)}
+.lesson .foot ul{margin:6px 0;padding-left:18px}
+.lesson .note{font-size:12px;color:var(--muted)}
+.lesson .tag{display:inline-block;font-size:11px;line-height:1.5;padding:1px 7px;border-radius:999px;white-space:nowrap;font-weight:600}
+.lesson .tag.ok{background:rgba(5,150,105,.14);color:var(--green)}
+.lesson .tag.new{background:rgba(124,58,237,.14);color:var(--purple)}
+.lesson .tag.part{background:rgba(217,119,6,.14);color:var(--orange)}
+.lesson .tag.no{background:rgba(100,116,139,.16);color:var(--muted)}
+.lesson .stats{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));margin:14px 0}
+.lesson .stat{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:10px 14px}
+.lesson .stat b{display:block;font-size:22px;line-height:1.3}
+.lesson .stat span{font-size:12px;color:var(--muted)}
+.lesson .map td:first-child{width:64px;white-space:nowrap;color:var(--muted);font-size:12px;font-weight:500}
+.lesson .map td:last-child{width:66px;white-space:nowrap}
+.lesson .map td:nth-child(2){font-size:13px}
+.lesson .map td a{font-size:12px}
+.lesson .pill{display:inline-block;background:var(--chip);border-radius:6px;padding:1px 7px;font-size:12px;margin:2px 4px 2px 0;white-space:nowrap}
+.lesson .ok{color:var(--green)}
+.lesson .new{color:var(--purple)}
+.lesson .warn{color:var(--orange)}
+.lesson ul.tight{margin:6px 0;padding-left:20px}
+.lesson ul.tight li{margin:4px 0}
+@media(max-width:720px){
+.lesson .stage{overflow-x:auto}
+.lesson button{padding:7px 12px}
+}
+.lesson .callout{border:1px solid var(--border);border-left:4px solid var(--blue);border-radius:10px;padding:12px 16px;margin:12px 0;background:var(--card);font-size:13.5px}
+.lesson .callout.warn{border-left-color:var(--orange)}
+.lesson .callout.ok{border-left-color:var(--green)}
+.lesson .callout b{color:var(--fg)}
+.lesson .jumpbar{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 6px}
+.lesson .jumpbar a{display:inline-block;padding:5px 12px;border:1px solid var(--border);border-radius:999px;background:var(--card);font-size:12.5px;text-decoration:none;color:var(--fg)}
+.lesson .jumpbar a:hover{border-color:var(--purple);color:var(--purple)}
+.lesson .tag.bad{background:rgba(220,38,38,.12);color:var(--red)}
+.lesson .warnbox{background:rgba(217,119,6,.08);border:1px solid rgba(217,119,6,.35);border-radius:10px;padding:12px 14px;margin:12px 0;font-size:13px}
+.lesson .labmeta{font-size:12.5px;color:var(--muted);margin:6px 0 10px}
+.lesson .stepcard{border:1px solid var(--border);border-radius:10px;padding:12px 14px;margin:10px 0;background:var(--card)}
+.lesson .stepcard h4{margin:0 0 8px;font-size:14px;color:var(--purple)}
+.lesson details.checklist{border:1px dashed var(--border);border-radius:10px;padding:10px 14px;margin:10px 0;background:var(--card)}
+.lesson details.checklist summary{cursor:pointer;font-weight:600;font-size:13.5px}
+.lesson .termcount{font-size:13px;color:var(--muted);margin:8px 0}
+.lesson .fbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:12px 0}
+.lesson .fbtn{padding:5px 12px;border:1px solid var(--border);border-radius:999px;background:var(--card);color:var(--fg);font-size:12.5px;cursor:pointer}
+.lesson .fbtn.active{border-color:var(--purple);color:var(--purple);background:rgba(124,58,237,.1);font-weight:600}
+.lesson .fsearch{padding:6px 12px;border:1px solid var(--border);border-radius:8px;background:var(--card);color:var(--fg);font-size:13px;min-width:200px;flex:1;max-width:360px}
+.lesson .fcgrid{display:grid;gap:12px;grid-template-columns:1fr;margin:12px 0}
+@media(min-width:760px){
+.lesson .fcgrid{grid-template-columns:repeat(2,1fr)}
+}
+.lesson .fcard{border:1px solid var(--border);border-radius:12px;padding:14px 16px;background:var(--card);display:flex;flex-direction:column;gap:8px;min-height:190px}
+.lesson .fcard.mastered{border-color:var(--green);box-shadow:inset 0 0 0 1px rgba(5,150,105,.35)}
+.lesson .fcard .tag{align-self:flex-start}
+.lesson .fcq{font-size:14px;font-weight:600;margin:0}
+.lesson .fca{font-size:13px;line-height:1.65;border-top:1px dashed var(--border);padding-top:8px;display:none}
+.lesson .fcard.open .fca{display:block}
+.lesson .fcops{display:flex;gap:8px;margin-top:auto;padding-top:6px}
+.lesson .fcbtn{flex:1;padding:6px 10px;border:1px solid var(--border);border-radius:8px;background:var(--bg);color:var(--fg);font-size:12px;cursor:pointer}
+.lesson .fcbtn.okbtn{color:var(--green)}
+.lesson .kbd{font-family:ui-monospace,Menlo,monospace;font-size:12px;background:var(--chip);border-radius:4px;padding:0 5px}
+</style>
+<div class="wrap">
+
+<div class="callout warn" style="font-size:12.5px">📌 <b>非官方备考整理</b>：考纲与商标归 NVIDIA 所有，本站不托管官方 PDF、不提供考试真题。考试参数与硬件规格已对照 NVIDIA 中国官网及官方文档核验（2026-12），第三方笔记仅作结构参考；考试政策会调整，<b>报名与赴考前请以官方页面和你的预约确认信息为准</b>。</div>
+  <div class="warnbox">
+    ⚠️ <b>练习环境声明</b>：本页所有步骤与脚本都应在<b>你自己的测试集群或虚拟机沙箱</b>里练习。涉及重启节点、清状态、改分区和应用网络配置的命令，不要在生产集群上未确认就照抄执行。
+  </div>
+
+  <h2 id="format">一、官方考试里的 Lab 长什么样</h2>
+  <ul class="tight">
+    <li><b>NCP-AIO（官网已明确公布 Lab 形式）</b>：120 分钟考试里包含 <b>30 道多项选择题 + 3 个远程上机实验题</b>，两部分各占总分 50%。开考前无需手动搭环境——考试开始后实验环境自动配置。你在真实 Linux 虚拟机里面对实时集群（Slurm、Kubernetes、BCM），屏幕上有说明面板写着场景任务。官方点名的三类任务是：<b>① 在 BCM 中用 Slurm 排查集群故障；② 使用 Kubernetes 运行工作负载；③ 使用 BCM 将节点添加到集群</b>。</li>
+    <li><b>NCP-AIN（官网确认 Lab = Yes）</b>：含远程上机实验题，但官方中国页未公开具体 Lab 道数和题面。本页下半部分按考纲里的实操动作给出 5 组自练清单，练到「给场景能独立敲完并自证成功」。</li>
+    <li><b>Lab 做题黄金顺序</b>：先通读题面圈出「确切资源名 / 命名空间 / 节点名 / 期望状态」→ 先只读查询（show/list/status/describe）摸清环境 → 小步修改 → 跑官方或自己写的验证命令确认结果 → 检查改动是否已持久化保存（cmsh 的 commit、NVUE 的 apply/save）。</li>
+  </ul>
+
+  <div class="jumpbar">
+    <a href="#lab1">Lab 1 · BCM+Slurm 排障</a>
+    <a href="#lab2">Lab 2 · K8s 运行负载</a>
+    <a href="#lab3">Lab 3 · BCM 添加节点</a>
+    <a href="#ain-a">AIN 自练 A/B · RDMA 验证</a>
+    <a href="#ain-c">AIN 自练 C/D/E · 网络与排障</a>
+  </div>
+
+  <h2 id="lab1">Lab 1 · 在 BCM 中用 Slurm 排查集群故障</h2>
+  <div class="callout"><b>模拟题面（本站自拟，贴近官方场景描述）</b>：用户报告提交的多节点 GPU 训练作业一直停在 PD 状态。请你在提供的虚拟机里排查这台由 BCM 管理的集群，找出阻止作业调度的原因并修复（不要重启整个集群、不要杀掉其他用户的正常作业），最后提交一个 2 节点测试作业确认调度已恢复正常。</div>
+
+  <div class="stepcard">
+    <h4>第 1 步：分清「BCM 物理管理面」与「Slurm 调度面」两层状态</h4>
+<pre><code># ① BCM 层：看节点在 BCM 里是不是 UP（cmsh 批处理模式 -c）
+cmsh -c "device status"
+# 也可以用 Base View（Web）对应位置看节点监控状态与告警
+
+# ② Slurm 层：看分区、节点状态与不可用原因
+sinfo
+sinfo -R                 # 直接列出处于 DRAIN/DOWN 等状态的节点和 Reason
+squeue -o "%.10i %.9P %.8j %.8u %.2t %.10M %.6D %R"</code></pre>
+    <p>判断逻辑：BCM 里显示 <code>DOWN</code> 说明头节点连不上该节点的 CMDaemon（机器关机、网络/VLAN 断、系统卡死）；BCM 是 <code>UP</code> 但 <code>sinfo</code> 显示 <code>DRAIN*</code> 或 <code>DOWN</code> 且有 Reason（例如 <code>Reason=Maintenance</code> 或健康检查脚本标记），说明<b>机器管得通，但调度器拒绝往里派活</b>。</p>
+  </div>
+
+  <div class="stepcard">
+    <h4>第 2 步：针对 Reason 看具体原因，别上来就 resume 全部节点</h4>
+<pre><code># 查看节点详细属性（State、Reason、Gres 是否匹配）
+scontrol show node node001
+scontrol show partition
+
+# 常见三类原因的对应处理：
+# A. 管理员维护标了 DRAIN，现在硬件/网络已恢复正常，且该节点没有被标记为物理故障：
+scontrol update NodeName=node001 State=RESUME
+
+# B. 节点磁盘满了或 /tmp 写满导致健康检查失败：先登节点清理，再 RESUME
+ssh node001 'df -h / /tmp /var/tmp'
+# （清理完成后回到头节点执行上面的 scontrol update ... State=RESUME）
+
+# C. Slurm 刚改了配置没重载：优雅重载配置（不影响正在跑的作业）
+scontrol reconfigure</code></pre>
+    <p class="note">注意：如果节点在 BCM 里还是 <code>DOWN</code>，先在 BCM 侧用 <code>cmsh -c "device power -f on -n node001"</code>（或按题面要求处理电源/管理网络）把机器救回来，等节点状态变 <code>UP</code> 后，再处理 Slurm 里的 DRAIN/DOWN。</p>
+  </div>
+
+  <div class="stepcard">
+    <h4>第 3 步：用测试作业自证修复成功</h4>
+<pre><code># 确认状态已变 IDLE / MIX（视集群负载），再提一个小测试作业
+sinfo
+sbatch --nodes=2 --gres=gpu:1 --wrap="nvidia-smi -L" -o /tmp/verify-%j.log
+# 或前台交互式跑（题面允许时更快看到结果）：
+srun -N2 --gres=gpu:1 hostname
+
+# 查刚跑的作业退出码：0:0 表示正常退出
+sacct -j &lt;JobID&gt; --format=JobID,JobName,State,ExitCode</code></pre>
+  </div>
+
+  <details class="checklist"><summary>✅ 点开自检：Lab 1 评分自检清单</summary>
+    <ul class="tight">
+      <li>是否同时检查了 <code>cmsh</code> 的节点状态（UP/DOWN）和 <code>sinfo -R</code> 的 Slurm 状态？</li>
+      <li>是否先读了 <code>scontrol show node</code> 里的 Reason，而不是直接敲无差别的全量 RESUME？</li>
+      <li>是否做到了不干扰其他正常运行的作业？</li>
+      <li>最后是否跑通了一个跨节点 GPU 测试作业并确认 COMPLETED？</li>
+    </ul>
+  </details>
+
+  <h2 id="lab2">Lab 2 · 使用 Kubernetes 运行 GPU 工作负载</h2>
+  <div class="callout"><b>模拟题面（本站自拟）</b>：在提供的 Kubernetes 集群中，于默认或指定命名空间部署一个 GPU 推理/验证工作负载（题面指定镜像与名称，例如跑一个 NGC CUDA 示例或简单推理服务），要求成功申请 1 张 GPU 并处于就绪状态；若集群有推理服务验证要求，确认服务端口可访问。</div>
+
+  <div class="stepcard">
+    <h4>第 1 步：先看集群底子，不盲猜镜像与运行时</h4>
+<pre><code># 看节点是否上报了 nvidia.com/gpu，以及节点 Ready 状态
+kubectl get nodes
+kubectl describe nodes | grep -A 10 -i "Allocatable"
+
+# 看 GPU Operator 相关组件（若命名空间名题面或集群不同，先查）
+kubectl get pods -n gpu-operator
+
+# 查看本地已有镜像（离线考试环境常给本地镜像仓库或预拉取镜像）
+crictl images | head -30</code></pre>
+  </div>
+
+  <div class="stepcard">
+    <h4>第 2 步：写干净的 YAML 并 apply</h4>
+<pre><code># 例子 A：一次性 GPU 自检 Job（适合验证「能跑上 GPU」）
+cat &lt;&lt;'EOF' | kubectl apply -f -
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: gpu-check
+spec:
+  backoffLimit: 1
+  template:
+    spec:
+      restartPolicy: Never
+      containers:
+      - name: test
+        image: nvcr.io/nvidia/cuda:12.4.1-base-ubuntu22.04   # 练习示例；考试时务必用题面给的镜像
+        command: ["nvidia-smi"]
+        resources:
+          limits:
+            nvidia.com/gpu: 1
+EOF
+
+# 例子 B：持续运行的推理 Deployment + Service（题面要求服务可访问时用这种）
+# 在 Deployment 里同样写 resources.limits."nvidia.com/gpu": 1，
+# 并补齐题面要求的 containerPort 与 Service 的 ClusterIP/NodePort 端口映射。</code></pre>
+    <p class="note">kubectl 语法小提醒：在 shell 里给 YAML 打补丁或直接 describe 时，资源字段带斜杠要正确加引号（例如 <code>{"nvidia.com/gpu": 1}</code>）；普通写 YAML 文件则按上面 <code>nvidia.com/gpu: 1</code> 的缩进格式最稳。GPU 是扩展资源，值写<b>整数</b>。</p>
+  </div>
+
+  <div class="stepcard">
+    <h4>第 3 步：按症状对照排错矩阵</h4>
+    <div class="stage" style="padding:0;overflow:auto">
+      <table>
+        <thead><tr><th>现象</th><th>排查命令与原因</th><th>修复方向</th></tr></thead>
+        <tbody>
+          <tr><td>Pod <code>Pending</code>，Events 报 <code>Insufficient nvidia.com/gpu</code></td><td><code>kubectl describe pod</code>；<code>kubectl describe node</code> 看 Allocatable 里是不是 0</td><td>查 device plugin Pod 是否在跑；若开了 MIG 模式，确认上报的 MIG 资源名和实际申请的一致</td></tr>
+          <tr><td><code>ImagePullBackOff</code> / <code>ErrImagePull</code></td><td><code>kubectl describe pod</code> 看拉镜像报错原文（404 tag 不存在？401 未授权？网络不通？）</td><td>核对 tag 拼写；NGC 受限镜像配 <code>imagePullSecrets</code>；离线环境若给了本地镜像，设 <code>imagePullPolicy: IfNotPresent</code></td></tr>
+          <tr><td><code>ContainerCreating</code> 卡住不动</td><td>看 Events 是否卡在 CNI、挂载卷或拉镜像</td><td>查 CNI / Multus 插件状态、PVC 绑定状态</td></tr>
+          <tr><td>Pod <code>Running</code> 但业务报错 / 重启</td><td><code>kubectl logs &lt;pod&gt;</code> 看日志；容器内 <code>nvidia-smi</code> 报 NVML 驱动版本不匹配</td><td>驱动与容器内 CUDA 不兼容 → 换匹配的镜像 tag 或确认 GPU Operator 驱动容器正常</td></tr>
+        </tbody>
+      </table>
+    </div>
+<pre><code># 最终验证四连
+kubectl get pods -o wide
+kubectl describe pod &lt;你的Pod名&gt; | tail -20
+kubectl logs &lt;你的Pod名&gt;
+# 如果题面给的是常驻服务，用 kubectl port-forward 或 curl Service IP 验证接口有响应</code></pre>
+  </div>
+
+  <details class="checklist"><summary>✅ 点开自检：Lab 2 评分自检清单</summary>
+    <ul class="tight">
+      <li>命名空间、Pod/Deployment 名称、镜像名是否严格和题面一致（差一个字母评分脚本就可能找不到）？</li>
+      <li><code>nvidia.com/gpu</code> 是否写在了容器的 <code>resources</code> 下且值为整数？</li>
+      <li>题面若要求暴露端口，Service 的 targetPort 是否和容器监听端口一致？</li>
+      <li>是否执行了 logs / describe / 接口测试确认真的跑起来，而不只是看到 YAML applied？</li>
+    </ul>
+  </details>
+
+  <h2 id="lab3">Lab 3 · 使用 BCM 将节点添加到集群</h2>
+  <div class="callout"><b>模拟题面（本站自拟）</b>：集群中已有一台配置好的同类计算节点或模板节点，现需要把一台新机器（题面给出主机名、MAC/IP 或网段、BMC 信息及所属类别）纳入 BCM 管理，使其完成 provisioning 并处于可用状态。</div>
+
+  <div class="stepcard">
+    <h4>第 1 步：先看现有模板和类别，照抄同类型节点的属性结构</h4>
+<pre><code>cmsh
+[head]% device
+[head->device]% list
+[head->device]% category list
+
+# 看看模板默认节点（官方手册常见例子叫 template-default-node，以你环境 list 出来为准）的属性：
+[head->device]% use template-default-node
+[head->device[template-default-node]]% show
+[head->device[template-default-node]]% interfaces list
+[head->device[template-default-node]]% exit</code></pre>
+  </div>
+
+  <div class="stepcard">
+    <h4>第 2 步：克隆或新建节点对象，并务必 commit</h4>
+<pre><code># 官方部署指南里常见做法：从模板克隆节点（--next-ip 自动取下一个可用 IP，若题面给了固定 IP 就不加它）
+[head->device]% clone template-default-node node010 --next-ip
+
+# 进入刚创建的新节点，按题面核对/设置属性（不同场景名字不同，先看 show）
+[head->device[node010]]% set category default
+[head->device[node010*]]% set ip 10.141.0.110
+
+# 如果需要通过 MAC 绑定网络接口进行 PXE 安装，在 interfaces 下对应接口配 MAC：
+[head->device[node010*]]% interfaces
+[head->device[node010]->interfaces]% list
+# 按环境设置接口 MAC / 网络后 exit 退回设备层
+
+# 【关键】提示符带 * 表示还没保存！提交并可选 -w 等后台动作完成：
+[head->device*]% commit -w</code></pre>
+    <p class="note">如果环境里不允许 clone 而需要手工新建，BCM 的 cmsh 在 <code>device</code> 模式支持 <code>add</code> 进入对象层级后用 <code>set</code> 填属性（执行 <code>help</code> 或按题面提示设置 type 为 physicalnode 等）。考试环境的重点是<b>读懂现有节点对象 → 复用类别与网络配置 → commit</b>。</p>
+  </div>
+
+  <div class="stepcard">
+    <h4>第 3 步：触发装机/上电并跟踪状态流转</h4>
+<pre><code># 在设备层控制电源开机，并观察节点状态变化
+[head->device]% power -f on -n node010
+[head->device]% status node010
+# 正常装机状态流：BOOTING（内核/initrd 下载中） → INSTALLING（安装器中） → UP（正常上线）
+# 如果中途 DOWN 或长时间卡在 INSTALLING：看节点屏幕/KVM（Base View 里也有控制台入口），
+# 查 PXE/DHCP/TFTP 是否可达、镜像是否指向正确、交换机端口是否在正确的装机 VLAN。
+
+# 节点已经 UP、只是后续软件镜像有更新：用 imageupdate 同步（先 dry-run 再 -w）
+[head->device]% imageupdate -n node010
+[head->device]% synclog               # 查看刚才 dry-run 会改哪些文件（可先 help synclog 看参数）
+[head->device]% imageupdate -n node010 -w</code></pre>
+  </div>
+
+  <details class="checklist"><summary>✅ 点开自检：Lab 3 评分自检清单</summary>
+    <ul class="tight">
+      <li>新节点名称、IP 是否用了题面指定的值（用了 <code>--next-ip</code> 后与题面核对过）？</li>
+      <li>类别（category）是否设成了题面要求的类别？</li>
+      <li>有没有执行 <code>commit</code>？提示符上的 <code>*</code> 是否已经消失？</li>
+      <li>节点最终状态是否为 <code>UP</code>（而非卡在 INSTALLING 或 CLOSED）？</li>
+    </ul>
+  </details>
+
+  <h2 id="ain-labs">二、NCP-AIN 上机自练五组（官方未公开 Lab 题面，按考纲能力自练）</h2>
+
+  <h3 id="ain-a">自练 A &amp; B · InfiniBand 分区与 RDMA 带宽验证</h3>
+  <div class="stepcard">
+    <h4>练什么：PKey 分区 + perftest 打流 + GPUDirect 前提检查</h4>
+<pre><code># 1. 本机 HCA 检查：端口 GUID、State 必须为 Active、Rate 要匹配标称（如 400）
+ibstat
+ibv_devinfo -v | less
+# 查看本机 PKey 表（也可直接看 ibstat 里的 Port GID/PKey 信息或用 ip link 若 IPoIB）
+cat /sys/class/infiniband/mlx5_0/ports/1/pkeys/*   # 只读查看内核里的 PKey 表
+
+# 2. 全网检查（在有权限的管理节点上跑）
+ibnodes
+iblinkinfo | less
+ibdiagnet --pc
+
+# 3. 点对点 RDMA 带宽与延迟（两台测试机 A、B，B 先起服务端）
+# B 机器执行：
+ib_write_bw -d mlx5_0 -F --report_gbits -s 65536 -n 10000
+# A 机器执行（末尾参数是 B 机器的 IP 或 LID，与题面一致）：
+ib_write_bw -d mlx5_0 -F --report_gbits -s 65536 -n 10000 &lt;B_IP&gt;
+# 延迟测试换 ib_write_lat 或 ib_send_lat
+
+# 4. GPUDirect RDMA 验证：先确认 nvidia-peermem 模块已加载、perftest 支持 CUDA 参数
+lsmod | grep peermem
+# 支持 CUDA 的版本可加 --use_cuda=0 等参数测显存直写带宽</code></pre>
+    <p>常见异常：两端 <code>-s</code>（消息大小）等参数不同可能导致测试不结束或报错；换 QP 数（<code>-q</code>）测试多流并发；如果 <code>ibstat</code> 显示 <code>PortState: Down / Initializing</code>，查线缆、对端交换机端口状态和子网管理器（SM）是否在跑。</p>
+  </div>
+
+  <h3 id="ain-c">自练 C · Spectrum-X / Cumulus NVUE 配置与安全回滚</h3>
+<pre><code># 1. 看当前运行配置和待生效配置的差异
+nv show interface
+nv config diff running pending
+
+# 2. 改 pending 配置（示例：改接口 MTU 与开启接口；具体命令参数以该版本 nv 补全为准）
+nv set interface swp1 mtu 9216
+nv set interface swp1 link state up
+
+# 3. 再次看 diff，确认没手滑改错别的接口，然后安全应用（默认 10 分钟不确认自动回滚）
+nv config diff empty pending
+nv config apply --confirm
+# 如果当前 SSH 没断，再敲一次 nv config apply --confirm 或在提示确认时确认；确认无误后可执行：
+nv config save</code></pre>
+  <ul class="tight">
+    <li>查交换机资源表是否打满：<code>cl-resource-query</code>。</li>
+    <li>查丢包原因：开启/查看 WJH 事件（用本机 <code>nv show system wjh --help</code> 或系统里的 WJH 工具看实时丢包事件原因）。</li>
+    <li>Ansible 自动化练习：写 playbook 用 <code>--check --diff</code> 先演练 NVUE 或交换机配置变更，验证幂等性（跑第二遍不应重复产生变化）。</li>
+  </ul>
+
+  <h3 id="ain-d">自练 D · Network Operator 与 K8s RDMA Pod</h3>
+<pre><code># 1. 检查 Network Operator 组件状态与策略对象
+kubectl get pods -n nvidia-network-operator
+kubectl get nicclusterpolicy
+
+# 2. 查节点实际上报的 RDMA 扩展资源名（不同模式下名字不同，一定以这里查到的为准）
+kubectl describe node &lt;节点名&gt; | grep -i -A 12 Allocatable
+
+# 3. 起 Pod 申请对应 RDMA 资源（示例资源名以第 2 步查到的替换）
+#    若使用 Multus 多网卡，还需要在 Pod annotations 里指定 k8s.v1.cni.cncf.io/networks
+# 4. 进 Pod 实测：看 /dev/infiniband 设备节点是否存在，跑 ib_write_bw 验证 RDMA 通了</code></pre>
+
+  <h3 id="ain-e">自练 E · 综合排障四层顺序（NCCL 卡死 / 慢速场景）</h3>
+  <div class="stage" style="padding:0;overflow:auto">
+    <table>
+      <thead><tr><th>层级</th><th>排查内容</th><th>典型命令</th></tr></thead>
+      <tbody>
+        <tr><td>第 1 层：物理与链路</td><td>端口是否 Active、链宽是否掉到 1X、误码/光功率是否异常</td><td><code>ibstat</code>、<code>iblinkinfo</code>、<code>ibdiagnet</code>、交换机 DOM</td></tr>
+        <tr><td>第 2 层：寻址与分区</td><td>PKey 是否两端一致、IPoIB 地址与子网掩码、GID（RoCEv2 时）是否选对</td><td><code>ip -br a</code>、PKey 表、NCCL 日志里 <code>NET/IB</code> 初始化行</td></tr>
+        <tr><td>第 3 层：无损与路由（RoCE）</td><td>MTU 是否全网一致、PFC/ECN 是否按优先级开启、轨道布线是否接错、交换机表项是否满</td><td><code>nv show interface ... mtu</code>、QoS 配置、WJH、<code>cl-resource-query</code></td></tr>
+        <tr><td>第 4 层：NCCL 与拓扑亲和</td><td>NCCL 选了哪张 HCA、NVLink 与 HCA 是否 NUMA 对齐、是否误开了限死算法的变量</td><td><code>nvidia-smi topo -m</code>、<code>NCCL_DEBUG=INFO NCCL_DEBUG_SUBSYS=INIT,NET</code>、检查 <code>NCCL_IB_HCA</code></td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>配套理论课：<a href="/03_ai_cluster_ops/13_infiniband_ufm/">IB 与 UFM</a> · <a href="/03_ai_cluster_ops/12_spectrum_roce/">Spectrum-X 与 RoCE</a> · <a href="/03_ai_cluster_ops/11_ai_factory_network/">AI 工厂四张网</a>。</p>
+
+  <h2 id="quiz">小测验</h2>
+  <div class="quiz"><p>在 NCP-AIO Lab 的 BCM+Slurm 场景里，节点在 BCM 的 cmsh 中状态为 UP，但在 sinfo 里显示 DRAIN，最可能是什么原因？</p>
+      <button class="opt" data-ok="1" data-why="BCM 层 UP 说明机器和 CMDaemon 通信正常；DRAIN 是 Slurm 调度层拒绝派发新作业的状态，检查 Reason 后用 scontrol 恢复。">调度层维护标记未解除</button>
+      <button class="opt" data-why="电源没接通会导致机器关机，在 BCM 层通常显示 DOWN 而不是 UP。">该机器电源没有接通</button>
+      <button class="opt" data-why="网卡物理损坏通常伴随硬件告警或 CMDaemon 失联，和单纯 DRAIN 不等价。">该节点网卡物理损坏</button>
+      <span class="verdict"></span>
+  </div>
+  <div class="quiz"><p>在 BCM 的 cmsh 里创建好新节点对象、设置好 category 后，还要做什么最关键的动作？</p>
+      <button class="opt" data-why="refresh 作用正好相反——它会丢弃未提交修改，而不是保存。">执行 refresh 丢弃修改</button>
+      <button class="opt" data-ok="1" data-why="cmsh 改动不 commit 只存在临时会话修改中（提示符带 *），commit 才会写入持久配置并触发后台生效流程。">执行 commit 提交保存</button>
+      <button class="opt" data-why="list 只是查询列出已有设备，不会保存刚才的修改。">执行 list 显示节点列表</button>
+      <span class="verdict"></span>
+  </div>
+  <div class="quiz"><p>K8s 里刚创建的 GPU Job 一直 Pending，Events 里报 Insufficient nvidia.com/gpu，下面哪条最对症？</p>
+      <button class="opt" data-why="调日志级别只会改变已有日志详细度，不能让 Pending Pod 获得 GPU。">把容器日志级别调得更详细</button>
+      <button class="opt" data-why="改命名空间名字不会改变节点上报的 GPU 数量，还会让对象失联。">立刻给命名空间改个名字</button>
+      <button class="opt" data-ok="1" data-why="Insufficient nvidia.com/gpu 表示调度器认为节点可分配的 GPU 扩展资源为 0 或不够，应查 device plugin、MIG 资源名及 Allocatable。">查设备插件和节点上报资源</button>
+      <span class="verdict"></span>
+  </div>
+  <div class="quiz"><p>远程登录 Spectrum 交换机用 NVUE 改管理 IP，使用 apply --confirm 的最大好处是什么？</p>
+      <button class="opt" data-why="--confirm 不会让配置检查报错消失，它只是提供确认/回滚保护。">自动跳过配置检查报错</button>
+      <button class="opt" data-ok="1" data-why="nv config apply --confirm 在超时（默认 10 分钟）内未被确认时会自动回滚，防止误改管理 IP 把运维人员锁在门外。">超时未确认自动回滚</button>
+      <button class="opt" data-why="确认后的配置依然可以再修改，不是永久锁定。">让配置永久不能修改</button>
+      <span class="verdict"></span>
+  </div>
+  <div class="quiz"><p>要在 NCP-AIN 的 IB 自练中确认本机 HCA 端口速率是否协商到标称值，最直接用哪条命令？</p>
+      <button class="opt" data-why="lsblk 查看块存储设备清单与挂载点，不涉及网口速率。">运行 lsblk 查块设备表</button>
+      <button class="opt" data-why="lscpu 查看处理器架构与核心数，不涉及网卡端口速率。">运行 lscpu 查处理器数</button>
+      <button class="opt" data-ok="1" data-why="ibstat 直接显示 HCA 端口的 State、Rate（链路速率）和 LID 等关键信息。">运行 ibstat 看端口速率</button>
+      <span class="verdict"></span>
+  </div>
+
+  <div class="foot">
+    <b>延伸阅读（官方文档 / 一手资料）</b>
+    <ul>
+      <li><a href="https://www.nvidia.com/en-us/learn/certification/ai-operations-professional/" target="_blank" rel="noopener">NCP-AIO 官方认证页（Lab 三类场景说明）</a></li>
+      <li><a href="https://docs.nvidia.com/base-command-manager/product-manuals/10/admin/provisioning" target="_blank" rel="noopener">BCM 官方手册：节点装机状态与 imageupdate</a></li>
+      <li><a href="https://docs.nvidia.com/base-command-manager/product-manuals/10/admin/clustermanagement" target="_blank" rel="noopener">BCM 官方手册：cmsh 批处理与 commit</a></li>
+      <li><a href="https://docs.nvidia.com/enterprise-reference-architectures/base-command-manager-enterprise-ra-deployment-guide/latest/create-devices.html" target="_blank" rel="noopener">BCM 企业参考架构：创建设备/克隆节点示例</a></li>
+      <li><a href="https://docs.nvidia.com/networking-ethernet-software/nvue-reference/Config-Commands/" target="_blank" rel="noopener">NVUE 5.x Config Commands 官方参考</a></li>
+    </ul>
+  </div>
+</div>

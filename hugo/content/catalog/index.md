@@ -146,10 +146,15 @@ toc_hide: true
 ## 认证备考（NVIDIA 考纲对照）
 
 - [认证备考总览](/cert/)　四门 NVIDIA 认证（运维 / 基础设施 / 网络）· 115 条考纲 · 本轮新补 12 页
+- [官方考试参数与资料索引](/cert/exam-info/)　四门真实时长/题型/价格 · 报名与免费模拟题 · DLI 课程 · 参考笔记勘误表
 - [NCA-AIIO 考纲逐条对照](/cert/nca-aiio/)　AI Infrastructure and Operations Associate · 3 域 22 条 · 权重 38/40/22
 - [NCP-AII 考纲逐条对照](/cert/ncp-aii/)　AI Infrastructure Professional · 5 域 39 条 · 上架调试 / 物理层 / 控制面 / 验收 / 排障
 - [NCP-AIO 考纲逐条对照](/cert/ncp-aio/)　AI Operations Professional · 4 域 31 条 · BCM / Slurm / Run:ai / K8s
 - [NCP-AIN 考纲逐条对照](/cert/ncp-ain/)　AI Networking Professional · 6 域 23 条 · Spectrum-X / InfiniBand / 自动化
+- [四门考前速查与易混对照](/cert/cheatsheets/)　MIG/vGPU · DGX H100 硬件与电源 · BCM/Slurm 命令 · RoCE/IB/NVUE 速记
+- [上机实操与 Lab 手册](/cert/labs/)　NCP-AIO 官方 3 类 Lab 分步命令与自检清单 · NCP-AIN 五组上机自练
+- [48 张检索闪卡（翻卡自测）](/cert/flashcards/)　四门各 12 张高频问答卡 · 支持筛选/搜索/打乱/未掌握进度记录
+- [AI Infra 中英术语对照表](/cert/terms/)　140 个常用术语 8 大类可筛选 · 6 组一词多义避坑提醒
 
 ## 面试冲刺五件套
 

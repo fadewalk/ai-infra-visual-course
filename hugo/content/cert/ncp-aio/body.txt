@@ -46,6 +46,9 @@
 .lesson .stage{overflow-x:auto}
 .lesson button{padding:7px 12px}
 }
+.lesson .jumpbar{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 4px}
+.lesson .jumpbar a{display:inline-block;padding:5px 12px;border:1px solid var(--border);border-radius:999px;background:var(--card);font-size:12.5px;text-decoration:none;color:var(--fg)}
+.lesson .jumpbar a:hover{border-color:var(--purple);color:var(--purple)}
 </style>
 <div class="wrap">
 
@@ -56,6 +59,21 @@
     <div class="stat"><b>4</b><span>✅ 原有课程已覆盖的条目</span></div>
     <div class="stat"><b>27</b><span>🆕 本轮按考纲新补的条目</span></div>
     <div class="stat"><b>4</b><span>考试权重域</span></div>
+  </div>
+
+
+  <div class="stage" style="margin-top:14px">
+    <p style="margin:4px 0 8px"><b>📋 NCP-AIO 官方考试参数（中国官网实时核对）</b></p>
+    <p style="margin:0 0 6px">120 分钟 · 30 道多项选择题 + 3 道远程上机 Lab（各占 50% 合并计分，仅给通过/未通过）· ¥3600 · 中文/英文 · 有效期 2 年 · 北京/上海/苏州/深圳每月现场考试</p>
+    <p class="note" style="margin:0 0 10px"><b>考纲权重：</b>集群管理 31% · 集群运维 / 工作负载管理 / 监控与排障相关域各 23%（详见下方域表与官方页）</p>
+    <div class="jumpbar">
+      <a href="/cert/exam-info/">考试信息与资料总表</a>
+      <a href="/cert/cheatsheets/#ncp-aio">本科考前速查表</a>
+      <a href="/cert/labs/">上机实操手册</a>
+      <a href="/cert/flashcards/#ncp-aio">闪卡自测（已定位本科）</a>
+      <a href="/cert/terms/">中英术语表</a>
+      <a href="https://www.nvidia.cn/training/certification/ai-operations-professional/" target="_blank" rel="noopener">NVIDIA 官方认证页 ↗</a>
+    </div>
   </div>
 
   <h2 id="how">怎么用这张表</h2>
@@ -139,6 +157,21 @@
         <tr><td>4.4</td><td>排查 Magnum IO 组件故障</td><td><a href="/03_ai_cluster_ops/09_nvswitch_fabric_manager/#magnum">Magnum IO</a></td><td><span class="tag new">🆕 新补</span></td></tr>
         <tr><td>4.5</td><td>排查存储性能故障</td><td><a href="/04_cloud_native_ai_platform/05_storage/">存储</a> · <a href="/03_ai_cluster_ops/08_server_bringup/#storage">存储性能</a></td><td><span class="tag ok">✅ 已有</span></td></tr>
         <tr><td>4.6</td><td>排查 NGC 部署容器故障</td><td><a href="/03_ai_cluster_ops/10_gpu_host_software/#ngc">NGC 容器排查</a></td><td><span class="tag new">🆕 新补</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+
+
+  <h2 id="extra">官网页面补充考点（参考仓对照之外的增量）</h2>
+  <p class="note">下面几行来自我们直接抓取核对 NVIDIA 中国/国际官网考纲页时发现、参考仓 <code>exam-objectives</code> 或教程里没有完全展开的点，已补进本站对应精讲页与速查表。注意：<b>参考仓把 NCP-AIO / NCP-AIN 的考试时长与题型写错了</b>（上方卡片才是官网真实参数）。</p>
+  <div class="stage" style="padding:0;overflow:auto">
+    <table>
+      <thead><tr><th>补充考点</th><th>官方口径与本站讲解要点</th><th>直达精讲 / 速查</th></tr></thead>
+      <tbody>
+        <tr><td><b>Fleet Command 管理（域 2）</b></td><td>NVIDIA 托管的边缘 AI 管理服务：按 Location 管理分布式边缘站点、远程部署与 OTA 更新应用、零信任安全（加密/扫描/TPM/Secure Boot）；别与本地 BCM 混淆</td><td><a href="/04_cloud_native_ai_platform/12_bcm_mission_control/#fleet">04/12 BCM vs Fleet Command</a></td></tr>
+        <tr><td><b>部署云 VMI 容器（域 1）</b></td><td>VMI＝预装驱动与 Container Toolkit 的 NVIDIA 虚拟机镜像；在云 VMI 上配好凭据后直接 docker run --gpus all 拉跑 nvcr.io 的 NGC 容器</td><td><a href="/04_cloud_native_ai_platform/12_bcm_mission_control/#vmi">04/12 云 VMI 与 NGC 容器</a></td></tr>
+        <tr><td><b>官方三类 Lab 上机演练</b></td><td>官方公布的 Lab 场景：① BCM 中用 Slurm 排查集群故障；② 用 Kubernetes 运行工作负载；③ 用 BCM 把节点加入集群。Lab 占总分 50%，必须动手练</td><td><a href="/cert/labs/#lab1">上机实操手册（含自检清单）</a></td></tr>
+        <tr><td><b>GPU 监控工具明确分工</b></td><td>官网排障工具明确点名 DCGM、NVSM、nvidia-smi：DCGM 管 GPU 遥测与诊断、NVSM 管 DGX 系统级健康、nvidia-smi 查卡与进程状态；BCM Base View GPU 数据为 N/A 先查 DCGM 服务</td><td><a href="/04_cloud_native_ai_platform/12_bcm_mission_control/#cmsh">04/12 BCM cmsh 与状态</a></td></tr>
       </tbody>
     </table>
   </div>

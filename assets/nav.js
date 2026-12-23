@@ -131,10 +131,15 @@
     ]},
     { no: '认证', name: '认证备考（NVIDIA 考纲对照）', up: '', pages: [
       P('cert/index.html', '认证备考总览', '认证', '四门 NVIDIA 认证（运维 / 基础设施 / 网络）· 115 条考纲 · 本轮新补 12 页', ''),
+      P('cert/exam-info.html', '官方考试参数与资料索引', '认证', '四门真实时长/题型/价格 · 报名与免费模拟题 · DLI 课程 · 参考笔记勘误表', '认证工具箱'),
       P('cert/nca-aiio.html', 'NCA-AIIO 考纲逐条对照', '认证', 'AI Infrastructure and Operations Associate · 3 域 22 条 · 权重 38/40/22', 'NVIDIA 官方认证 · AI 运维入门'),
       P('cert/ncp-aii.html', 'NCP-AII 考纲逐条对照', '认证', 'AI Infrastructure Professional · 5 域 39 条 · 上架调试 / 物理层 / 控制面 / 验收 / 排障', 'NVIDIA 官方认证 · AI 基础设施'),
       P('cert/ncp-aio.html', 'NCP-AIO 考纲逐条对照', '认证', 'AI Operations Professional · 4 域 31 条 · BCM / Slurm / Run:ai / K8s', 'NVIDIA 官方认证 · AI 运维'),
-      P('cert/ncp-ain.html', 'NCP-AIN 考纲逐条对照', '认证', 'AI Networking Professional · 6 域 23 条 · Spectrum-X / InfiniBand / 自动化', 'NVIDIA 官方认证 · AI 网络')
+      P('cert/ncp-ain.html', 'NCP-AIN 考纲逐条对照', '认证', 'AI Networking Professional · 6 域 23 条 · Spectrum-X / InfiniBand / 自动化', 'NVIDIA 官方认证 · AI 网络'),
+      P('cert/cheatsheets.html', '四门考前速查与易混对照', '认证', 'MIG/vGPU · DGX H100 硬件与电源 · BCM/Slurm 命令 · RoCE/IB/NVUE 速记', '认证工具箱'),
+      P('cert/labs.html', '上机实操与 Lab 手册', '认证', 'NCP-AIO 官方 3 类 Lab 分步命令与自检清单 · NCP-AIN 五组上机自练', '认证工具箱'),
+      P('cert/flashcards.html', '48 张检索闪卡（翻卡自测）', '认证', '四门各 12 张高频问答卡 · 支持筛选/搜索/打乱/未掌握进度记录', '认证工具箱'),
+      P('cert/terms.html', 'AI Infra 中英术语对照表', '认证', '140 个常用术语 8 大类可筛选 · 6 组一词多义避坑提醒', '认证工具箱')
     ]},
     { no: '面试', name: '面试冲刺五件套', up: '', pages: [
       P('interview/01_question_bank.html', '面试自测题库', '面试', '28 问 + 3 道系统设计 · 答题要点 + 进度追踪 · 链回对应课程'),

@@ -136,19 +136,58 @@
   </div>
 
   <h2 id="automation">六、自动化：NVUE 模板与 Ansible（6.1 / 6.2）</h2>
-  <pre><code># NVUE：声明式看状态、改配置、确认后生效
+  <pre><code># NVUE：声明式看状态、改配置、看差异、确认生效
 nv show interface
-nv set interface swp1-8 router tcp ipv4 ...
+nv set interface swp1-8 mtu 9216          # 改的是 pending（待生效）配置
+nv set interface swp1-8 link state up
+nv config diff empty pending              # 对比 startup 与 pending 差异
+nv config apply --confirm                 # 应用到 running；默认 10 分钟不确认自动回滚
+# 确认无误后正式提交（若用了 --confirm，确认命令同样走 nv config apply）：
 nv config apply
+nv config save                            # 5.8 及更早必须显式 save 持久化；5.9+ auto-save 默认开启
 
 # Ansible：inventory + playbook，一套任务打全网交换机
 ansible-playbook -i inventory.ini roce-setup.yml --check   # 先 dry-run
 # roce-setup.yml：创建 VLAN、配网关、开 RoCE 的 PFC/ECN、写回配置</code></pre>
   <ul class="tight">
-    <li>NVUE 的好处：命令可读、可导出模板、<code>nv config apply</code> 前能看差异（比"一条条敲 show/conf t"更安全）。</li>
+    <li>NVUE 三层配置要分清：<code>nv set</code> 改的是 <b>pending</b>，<code>nv config apply</code> 把 pending 应用到 <b>running</b>，<code>nv config save</code> 才写入 <b>startup.yaml</b>（持久化）。注意版本差异：Cumulus Linux <b>5.8 及更早</b> apply 不会自动持久化（重启丢配置），<b>5.9 及之后 auto-save 默认开启</b>，apply 会自动写 startup。</li>
+    <li>远程改交换机配置强烈建议加 <code>nv config apply --confirm</code>：默认 10 分钟内未确认会自动回滚到之前配置，避免改错 ACL/路由把自己 SSH 踢出去。EVPN 开关官方示例写法：<code>nv set evpn enable on</code>。</li>
     <li>Ansible Playbook 用 <code>--check</code> 先演练再落地；变量按 rail / 机房分组，别把 IP 写死在任务里。</li>
     <li>常见任务：VLAN、网关、RoCE 的 PFC/ECN 配置、NTP、补丁检查。</li>
   </ul>
+
+  
+  <h2 id="cloudai">七、CloudAI Benchmark 与微分段加固（官网补充考点）</h2>
+  <p><b>CloudAI Benchmark</b> 是 NVIDIA 开源的<b>数据中心级 AI 系统基准测试框架</b>（GitHub: <code>NVIDIA/cloudai</code>）。如果说单跑 <code>all_reduce_perf</code> 只是手动敲一条测试，CloudAI 解决的是「跨多节点、带依赖顺序、按统一配置批量自动跑测并生成可对比报告」的工程问题——这也是中国官网 NCP-AIN 考纲工具部分点名的内容。</p>
+  <h3>7.1 三类核心配置（Schema）与工作流程</h3>
+  <div class="stage">
+    <table>
+      <thead><tr><th>配置层</th><th>描述什么</th><th>类比 SRE 熟悉的概念</th></tr></thead>
+      <tbody>
+        <tr><td><b>System Schema</b>（系统配置）</td><td>集群调度器类型（如 slurm / standalone）、节点清单、全局环境变量等</td><td>Inventory + 环境级 vars 文件</td></tr>
+        <tr><td><b>Test Schema</b>（测试定义）</td><td>基于某个测试模板（如 nccl-tests、HPL、推理基准）的具体测试实例、参数和环境变量</td><td>单个 Job 模板实例化</td></tr>
+        <tr><td><b>Test Scenario Schema</b>（测试场景）</td><td>把一组测试组合起来，并声明测试之间的执行顺序与依赖关系</td><td>Workflow / Pipeline DAG</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <pre><code># CloudAI CLI 实测命令（来源：NVIDIA/cloudai GitHub 当前 CLI 定义）：
+# 先用 dry-run 校验配置并模拟流程，不真正跑负载：
+cloudai dry-run --system-config slurm.toml --test-scenario conf/experimental/quickstart/nccl.toml
+
+# 正式跑场景（包含安装必要组件、按依赖执行测试、生成报告）：
+cloudai run     --system-config slurm.toml --test-scenario conf/experimental/quickstart/nccl.toml
+
+# 常用子命令还有：install / uninstall（预装或清理测试负载组件）、
+# generate-report（根据结果目录重新生成报告）、verify-configs（校验配置）、list（列出测试模板）。</code></pre>
+  <p class="note">版本提示：CloudAI 当前 GitHub 主分支的配置文件用 <b>TOML</b>（如 <code>slurm.toml</code>、<code>nccl.toml</code>）；而较早的官方在线文档（CloudAI 1.5/1.7 时代）写的是 <b>YAML</b> Schema。核心概念三层模型是一致的，看不同年份教程时注意别被文件后缀搞混。</p>
+
+  <h3>7.2 Spectrum-X 微分段（Microsegmentation）是什么？</h3>
+  <p>前面第四节我们讲过用 <b>BGP-EVPN + VXLAN（VRF/VNI）</b> 做多租户隔离——这属于「大边界」隔离（租户 A 和租户 B 之间通不了）。而<b>微分段（Microsegmentation）</b>是在同一租户/同一数据中心内部，把工作负载继续细分安全域，通过细粒度策略（ACL/白名单等）限制<b>只有必要的应用通信流才能互通</b>。</p>
+  <ul class="tight">
+    <li><b>防什么？</b>防止某台被入侵的计算服务器在集群内部横向移动（东西向流量滥用），即使两个 Pod/节点在同一个租户网络里，也不会被默认全部放行。</li>
+    <li><b>怎么落地？</b>基于交换机芯片硬件 ACL/流表能力结合网络自动化下发策略，兼顾线速转发与精细隔离；排障时要会用 WJH 区分「流量是被丢包策略/ACL 拒绝了，还是因为拥塞缓冲满了」。如果业务突然不通，先查是否新上的微分段策略误杀了正常流量。</li>
+  </ul>
+  <p class="note">参考：<a href="https://docs.nvidia.com/networking/display/cloudai150/index.html" target="_blank" rel="noopener">CloudAI 官方文档</a> · <a href="https://github.com/NVIDIA/cloudai" target="_blank" rel="noopener">NVIDIA/cloudai GitHub</a> · <a href="https://docs.nvidia.com/networking-ethernet-software/nvue-reference/Config-Commands/" target="_blank" rel="noopener">NVUE Config Commands 参考</a></p>
 
   <h2 id="quiz">小测验</h2>
   <div class="quiz"><p>Q1 · RoCE 要变成"无损网"，PFC 和 ECN 分别管什么？</p>
@@ -169,6 +208,25 @@ ansible-playbook -i inventory.ini roce-setup.yml --check   # 先 dry-run
       <button class="opt" data-why="ipmitool 管 BMC，不管交换机配置。">两边都用 ipmitool 来配</button>
       <span class="verdict"></span>
   </div>
+  <div class="quiz"><p>Q4 · Cumulus Linux 上执行 nv config apply 后，配置在重启后一定会保留吗？</p>
+      <button class="opt" data-ok="1" data-why="5.8 及更早 apply 只应用到 running，需 nv config save 才持久化；5.9+ auto-save 默认开启会自动写 startup.yaml。">5.8 及更早需再保存</button>
+      <button class="opt" data-why="Cumulus Linux 支持配置持久化，并非重启必丢。">任何版本都永不保留</button>
+      <button class="opt" data-why="断电和重启一样读 startup 配置，不是断电才保留。">仅断电情况下会保留</button>
+      <span class="verdict"></span>
+  </div>
+  <div class="quiz"><p>Q5 · 远程用 NVUE 修改路由或 ACL 时，加 --confirm 参数有什么好处？</p>
+      <button class="opt" data-why="它只是确认回滚保护，不会跳过交换机本身的安全检查。">强制跳过所有硬件检查直接生效</button>
+      <button class="opt" data-ok="1" data-why="nv config apply --confirm 会先在限时内等待人工确认，超时未确认就自动恢复旧配置，防止误改把自己锁在交换机外。">默认 10 分钟未确认自动回滚</button>
+      <button class="opt" data-why="回滚的是上次生效的运行配置，不是创建系统镜像备份。">自动把所有配置导出为镜像备份</button>
+      <span class="verdict"></span>
+  </div>
+  <div class="quiz"><p>Q6 · CloudAI Benchmark 里「Test Scenario Schema」主要描述什么？</p>
+      <button class="opt" data-why="机柜供电散热属于数据中心设施层，不是测试场景定义文件的内容。">机房机柜的电源与散热布局</button>
+      <button class="opt" data-why="光模块型号属于硬件资产信息，不由测试场景 Schema 描述。">交换机的光模块型号与序列号</button>
+      <button class="opt" data-ok="1" data-why="Test Scenario 把多个 Test 组合成场景并定义依赖关系；System Schema 才负责节点与调度器等环境信息。">一组测试及它们之间的依赖关系</button>
+      <span class="verdict"></span>
+  </div>
+  
 
   <div class="foot">
     <b>延伸阅读（官方文档 / 上游硬核版）</b>

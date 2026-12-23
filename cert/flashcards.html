@@ -1,0 +1,235 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>48 张检索闪卡（翻卡自测） · AI Infra 可视化学习课程</title>
+<style>
+  :root{
+    --bg:#f6f7f9; --fg:#1a1d23; --muted:#5c6470; --card:#ffffff; --border:#e2e5ea;
+    --blue:#2563eb; --green:#059669; --orange:#d97706; --red:#dc2626; --purple:#7c3aed; --chip:#eef1f5;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{ --bg:#1b212b; --fg:#dce2ea; --muted:#9aa5b1; --card:#242c38; --border:#3b4654; --chip:#2b3440; }
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--fg);font-family:system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;line-height:1.7}
+  .wrap{max-width:1020px;margin:0 auto;padding:20px 16px 72px}
+  a{color:var(--blue)}
+  .crumbs{font-size:13px;color:var(--muted);margin-bottom:14px}
+  .crumbs a{color:var(--muted)}
+  h1{font-size:26px;margin:6px 0 4px}
+  .subtitle{color:var(--muted);margin:0 0 24px}
+  h2{font-size:19px;margin:36px 0 12px;border-left:4px solid var(--purple);padding-left:10px}
+  h3{font-size:15px;margin:20px 0 8px}
+  .stage{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:18px;margin:12px 0}
+  table{width:100%;border-collapse:collapse;font-size:13px}
+  th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--border);vertical-align:top}
+  th{color:var(--muted);font-weight:500;font-size:12px;white-space:nowrap}
+  td:first-child{font-weight:500}
+  .grid{display:grid;gap:12px;grid-template-columns:1fr}
+  @media(min-width:700px){.grid.c2{grid-template-columns:repeat(2,1fr)}.grid.c3{grid-template-columns:repeat(3,1fr)}}
+  .kcard{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:12px 14px}
+  .kcard h4{margin:0 0 6px;font-size:14px;color:var(--purple)}
+  .kcard .def{font-size:13px;margin:0 0 8px}
+  .kcard .ana{font-size:12px;color:var(--muted);border-top:1px dashed var(--border);padding-top:6px}
+  .quiz{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:14px 16px;margin:10px 0}
+  .quiz p{margin:0 0 10px;font-size:14px}
+  .opt{display:block;width:100%;text-align:left;margin:6px 0;padding:8px 12px;background:var(--card);color:var(--fg);border:1px solid var(--border);border-radius:8px;font-size:13px;cursor:pointer}
+  .opt.right{border-color:var(--green);color:var(--green)}
+  .opt.wrong{border-color:var(--red);color:var(--red)}
+  .verdict{display:block;margin-top:10px;font-size:13px;line-height:1.7}
+  .verdict.ok{color:var(--green)} .verdict.bad{color:var(--red)}
+  .foot{margin-top:36px;padding-top:14px;border-top:1px solid var(--border);font-size:13px;color:var(--muted)}
+  .foot ul{margin:6px 0;padding-left:18px}
+  .nav{display:flex;justify-content:space-between;margin-top:24px}
+  .note{font-size:12px;color:var(--muted)}
+  .tag{display:inline-block;font-size:11px;line-height:1.5;padding:1px 7px;border-radius:999px;white-space:nowrap;font-weight:600}
+  .tag.ok{background:rgba(5,150,105,.14);color:var(--green)}
+  .tag.new{background:rgba(124,58,237,.14);color:var(--purple)}
+  .tag.part{background:rgba(217,119,6,.14);color:var(--orange)}
+  .tag.no{background:rgba(100,116,139,.16);color:var(--muted)}
+  .stats{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));margin:14px 0}
+  .stat{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:10px 14px}
+  .stat b{display:block;font-size:22px;line-height:1.3}
+  .stat span{font-size:12px;color:var(--muted)}
+  .map td:first-child{width:64px;white-space:nowrap;color:var(--muted);font-size:12px;font-weight:500}
+  .map td:last-child{width:66px;white-space:nowrap}
+  .map td:nth-child(2){font-size:13px}
+  .map td a{font-size:12px}
+  .pill{display:inline-block;background:var(--chip);border-radius:6px;padding:1px 7px;font-size:12px;margin:2px 4px 2px 0;white-space:nowrap}
+  .ok{color:var(--green)} .new{color:var(--purple)} .warn{color:var(--orange)}
+  ul.tight{margin:6px 0;padding-left:20px}
+  ul.tight li{margin:4px 0}
+  pre{background:var(--chip);border-radius:8px;padding:10px 12px;overflow:auto;font-size:12.5px;line-height:1.6}
+  code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12.5px}
+
+  /* ---- 移动端适配 ---- */
+  @media(max-width:720px){
+    .wrap{padding:14px 12px 56px}
+    h1{font-size:22px}
+    h2{font-size:17px}
+    .stage{overflow-x:auto}
+    button{padding:7px 12px}
+    table{font-size:12px}
+    th,td{padding:6px 8px}
+  }
+
+  .callout{border:1px solid var(--border);border-left:4px solid var(--blue);border-radius:10px;padding:12px 16px;margin:12px 0;background:var(--card);font-size:13.5px}
+  .callout.warn{border-left-color:var(--orange)}
+  .callout.ok{border-left-color:var(--green)}
+  .callout b{color:var(--fg)}
+  .jumpbar{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 6px}
+  .jumpbar a{display:inline-block;padding:5px 12px;border:1px solid var(--border);border-radius:999px;background:var(--card);font-size:12.5px;text-decoration:none;color:var(--fg)}
+  .jumpbar a:hover{border-color:var(--purple);color:var(--purple)}
+  .tag.bad{background:rgba(220,38,38,.12);color:var(--red)}
+  .warnbox{background:rgba(217,119,6,.08);border:1px solid rgba(217,119,6,.35);border-radius:10px;padding:12px 14px;margin:12px 0;font-size:13px}
+  .labmeta{font-size:12.5px;color:var(--muted);margin:6px 0 10px}
+  .stepcard{border:1px solid var(--border);border-radius:10px;padding:12px 14px;margin:10px 0;background:var(--card)}
+  .stepcard h4{margin:0 0 8px;font-size:14px;color:var(--purple)}
+  details.checklist{border:1px dashed var(--border);border-radius:10px;padding:10px 14px;margin:10px 0;background:var(--card)}
+  details.checklist summary{cursor:pointer;font-weight:600;font-size:13.5px}
+  .termcount{font-size:13px;color:var(--muted);margin:8px 0}
+  .fbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:12px 0}
+  .fbtn{padding:5px 12px;border:1px solid var(--border);border-radius:999px;background:var(--card);color:var(--fg);font-size:12.5px;cursor:pointer}
+  .fbtn.active{border-color:var(--purple);color:var(--purple);background:rgba(124,58,237,.1);font-weight:600}
+  .fsearch{padding:6px 12px;border:1px solid var(--border);border-radius:8px;background:var(--card);color:var(--fg);font-size:13px;min-width:200px;flex:1;max-width:360px}
+  .fcgrid{display:grid;gap:12px;grid-template-columns:1fr;margin:12px 0}
+  @media(min-width:760px){.fcgrid{grid-template-columns:repeat(2,1fr)}}
+  .fcard{border:1px solid var(--border);border-radius:12px;padding:14px 16px;background:var(--card);display:flex;flex-direction:column;gap:8px;min-height:190px}
+  .fcard.mastered{border-color:var(--green);box-shadow:inset 0 0 0 1px rgba(5,150,105,.35)}
+  .fcard .tag{align-self:flex-start}
+  .fcq{font-size:14px;font-weight:600;margin:0}
+  .fca{font-size:13px;line-height:1.65;border-top:1px dashed var(--border);padding-top:8px;display:none}
+  .fcard.open .fca{display:block}
+  .fcops{display:flex;gap:8px;margin-top:auto;padding-top:6px}
+  .fcbtn{flex:1;padding:6px 10px;border:1px solid var(--border);border-radius:8px;background:var(--bg);color:var(--fg);font-size:12px;cursor:pointer}
+  .fcbtn.okbtn{color:var(--green)}
+  .kbd{font-family:ui-monospace,Menlo,monospace;font-size:12px;background:var(--chip);border-radius:4px;padding:0 5px}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="crumbs"><a href="../index.html">← 返回课程目录</a> · <a href="index.html">认证备考</a> · 检索闪卡</div>
+  <h1>48 张检索闪卡（翻卡自测）</h1>
+  <p class="subtitle">参考笔记 flashcards 形式的交互升级版：四门各 12 张高频问答卡，支持按考试筛选、关键词搜索、打乱顺序与本地掌握进度记录。</p>
+
+<div class="callout warn" style="font-size:12.5px">📌 <b>非官方备考整理</b>：考纲与商标归 NVIDIA 所有，本站不托管官方 PDF、不提供考试真题。考试参数与硬件规格已对照 NVIDIA 中国官网及官方文档核验（2026-12），第三方笔记仅作结构参考；考试政策会调整，<b>报名与赴考前请以官方页面和你的预约确认信息为准</b>。</div>
+  <div class="callout ok"><b>怎么用这 48 张卡最有效（主动回忆法）</b>：先只看正面问题，<b>自己张嘴说出或心里默念完整答案</b>，再点「翻面 / 看答案」核对——不要先翻开再觉得「哦我也会」。答全了再标「已掌握」，答不全就留在未掌握池里明天重刷（进度只存在你自己的浏览器 localStorage 里）。</div>
+
+  <div class="fbar" id="exam-btns">
+    <button class="fbtn active" data-e="all">全部（48）</button>
+    <button class="fbtn" data-e="aiio">NCA-AIIO（12）</button>
+    <button class="fbtn" data-e="aii">NCP-AII（12）</button>
+    <button class="fbtn" data-e="aio">NCP-AIO（12）</button>
+    <button class="fbtn" data-e="ain">NCP-AIN（12）</button>
+  </div>
+  <div class="fbar">
+    <input class="fsearch" id="kw" type="text" placeholder="搜关键词，如 MIG、PKey、commit、电源、SHARP…">
+    <button class="fbtn" id="only-todo">只看未掌握</button>
+    <button class="fbtn" id="shuffle">打乱当前顺序</button>
+    <button class="fbtn" id="reset">清空已掌握标记</button>
+  </div>
+  <p class="termcount" id="fc-count">正在加载卡片…</p>
+  <div class="fcgrid" id="fc-root"></div>
+  <noscript><p>当前浏览器禁用了 JavaScript，无法使用交互闪卡；可直接前往 <a href="cheatsheets.html">考前速查表</a> 阅读同样知识点。</p></noscript>
+
+  <h2>刷完闪卡去哪补？</h2>
+  <ul class="tight">
+    <li>哪张卡答错了，去 <a href="cheatsheets.html">考前速查与易混对照</a> 找对应主题的表格把上下文串起来；</li>
+    <li>概念懂了但手上生疏（尤其 NCP-AIO 和 AIN），去 <a href="labs.html">上机实操手册</a> 跑命令；</li>
+    <li>想刷选择题检验，点 <a href="../review.html">间隔复习页</a> 让算法替你安排复习间隔。</li>
+  </ul>
+<script>
+(function(){
+  var CARDS = [{"id": 0, "exam": "aiio", "label": "NCA-AIIO", "q": "MIG 最多能切多少个实例？A30 也一样吗？", "a": "主流数据中心卡（A100、H100、B200、GB200 等）最多 7 个；A30 是 24GB 显存的特例，最多 4 个；RTX PRO 5000 Blackwell 最多 2 个。"}, {"id": 1, "exam": "aiio", "label": "NCA-AIIO", "q": "MIG 从哪一代 GPU 开始支持？支持 MPS 和 MIG 的关键区别是什么？", "a": "MIG 从 Ampere（计算能力 ≥8.0，如 A100/A30）就支持。MIG 有硬件级显存和算力隔离；MPS（多进程服务）只是让多进程共享 GPU 上下文，不隔离显存。"}, {"id": 2, "exam": "aiio", "label": "NCA-AIIO", "q": "什么关键词提示你该选 vGPU 而不是 MIG？三种 vGPU 授权简称对应什么场景？", "a": "题干出现「虚拟机 / VDI 桌面 / 虚拟化平台（ESXi/KVM）」选 vGPU。授权：vPC＝普通办公桌面，vApps＝应用流/会话发布，RTX vWS＝专业图形工作站/CAD/CUDA 渲染。"}, {"id": 3, "exam": "aiio", "label": "NCA-AIIO", "q": "DPU 的三大使命是哪三个英文单词？", "a": "Offload（卸载基础设施负载）、Accelerate（专用硬件加速）、Isolate（隔离基础设施与租户业务流量，提升安全性）。"}, {"id": 4, "exam": "aiio", "label": "NCA-AIIO", "q": "GPUDirect Storage、GPUDirect RDMA、P2P 分别连接哪两端？", "a": "看数据的两个端点：GDS＝存储 ⇄ GPU 显存；GPUDirect RDMA＝网卡 ⇄ GPU 显存；P2P＝GPU ⇄ GPU 直接互访（PCIe 或 NVLink）。"}, {"id": 5, "exam": "aiio", "label": "NCA-AIIO", "q": "GPU Operator、HPA、Cluster Autoscaler 各管什么？", "a": "GPU Operator 装管 GPU 驱动与软件栈；HPA 按负载扩缩 Pod 副本数；Cluster Autoscaler 在 Pod 因资源不足 Pending 时扩缩计算节点。"}, {"id": 6, "exam": "aiio", "label": "NCA-AIIO", "q": "DCGM、dcgm-exporter、NVSM、BCM 分别负责什么监控层？", "a": "DCGM 做 GPU 遥测与诊断；dcgm-exporter 把 DCGM 指标暴露给 Prometheus；NVSM 面向 DGX 整机的电源/风扇/系统级告警；BCM 管整个裸金属集群的装机、配置与监控。"}, {"id": 7, "exam": "aiio", "label": "NCA-AIIO", "q": "DGX H100 带外管理口是什么接口？支持哪些协议？", "a": "独立的 1GbE RJ45 网口（专用管理网）。支持 Redfish（RESTful 现代管理）、IPMI（传统带外）、SNMP、KVM over IP 和 Web 界面。"}, {"id": 8, "exam": "aiio", "label": "NCA-AIIO", "q": "推理里的 TTFT 和 TPOT 分别是什么？Prefill 和 Decode 谁更吃显存带宽？", "a": "TTFT＝首 token 延迟（首字响应快慢）；TPOT＝每输出 token 间隔时间（吐字流不流畅）。Decode 阶段逐 token 串行读取权重和 KV Cache，更偏显存带宽受限。"}, {"id": 9, "exam": "aiio", "label": "NCA-AIIO", "q": "1 kW 发热对应多少 BTU/小时？PUE 怎么算？", "a": "1 kW ≈ 3,412 BTU/h（所有 IT 电能最终几乎全变成热）。PUE＝数据中心总耗电 ÷ IT 设备耗电，越接近 1 说明制冷配电等开销越小。"}, {"id": 10, "exam": "aiio", "label": "NCA-AIIO", "q": "NCCL 里的 All-Reduce 用 Ring 和 Tree 算法各有什么特点？", "a": "Ring（环形）带宽利用率高、单步数据量小但步数随节点数增长；Tree（树形）步数是对数级、延迟低，适合小消息或较大规模下减少步数。"}, {"id": 11, "exam": "aiio", "label": "NCA-AIIO", "q": "NVIDIA 认证的 AI Enterprise 和 DGX Cloud 分别是什么定位？", "a": "NVIDIA AI Enterprise 是一套端到端企业级 AI 软件套件（支持、安全、运维保障 + 框架工具许可）；DGX Cloud 是在公有云上提供的托管 DGX AI 基础设施服务。"}, {"id": 12, "exam": "aii", "label": "NCP-AII", "q": "DGX H100 与 DGX H200 单卡显存、整机总显存分别是多少？", "a": "DGX H100：单卡 80GB HBM3，8 卡共 640GB；DGX H200：单卡 141GB HBM3e，8 卡共 1,128GB（约为 1.76 倍）。"}, {"id": 13, "exam": "aii", "label": "NCP-AII", "q": "DGX H100 的 NVSwitch 数量和每 GPU NVLink 双向带宽？（小心参考笔记写错）", "a": "官方用户指南组件表写 4 × 第四代 NVSwitch；每 GPU NVLink4 双向带宽 900 GB/s，8 卡节点总双向带宽 7.2 TB/s。"}, {"id": 14, "exam": "aii", "label": "NCP-AII", "q": "DGX H100 有 6 个 3.3kW 电源，官方冗余规格叫什么？正常开机最少要几个？", "a": "官方写 4+2 冗余（6×3.3kW），最大功耗 10.2kW。至少 3 个 PSU 正常才能开机；只剩 3 个时能继续运行但性能下降，且更换好电源前需先关机。"}, {"id": 15, "exam": "aii", "label": "NCP-AII", "q": "给机架配电做预算时，按 6×3.3=19.8kW 还是 10.2kW？为什么？", "a": "按额定最大功耗 10.2kW 估。PSU 标称瓦数表示每个电源的供电能力上限（冗余组合下的供电能力），不是整机实际最大耗电负载。"}, {"id": 16, "exam": "aii", "label": "NCP-AII", "q": "机器刚接上电源、还没进 OS，怎么查电源/风扇/温度？能不能用 nvidia-smi？", "a": "只能用带外 BMC（Redfish / IPMI / Web / KVM）查硬件传感器和 SEL 日志。nvidia-smi 必须等 OS 启动且加载了 GPU 驱动后才能用。"}, {"id": 17, "exam": "aii", "label": "NCP-AII", "q": "DAC、AOC、光模块+光纤三者怎么按距离和成本选？", "a": "DAC 无源铜缆最便宜省电、延迟低，但距离短（通常机内/邻柜 3 米左右）；AOC 有源光缆更轻、距离几十米、抗电磁干扰；光模块+光纤最灵活、距离最长、单根光纤断了换线便宜。"}, {"id": 18, "exam": "aii", "label": "NCP-AII", "q": "固件升级前后最关键的纪律是什么？", "a": "升级前：备份配置、记录当前各组件固件版本、查官方兼容矩阵。升级中：严格按厂商顺序、不中途断电。升级后：重启生效并核对全集群节点固件/驱动版本一致。"}, {"id": 19, "exam": "aii", "label": "NCP-AII", "q": "HPL 和 NCCL Tests 分别用来验什么？HPL 跑分偏低先看什么？", "a": "HPL 测 FP64 双精度算力（压计算核心与供电散热稳定性）；NCCL Tests 测集合通信带宽/正确性。HPL 偏低先查功耗上限、温度热降频（thermal throttle）和时钟频率。"}, {"id": 20, "exam": "aii", "label": "NCP-AII", "q": "nvidia-smi topo -m 里常见的 NV8 / PIX / PHB / SYS 代表什么意思？", "a": "NV8＝两张 GPU 间有 8 条 NVLink 直连（最快）；PIX＝同一 PCIe Switch 下通信；PHB＝跨 PCIe Host Bridge（同一 CPU 插槽根复合体下）；SYS＝跨 NUMA 插槽走 UPI/QPI（最慢）。"}, {"id": 21, "exam": "aii", "label": "NCP-AII", "q": "TPM 2.0 和 UEFI Secure Boot 分别防什么？装了自编译驱动后开 Secure Boot 导致 nvidia-smi 失败为什么？", "a": "TPM 2.0 提供硬件密钥存储与度量启动信任根；Secure Boot 校验引导与内核驱动数字签名。自编译内核模块未用受信密钥签名会被 Secure Boot 拒绝加载。"}, {"id": 22, "exam": "aii", "label": "NCP-AII", "q": "换完 GPU/主板后的标准验证顺序？", "a": "BMC 识别硬件正常 → POST 无报错 → OS 内 nvidia-smi 数量齐全 → nvidia-smi topo -m 拓扑符合预期 → dcgmi diag 通过 → NCCL Tests / HPL 对比正常节点基线。"}, {"id": 23, "exam": "aii", "label": "NCP-AII", "q": "怎么用 nvidia-smi 快速查所有 GPU 的 PCIe 链路有没有降代或降宽？", "a": "nvidia-smi --query-gpu=index,pcie.link.gen.current,pcie.link.width.current --format=csv 可一次列出所有卡当前的 PCIe 代数与链宽；低于标称（如 Gen5 x16 变成 x8）常因 BIOS 设置、插槽/Riser 硬件或接触不良。"}, {"id": 24, "exam": "aio", "label": "NCP-AIO", "q": "NCP-AIO 考试总分怎么算？3 道 Lab 的官方三类场景是什么？", "a": "30 道选择题与 3 道 Lab 各占总分 50%，合并得出通过/未通过。官方 3 类 Lab：① 在 BCM 中用 Slurm 排查集群故障；② 用 Kubernetes 运行工作负载；③ 用 BCM 将节点添加到集群。"}, {"id": 25, "exam": "aio", "label": "NCP-AIO", "q": "BCM 的节点状态有哪些？CLOSED 代表什么意思？", "a": "基本状态 UP / DOWN，叠加管理员关闭监控后的 CLOSED（显示 UP/CLOSED 或 DOWN/CLOSED），装机过程有 BOOTING / INSTALLING 等。CLOSED 只是让 CMDaemon 暂停对该节点的多数监控动作，状态仍被跟踪。"}, {"id": 26, "exam": "aio", "label": "NCP-AIO", "q": "cmsh 里提示符出现 * 表示什么？怎么持久化？批量执行用哪个参数？", "a": "* 表示当前有未提交的修改（临时态）。必须执行 commit 才保存到配置库（可加 -w 等待后台任务完成）。批量执行用 cmsh -c \"device status\"。"}, {"id": 27, "exam": "aio", "label": "NCP-AIO", "q": "BCM 中 imageupdate 不加 -w 和加 -w 有什么区别？", "a": "不加 -w 默认只跑 dry-run 预演（不写任何数据到节点），可用 synclog 查看会同步哪些文件差异；加 -w 才真正执行同步写入。excludelistupdate 定义哪些文件不被覆盖。"}, {"id": 28, "exam": "aio", "label": "NCP-AIO", "q": "BCM 的 head node 默认有 HA 吗？组件架构里 cmdaemon 是什么？", "a": "默认单 head node 是单点，HA 要专门配置主备节点与虚拟 IP。CMDaemon 是 BCM 的核心集群管理守护进程，头节点和各节点之间靠它汇报心跳状态与执行管理命令。"}, {"id": 29, "exam": "aio", "label": "NCP-AIO", "q": "squeue 里 Nodelist(Reason) 显示 Resources、Priority、Dependency 各是什么意思？", "a": "Resources＝当前空闲资源凑不够申请量；Priority＝有更高级别的作业排在前面等；Dependency＝作业声明的前置依赖作业还没跑完。"}, {"id": 30, "exam": "aio", "label": "NCP-AIO", "q": "Slurm 节点被标 DRAIN 后正在跑的作业会被杀吗？修好节点怎么恢复？", "a": "DRAIN（drain 排空）只阻止新作业分配到该节点，允许节点上已有作业继续跑完。故障修好后执行 scontrol update NodeName=... State=RESUME 恢复接收新作业。"}, {"id": 31, "exam": "aio", "label": "NCP-AIO", "q": "Slurm 里 Pyxis 和 Enroot 是干什么的？申请 1 张 GPU 的参数怎么写？", "a": "Pyxis 是 Slurm 集成容器运行的插件（支持 --container-image 参数），Enroot 是 NVIDIA 面向 HPC 的高性能容器运行时/镜像导入工具。申请 GPU 写 --gres=gpu:1。"}, {"id": 32, "exam": "aio", "label": "NCP-AIO", "q": "K8s 里 nvidia.com/gpu 能写 0.5 吗？ResourceQuota 和 LimitRange 区别？", "a": "原生整卡 device plugin 只支持整数张卡，写 0.5 会报错或无法调度（半卡要用 MIG 或虚拟化/共享方案）。ResourceQuota 限制命名空间资源总量；LimitRange 给单个 Pod/容器设默认与最小最大边界。"}, {"id": 33, "exam": "aio", "label": "NCP-AIO", "q": "Run:ai 和 Kubernetes、Slurm 是什么关系？Quota 和 Over-quota 怎么理解？", "a": "Run:ai 跑在 K8s 之上，提供面向团队的 GPU 配额、共享与弹性调度（也可与部分 HPC 流程结合），不替代 K8s。Quota 是团队保底配额；Over-quota 是在集群空闲时允许团队临时超额借用的上限。"}, {"id": 34, "exam": "aio", "label": "NCP-AIO", "q": "Base View 里 GPU 利用率/温度显示 N/A，第一步查什么？", "a": "先确认该节点装了 DCGM 并且 DCGM 服务正在运行（GPU 遥测依赖 DCGM），再查节点在 BCM 里的网络与 CMDaemon 连通状态。"}, {"id": 35, "exam": "aio", "label": "NCP-AIO", "q": "Fleet Command 和 BCM 适用场景有什么不同？云 VMI 是什么？", "a": "Fleet Command 是跨全球分布式边缘站点远程部署/更新 AI 应用与管边缘主机的托管服务；BCM 管本地单一大集群裸金属。VMI 是虚拟机镜像（NVIDIA 发布的预装驱动/Container Toolkit/NGC CLI 的云镜像），在 VMI 起的 VM 里跑 NGC 容器。"}, {"id": 36, "exam": "ain", "label": "NCP-AIN", "q": "轨道优化（Rail-optimized）的三条设计原则是什么？", "a": "① GPU 与高速网卡通道 1:1；② 所有服务器上同序号的网卡连到同一台轨道 Leaf 交换机；③ 轨道数等于每节点计算网网卡数（8 卡通常 8 条轨道）。同轨道单跳互通。"}, {"id": 37, "exam": "ain", "label": "NCP-AIN", "q": "训练后端网为什么强调 1:1 无阻塞（不超售）？什么时候可以加 Super-Spine？", "a": "All-Reduce 等集合通信是全网多流同时突发，超售会立刻在脊交换机上形成拥塞瓶颈。当单个二层叶-脊 Pod 的端口容量装不下所有服务器时，增加 Super-Spine 层扩展为三层 Clos。"}, {"id": 38, "exam": "ain", "label": "NCP-AIN", "q": "Scale-Up 和 Scale-Out 分别用什么技术？NVLink 能跨机架直接拉吗？", "a": "Scale-Up 用 NVLink/NVSwitch（域有边界，如单机 8 卡或 GB200 NVL72 的 72 卡）；Scale-Out 用 InfiniBand 或 RoCE 跨机架/跨域互联。超出 NVLink 域边界必须走 Scale-Out 网络，NVLink 本身不能像以太网那样跨多机架无限延伸。"}, {"id": 39, "exam": "ain", "label": "NCP-AIN", "q": "IB 静态路由、自适应路由（AR）和以太网 ECMP 的区别？", "a": "IB 静态路由由 SM 算好固定 LFT 表项；IB AR 按实时端口负载在多条等价路径间动态选路（前提是有多路径拓扑）；以太网 ECMP 通常按报文五元组哈希固定选一条等价路径。"}, {"id": 40, "exam": "ain", "label": "NCP-AIN", "q": "IB SHARP 与 NVLS 有什么区别？NCCL 里大致怎么开？", "a": "IB SHARP 在 Quantum InfiniBand 交换机芯片内做归约卸载，减少网络字节传输（需 UFM 管理聚合树/流资源，NCCL 通过 SHARP 插件 NCCL_COLLNET_ENABLE=1 走 CollNet）；NVLS 在 NVLink Switch 内做归约/多播（NVLink 域内，NCCL_ALGO 用 NVLS / NVLSTree）。"}, {"id": 41, "exam": "ain", "label": "NCP-AIN", "q": "IB 的 PKey 里 Full 成员和 Limited 成员通信规则是什么？", "a": "Full 成员能与同分区内的 Full 或 Limited 成员通信；Limited 成员之间不能直接互相通信。PKey 类似以太网 VLAN 隔离，但运行在 InfiniBand 链路上，由 SM/UFM 下发。"}, {"id": 42, "exam": "ain", "label": "NCP-AIN", "q": "RoCE 无损网络里 PFC 和 ECN 各自扮演什么角色？为什么不能只靠 PFC？", "a": "ECN 在拥塞早期打标记让发送端主动降速（预防为主）；PFC 在队列快溢出时发 PAUSE 帧硬暂停，防止丢包（最后兜底）。只靠 PFC 会带来队头阻塞（HoL blocking）、拥塞扩散甚至 PFC 死锁/风暴。"}, {"id": 43, "exam": "ain", "label": "NCP-AIN", "q": "NVUE 里 pending、running、startup 三种配置与 apply / save 的关系？", "a": "nv set 改的是 pending；nv config apply 把 pending 应用到 running；nv config save 把 applied 配置写入 startup.yaml。注意版本：5.8 及更早 apply 不自动持久化需 save；5.9+ auto-save 默认开。远程改配置用 apply --confirm 可超时自动回滚。"}, {"id": 44, "exam": "ain", "label": "NCP-AIN", "q": "WJH、cl-resource-query、NetQ 三者各查什么？", "a": "WJH 实时告诉你具体数据包因为什么原因在哪一跳被丢（缓冲满/ACL 等）；cl-resource-query 查交换机芯片 ACL/路由/表项资源占用余量；NetQ 做全网拓扑/配置一致性验证、历史链路 flap 与拥塞趋势监控。"}, {"id": 45, "exam": "ain", "label": "NCP-AIN", "q": "IB 链路显示 Active 但通信失败，怎么按四层排查？", "a": "① 物理/链路：ibstat 看 Rate 是否降速、链宽是否 4X；② 分区/寻址：两端 PKey 是否一致、SM 分区规则；③ 无损/MTU：RoCE 下查 MTU、PFC/ECN 与端口误码（ib_write_bw 点对点验证）；④ NCCL/拓扑：NCCL_IB_HCA 映射、NUMA 对齐与 NCCL_DEBUG=INFO 日志。"}, {"id": 46, "exam": "ain", "label": "NCP-AIN", "q": "IB Router 解决什么问题？普通单个子网内通信需要它吗？", "a": "IB Router 在多个独立 IB 子网（各自有不同 SM 和 LID 空间）之间做跨子网转发，突破单个子网的规模上限与故障/管理隔离。同一个子网内部节点靠 SM 分配的 LID 直接二层转发，不需要 IB Router。"}, {"id": 47, "exam": "ain", "label": "NCP-AIN", "q": "CloudAI Benchmark 的三种核心 Schema 是什么？dry-run 模式干什么？", "a": "System Schema（集群/节点/调度器类型与全局环境变量）、Test Schema（具体测试模板实例与参数，如 nccl-tests）、Test Scenario Schema（一组测试及其依赖关系）。dry-run 模式不真正执行负载，只模拟并校验实验配置是否正确。"}];
+  var mastered = {};
+  try { mastered = JSON.parse(localStorage.getItem('nv_cert_fc_mastered') || '{}'); } catch(e) {}
+  var curE = 'all', onlyTodo = false, order = CARDS.map(function(c){return c.id;});
+
+  function save(){
+    try { localStorage.setItem('nv_cert_fc_mastered', JSON.stringify(mastered)); } catch(e) {}
+  }
+  function escHtml(s){
+    return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  }
+  var HASH_MAP = {'ncp-aiio':'aiio', 'nca-aiio':'aiio', 'aiio':'aiio', 'ncp-aii':'aii', 'aii':'aii', 'ncp-aio':'aio', 'aio':'aio', 'ncp-ain':'ain', 'ain':'ain'};
+  var h = (location.hash || '').replace('#','').toLowerCase();
+  if (HASH_MAP[h]) curE = HASH_MAP[h];
+
+  function render(){
+    document.querySelectorAll('#exam-btns .fbtn').forEach(function(b){
+      b.classList.toggle('active', b.getAttribute('data-e') === curE);
+    });
+    document.getElementById('only-todo').classList.toggle('active', onlyTodo);
+    var kw = (document.getElementById('kw').value || '').trim().toLowerCase();
+    var totalM = 0;
+    CARDS.forEach(function(c){ if (mastered[c.id]) totalM++; });
+    var list = order.map(function(i){ return CARDS[i]; }).filter(function(c){
+      if (curE !== 'all' && c.exam !== curE) return false;
+      if (onlyTodo && mastered[c.id]) return false;
+      if (kw && (c.q.toLowerCase().indexOf(kw) < 0 && c.a.toLowerCase().indexOf(kw) < 0)) return false;
+      return true;
+    });
+    document.getElementById('fc-count').textContent = '当前显示 ' + list.length + ' 张 · 全部卡片已掌握 ' + totalM + ' / ' + CARDS.length + ' 张';
+    var root = document.getElementById('fc-root');
+    root.innerHTML = '';
+    list.forEach(function(c){
+      var d = document.createElement('div');
+      d.className = 'fcard' + (mastered[c.id] ? ' mastered' : '');
+      var tagCls = 'tag ' + (mastered[c.id] ? 'ok' : 'part');
+      d.innerHTML = '<span class="' + tagCls + '">' + c.label + '</span>' +
+        '<p class="fcq">' + escHtml(c.q) + '</p>' +
+        '<div class="fca">' + escHtml(c.a) + '</div>' +
+        '<div class="fcops">' +
+          '<button class="fcbtn act-a">翻面 / 看答案</button>' +
+          '<button class="fcbtn okbtn act-m">' + (mastered[c.id] ? '已掌握 ✓（点击取消）' : '标为已掌握') + '</button>' +
+        '</div>';
+      d.querySelector('.act-a').onclick = function(){
+        d.classList.toggle('open');
+        this.textContent = d.classList.contains('open') ? '收起答案' : '翻面 / 看答案';
+      };
+      d.querySelector('.act-m').onclick = function(){
+        if (mastered[c.id]) delete mastered[c.id]; else mastered[c.id] = true;
+        save(); render();
+      };
+      root.appendChild(d);
+    });
+  }
+
+  document.querySelectorAll('#exam-btns .fbtn').forEach(function(b){
+    b.onclick = function(){ curE = b.getAttribute('data-e'); render(); };
+  });
+  document.getElementById('kw').oninput = render;
+  document.getElementById('only-todo').onclick = function(){ onlyTodo = !onlyTodo; render(); };
+  document.getElementById('shuffle').onclick = function(){
+    for (var i = order.length - 1; i > 0; i--) {
+      var j = Math.floor(Math.random() * (i + 1));
+      var t = order[i]; order[i] = order[j]; order[j] = t;
+    }
+    render();
+  };
+  document.getElementById('reset').onclick = function(){
+    if (confirm('确定清空本机上所有「已掌握」标记吗？')) { mastered = {}; save(); render(); }
+  };
+  render();
+})();
+</script>
+
+  <div class="foot">
+    <b>延伸阅读（官方文档 / 一手资料）</b>
+    <ul>
+      <li><a href="cheatsheets.html" target="_blank" rel="noopener">本页答案知识点对应 · 考前速查表</a></li>
+    </ul>
+    <div class="nav">
+      <a href="labs.html">← 上一页：上机实操与 Lab 演练</a>
+      <a href="terms.html">下一页：中英术语对照 →</a>
+    </div>
+  </div>
+</div>
+
+<script src="../assets/quiz.js"></script>
+<script src="../assets/nav.js"></script>
+</body>
+</html>

@@ -65,7 +65,7 @@ SECTIONS = {
     '99_misc': ('杂项', 112,
                 '没归类的导读与备忘。'),
     'cert': ('认证备考（NVIDIA 考纲对照）', 115,
-             '四门 NVIDIA 认证、115 条考纲逐条对照本站页面：NCA-AIIO、NCP-AII、NCP-AIO、NCP-AIN。'),
+             '四门 NVIDIA 认证、115 条考纲逐条对照本站页面（NCA-AIIO、NCP-AII、NCP-AIO、NCP-AIN），另含速查表、上机实验、闪卡与术语工具箱。'),
     'interview': ('面试冲刺', 120,
                   '28 问题库、2026 趋势、生产指标体系、JD 对照、岗位路线。'),
 }
@@ -79,7 +79,7 @@ STANDALONE = {
     'capstone': dict(title='端到端 Capstone', link='Capstone', weight=215, width='wide',
                      desc='三条可验收项目线：7B 上线、多租户 GPU 平台、生产级 RAG/Agent。'),
     'review': dict(title='间隔复习', link='间隔复习', weight=220, width='normal',
-                   desc='200 道测验按 10 分钟到 30 天抽题，跨章节混排；答错自动回到队首。'),
+                   desc='229 道测验按 10 分钟到 30 天抽题，跨章节混排；答错自动回到队首。'),
 }
 
 # 演示密度高的页面放宽版心，纯阅读页保持主题默认行宽
@@ -124,6 +124,11 @@ PAGE_WIDTH = {
     'cert/ncp-aii.html': 'wide',
     'cert/ncp-aio.html': 'wide',
     'cert/ncp-ain.html': 'wide',
+    'cert/exam-info.html': 'wide',
+    'cert/cheatsheets.html': 'wide',
+    'cert/labs.html': 'wide',
+    'cert/flashcards.html': 'wide',
+    'cert/terms.html': 'wide',
     'interview/04_jd_mapping.html': 'wide',
 }
 
@@ -240,8 +245,8 @@ def write_section(section, pages, group, dry_run):
     parts.append('本章 **%d 页**，建议按顺序读；每页都是可以点、可以拖的交互页，'
                  '读完再回上游读原文。' % len(pages))
     if section == 'cert':
-        parts = ['四门 NVIDIA 认证（AI 运维 / AI 基础设施 / AI 网络）的考纲逐条对照：'
-                 '**115 条**考纲保留原文转述，每条标注对应本站页面与「✅ 已有 / 🆕 新补」。'
+        parts = ['四门 NVIDIA 认证（AI 运维 / AI 基础设施 / AI 网络）的考纲逐条对照与备考工具箱：'
+                 '**115 条**考纲保留原文转述，每条标注对应本站页面与「✅ 已有 / 🆕 新补」，另配速查表、上机实验、闪卡与术语表。'
                  '从[认证总览](/cert/)进，按权重域从高到低读。']
     if section == 'interview':
         parts = ['五件套：题库、趋势、指标、JD 对照、岗位路线。面试前按这个顺序过一遍，'

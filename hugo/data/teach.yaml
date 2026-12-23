@@ -318,3 +318,30 @@ cert/ncp-ain:
   goals:
     - 按 6 个域说清 23 条考纲的覆盖情况，知道 Spectrum 与 InfiniBand 各占 30%
     - 能把 RoCE 调优、UFM、ib 命令、NVUE / Ansible 的考纲条目点回对应小节
+
+cert/exam-info:
+  goals:
+    - 准确说出四门认证的考试时长、题量、是否有 Lab、中文/英文可选与 2 年有效期
+    - 知道 NCP-AIO 的选择题与 Lab 各占 50% 合并计分，并能分辨第三方笔记里的过时参数
+    - 会用官方免费模拟题（#exam）和 DLI 课程链接做一手资料备考
+
+cert/cheatsheets:
+  goals:
+    - 用速查表快速对比 MIG 与 vGPU、各 Operator 职责、DGX H100 硬件与电源参数
+    - 回忆 BCM、Slurm、K8s、RoCE 和 InfiniBand 的核心命令与高频易混点
+
+cert/labs:
+  goals:
+    - 按步骤在 BCM+Slurm 环境中定位节点异常并恢复调度
+    - 用 YAML 在 Kubernetes 中提交 GPU 工作负载并排查 Pending / ImagePullBackOff
+    - 用 cmsh 完成节点克隆、提交配置与软件镜像预演同步
+
+cert/flashcards:
+  goals:
+    - 用主动回忆法检验四门各 12 个核心考点，不靠「看着眼熟」判断掌握度
+    - 利用筛选、搜索和本地已掌握标记安排碎片化复习
+
+cert/terms:
+  goals:
+    - 掌握 140 个 AI 基础设施常用英文术语与缩写的中文含义
+    - 区分 Partition、Triton、Fabric、Node、Quota 等一词多义词在具体语境下的含义

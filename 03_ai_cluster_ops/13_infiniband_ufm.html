@@ -100,6 +100,16 @@
     <li><b>监控看什么</b>：端口状态（LinkUp/Down）、带宽利用率、错误计数（symbol errors、CRC）、拥塞与吞吐下降告警；UFM 的 fabric health 页给出分级的健康结论。</li>
   </ul>
 
+  
+  <div class=style="border-left:4px solid var(--orange,#d97706);background:var(--card,#fff);border-radius:8px;padding:10px 14px;margin:12px 0" style="border-left-color:var(--blue,#2563eb);background:var(--card);border-radius:8px;padding:10px 14px;margin:12px 0">
+    <b>补充：UFM 的三个产品形态别混淆（按官方 Software Reference 梳理）</b>
+    <ul class="tight" style="margin-top:6px;margin-bottom:0">
+      <li><b>UFM Telemetry</b>：专注 InfiniBand 端口遥测采集（带宽、拥塞、误码、时延等，官方文档列出约 120 个扩展计数器），分高频 Primary 与低频 Secondary 实例，可对外提供 Prometheus 指标端点。</li>
+      <li><b>UFM Enterprise</b>：Telemetry + 完整子网管理、拓扑发现、路由/PKey/QoS 配置、增强监控与告警（生产集群管 IB 网的主力形态）。</li>
+      <li><b>UFM Cyber-AI</b>：在 Enterprise 之上叠加基于历史遥测建模的<b>预测性维护与安全异常检测</b>（如预测链路劣化、发现异常通信行为）。</li>
+    </ul>
+  </div>
+
   <h2 id="pkey">三、PKey：把一张物理 IB 网切成多个"分区"（3.2）</h2>
   <ul class="tight">
     <li>PKey（Partition Key）是 IB 的分区机制：同一分区内的端口才能通信，实现多租户隔离。</li>
@@ -147,6 +157,36 @@
     <li>与 GPU 侧对照：GPU Operator 管 GPU 软件栈，Network Operator 管网络侧——两者是"两张皮、一个集群"。</li>
   </ul>
 
+  
+  <h2 id="sharp">八、自适应路由与 IB SHARP 网内归约（官网补充考点）</h2>
+  <p>普通 All-Reduce 把所有数据搬回 GPU/CPU 做归约再发出去，既吃端点收发带宽又吃网络字节量。<b>IB SHARP</b>（Scalable Hierarchical Aggregation and Reduction Protocol）把归约计算直接卸载到 <b>Quantum InfiniBand 交换机的 ASIC</b> 内部完成：数据在交换树往根汇聚时就把部分和加好了，再往下一广播，链路上跑的字节量与端点收发次数都显著减少。</p>
+  <div class="stage">
+    <table>
+      <thead><tr><th>对比维度</th><th>IB SHARP（InfiniBand 域）</th><th>NVLS（NVLink Switch 域）</th></tr></thead>
+      <tbody>
+        <tr><td><b>归约发生在哪里</b></td><td>Quantum IB 交换机芯片（跨节点网络侧）</td><td>NVSwitch 芯片（机内或 NVL72 机架内）</td></tr>
+        <tr><td><b>管辖与资源管理</b></td><td>由 UFM 中的 <b>SHARP Aggregation Manager</b> 配置、分配聚合树与聚合流资源；交换机并发聚合流（Streaming Aggregation Flows）资源有限，需规划预留</td><td>NVLink 域内由驱动与 NCCL 自动利用；受 NCCL 版本与 <code>NCCL_NVLS_ENABLE</code> 控制</td></tr>
+        <tr><td><b>NCCL 侧怎么开</b></td><td>加载随 <b>HPC-X</b> 分发的 NCCL-SHARP / CollNet 插件，设 <code>NCCL_COLLNET_ENABLE=1</code>（HPC-X 示例常配 <code>NCCL_ALGO=CollNet</code> 或 CollNetChain/CollnetDirect）</td><td><code>NCCL_ALGO</code> 可选 <code>NVLS</code>（NCCL 2.17+）/ <code>NVLSTree</code>（2.18+），<code>NCCL_NVLS_ENABLE</code> 控制开关</td></tr>
+        <tr><td><b>物理布局要点</b></td><td>多网卡机器建聚合流时倾向按 <b>rail（轨道）</b> 建在各自对应的 Leaf 交换机上——这和轨道优化布线天然契合</td><td>必须两端都在同一个 NVLink Switch 互连域内才生效</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class=style="border-left:4px solid var(--orange,#d97706);background:var(--card,#fff);border-radius:8px;padding:10px 14px;margin:12px 0">
+    <b>两个 NCCL_ALGO 大坑（官方 env 文档明示）：</b><br>
+    ① NCCL_ALGO 支持逗号分隔选择列表与 <code>^</code> 排除语法（如 <code>^Tree</code> 表示禁用 Tree）。自 NCCL 2.24 起，如果你显式指定了 <code>NCCL_ALGO</code> 且列表里<b>不包含 ring</b>，当没有其他算法对当前集合通信合法时，NCCL <b>不会隐式回退到 ring，而是直接报错失败</b>！排查这类问题先开 <code>NCCL_DEBUG=INFO</code> 看日志。<br>
+    ② IB SHARP 和 NVLS 是<b>互补而非互斥</b>的：数据可以先在 NVLink 域内用 NVLS 在机内归约，跨节点部分再走 IB SHARP——别把两者概念混成同一个东西。
+  </div>
+  <p>至于前面第四节提到的<b>自适应路由（AR）</b>，它优化的不是「算什么」，而是「走哪条路」：当胖树/Clos 拓扑提供多条等价路径时，IB 交换机根据实时端口队列与拥塞状态动态为流选择负载较轻的路径，减少局部热点导致的尾时延抖动。AR 要发挥效果，前提是网络里确实存在<b>多条物理等价路径</b>。</p>
+
+  <h2 id="router">九、IB Router：跨多个 IB 子网互联（官网补充考点）</h2>
+  <p>一个独立 IB 子网有自己的 SM（子网管理器）和独立的 <b>LID</b> 分配空间。在 SM 管辖的同一个子网内部，节点之间靠 LFT 二层转发，<b>不需要 IB Router</b>。</p>
+  <p>当你有两个或更多独立 IB 子网需要互访时（比如超大规模集群拆成多个子网以隔离故障域/控制 SM 规模，或两套独立 IB 环境要互通），就需要 <b>IB Router</b> 部署在子网边界交换机上，负责在不同 IB 子网之间做跨子网报文转发（类比 IP 世界的三层路由器跨网段转发，但地址映射走的是 IB 的 GID/LID 与路由协议机制，注意与承载 IP 报文的 IPoIB 网关区分概念层级）。</p>
+  <ul class="tight">
+    <li><b>为什么超大规模集群要拆子网？</b>单一子网内 SM 要维护所有 LID、链路状态与路由表，规模无限扩大会让子网扫描、故障收敛与管理复杂度上升；拆成多个子网把故障域和 SM 管理半径限制在子网内部。</li>
+    <li><b>与 NVOS 的关系：</b>NVIDIA 新一代基于 NVOS 的 InfiniBand 交换平台在管理面与路由能力上持续集成子网互联特性；备考时先抓住核心逻辑——<b>同子网用 LID 二层交换，跨子网用 IB Router</b>。</li>
+  </ul>
+  <p class="note">参考：<a href="https://docs.nvidia.com/networking/display/nvidia-scalable-hierarchical-aggregation-and-reduction-protocol-sharp-rev-3-14-0.pdf" target="_blank" rel="noopener">SHARP 官方文档</a> · <a href="https://networking-docs.nvidia.com/hpcxum/2.51/nccl-rdma-sharp-plugins" target="_blank" rel="noopener">HPC-X NCCL SHARP 插件说明</a> · <a href="https://docs.nvidia.com/deeplearning/nccl/user-guide/docs/env.html" target="_blank" rel="noopener">NCCL 环境变量文档</a></p>
+
   <h2 id="quiz">小测验</h2>
   <div class="quiz"><p>Q1 · InfiniBand 里 UFM 的角色是什么？</p>
       <button class="opt" data-ok="1" data-why="UFM 内置子网管理器，管拓扑、路由、监控与告警。">IB 的网络管理平台</button>
@@ -166,6 +206,25 @@
       <button class="opt" data-why="ibstat 只看本机网卡端口的状态。">ibstat 看端口</button>
       <span class="verdict"></span>
   </div>
+  <div class="quiz"><p>Q4 · IB SHARP 与 NVLS 的本质区别在于什么？</p>
+      <button class="opt" data-ok="1" data-why="IB SHARP 卸载到 Quantum IB 交换机（跨节点网络侧），NVLS 卸载到 NVLink Switch（NVLink 域内）。">卸载发生在不同交换域</button>
+      <button class="opt" data-why="两者都是集合通信加速机制，与加解密没有关系。">仅在于传输加密算法差异</button>
+      <button class="opt" data-why="SHARP 是 IB 子网内交换机上的归约协议，不靠 IP 路由。">在于是否支持三层路由</button>
+      <span class="verdict"></span>
+  </div>
+  <div class="quiz"><p>Q5 · 在 NCCL 里启用 IB SHARP，下面哪组配置方向正确？</p>
+      <button class="opt" data-why="内存换页参数（swappiness）只影响内存回收策略，与集合通信无关。">调整系统内存换页参数</button>
+      <button class="opt" data-ok="1" data-why="具体是安装 SHARP/CollNet 插件并设 NCCL_COLLNET_ENABLE=1 来启用网络侧归约通信。">开启集合通信插件开关</button>
+      <button class="opt" data-why="关闭网络接口只会中断通信，不可能加速集合通信。">关闭高速网络接口配置</button>
+      <span class="verdict"></span>
+  </div>
+  <div class="quiz"><p>Q6 · 一个 InfiniBand 子网内部两台服务器用 LID 通信，是否必须经过 IB Router？</p>
+      <button class="opt" data-why="IB 交换机按转发表二层直接转发，同子网通信不依赖路由器逐包处理。">需要，逐包经路由转发</button>
+      <button class="opt" data-why="LID 地址由本子网的 SM（子网管理器）分配，不是路由器发的。">需要，由它来发地址</button>
+      <button class="opt" data-ok="1" data-why="同一子网内节点用 SM 分配的 LID 查交换机 LFT 二层转发即可；跨独立子网才需要 IB Router。">不需要，查转发表直达</button>
+      <span class="verdict"></span>
+  </div>
+  
 
   <div class="foot">
     <b>延伸阅读（官方文档 / 上游硬核版）</b>

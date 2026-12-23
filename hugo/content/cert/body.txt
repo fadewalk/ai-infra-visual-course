@@ -54,7 +54,7 @@
   <div class="stats">
     <div class="stat"><b>4</b><span>门认证（运维 / 基础设施 / 网络）</span></div>
     <div class="stat"><b>115</b><span>考纲条目，逐条对照</span></div>
-    <div class="stat"><b>98</b><span>本轮按考纲新补的页</span></div>
+    <div class="stat"><b>98</b><span>本轮按考纲新补的条目</span></div>
     <div class="stat"><b>100%</b><span>条目覆盖率（含新补）</span></div>
   </div>
 

@@ -66,7 +66,7 @@
   .foot ul{margin:6px 0;padding-left:18px}
   .nav{display:flex;justify-content:space-between;margin-top:24px}
 
-  svg.principle{width:100%;height:auto;display:block;margin:2px 0}
+  svg.principle,img.principle{width:100%;height:auto;display:block;margin:2px 0;border-radius:10px;border:1px solid var(--border);background:#fff}
   /* ---- 移动端适配 ---- */
   @media(max-width:720px){
     .wrap{padding:14px 12px 56px}
@@ -88,141 +88,15 @@
   <p class="subtitle">CPU 是 4 位教授，GPU 是一支军队。为什么 AI 偏爱后者？——动手跑一次"赛跑"就懂了。</p>
 
   <div class="stage">
-    <h3 style="margin:0 0 6px">一张 GPU 里有什么</h3>
-    <svg class="principle" viewBox="0 0 960 528" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="一张 GPU 里有什么：主机 CPU、PCIe、SM 阵列、L2、HBM3 与 NVLink">
-      <defs>
-        <linearGradient id="gchbm" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stop-color="#ede9fe"/><stop offset="1" stop-color="#dbeafe"/>
-        </linearGradient>
-        <marker id="gcar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
-          <path d="M0 0 L10 5 L0 10 z" fill="#475569"/>
-        </marker>
-        <filter id="gcsh" x="-10%" y="-10%" width="120%" height="135%">
-          <feDropShadow dx="0" dy="2" stdDeviation="3" flood-color="#000" flood-opacity=".10"/>
-        </filter>
-      </defs>
-      <g filter="url(#gcsh)">
-        <rect x="330" y="20" width="300" height="62" rx="12" fill="#f8fafc" stroke="#cbd5e1"/>
-        <rect x="330" y="114" width="300" height="58" rx="12" fill="#fff8ef" stroke="#f0c98a"/>
-      </g>
-      <text x="346" y="46" font-size="14" font-weight="700" fill="#334155">主机 CPU</text>
-      <text x="346" y="68" font-size="11.5" fill="#555">几十个强核 · 负责调度 · 通用计算</text>
-      <text x="346" y="138" font-size="14" font-weight="700" fill="#8a5a12">PCIe 5.0 x16</text>
-      <text x="346" y="158" font-size="11.5" fill="#555">单向约 64 GB/s · 全系统最窄的一段路</text>
-      <path d="M480 82 L480 110" stroke="#475569" stroke-width="2" marker-end="url(#gcar)"/>
-      <text x="492" y="102" font-size="11" fill="#64748b">下发 kernel / 拷输入</text>
-
-      <rect x="24" y="204" width="912" height="196" rx="16" fill="#fbfaff" stroke="#c7b8f5" stroke-dasharray="7 5"/>
-      <text x="44" y="228" font-size="12.5" font-weight="700" fill="#6d4fc4">GPU 芯片 + 显存（封装内）</text>
-      <g filter="url(#gcsh)">
-        <rect x="44" y="242" width="270" height="132" rx="14" fill="#eef6ff" stroke="#9cc4f5"/>
-        <rect x="370" y="242" width="196" height="132" rx="14" fill="#f5f0ff" stroke="#c4b5fd"/>
-        <rect x="622" y="242" width="296" height="132" rx="14" fill="url(#gchbm)" stroke="#b9a4ef"/>
-      </g>
-      <text x="60" y="270" font-size="14" font-weight="700" fill="#1c4f9c">SM 阵列 ×132</text>
-      <text x="60" y="296" font-size="12" fill="#444">每个 SM：128 个 FP32 核</text>
-      <text x="60" y="318" font-size="12" fill="#444">内含 4 个 Tensor Core</text>
-      <text x="60" y="352" font-size="11.5" fill="#5b83b8">算力的天花板在这里</text>
-
-      <text x="386" y="270" font-size="14" font-weight="700" fill="#4c3596">L2 Cache</text>
-      <text x="386" y="296" font-size="12" fill="#444">约 50 MB</text>
-      <text x="386" y="318" font-size="12" fill="#444">全卡共享</text>
-      <text x="386" y="352" font-size="11.5" fill="#7c6bb0">显存的缓冲层</text>
-
-      <text x="638" y="270" font-size="14" font-weight="700" fill="#4c3596">HBM3 显存</text>
-      <text x="638" y="296" font-size="12" fill="#444">80 GB 容量</text>
-      <text x="638" y="318" font-size="12" fill="#444">约 3.3 TB/s 带宽</text>
-      <text x="638" y="352" font-size="11.5" fill="#6d5fa8">容量与带宽的天花板</text>
-
-      <path d="M316 308 L364 308" stroke="#475569" stroke-width="2" marker-end="url(#gcar)"/>
-      <text x="340" y="299" font-size="10.5" fill="#64748b" text-anchor="middle">先查缓存</text>
-      <path d="M568 308 L616 308" stroke="#475569" stroke-width="2" marker-end="url(#gcar)"/>
-      <text x="592" y="299" font-size="10.5" fill="#64748b" text-anchor="middle">未命中再取</text>
-
-      <path d="M480 172 L480 190 L770 190 L770 238" fill="none" stroke="#475569" stroke-width="2" marker-end="url(#gcar)"/>
-      <text x="782" y="222" font-size="11" fill="#64748b">DMA 写进显存</text>
-
-      <g filter="url(#gcsh)">
-        <rect x="44" y="440" width="330" height="60" rx="12" fill="#ecfdf5" stroke="#86efac"/>
-      </g>
-      <text x="60" y="466" font-size="14" font-weight="700" fill="#166534">NVLink 4</text>
-      <text x="60" y="486" font-size="11.5" fill="#555">卡间约 900 GB/s · 多卡才用得上</text>
-      <path d="M200 400 L200 434" stroke="#475569" stroke-width="2" marker-end="url(#gcar)"/>
-      <text x="212" y="424" font-size="11" fill="#64748b">跨卡通信</text>
-    </svg>
+    <h3 style="margin:0 0 8px">一张 GPU 里有什么</h3>
+    <img class="principle" src="/assets/principles/01_gpu_card.jpg" alt="一张 GPU 里有什么：主机 CPU 经 PCIe 5.0 x16 连接 GPU 芯片与显存封装，包含 SM 阵列×132、L2 Cache 约 50 MB、HBM3 80 GB" width="1344" height="756" loading="lazy">
     <p class="note">算力和带宽是两条独立的天花板：SM 决定算得多快，HBM 决定喂得多饱；PCIe 是主机到 GPU 最窄的一段路。</p>
   </div>
 
   <div class="stage">
-    <h3 style="margin:0 0 6px">GPU 内部架构：从 Block 到 Warp</h3>
-    <svg class="principle" viewBox="0 0 960 566" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="GPU 内部架构：GigaThread 派 Block 给 SM，Warp 调度器驱动 CUDA Core 与 Tensor Core，经共享内存 L1、L2 到 HBM3">
-      <defs>
-        <linearGradient id="gahbm" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stop-color="#ede9fe"/><stop offset="1" stop-color="#dbeafe"/>
-        </linearGradient>
-        <marker id="gaar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
-          <path d="M0 0 L10 5 L0 10 z" fill="#475569"/>
-        </marker>
-        <filter id="gash" x="-10%" y="-10%" width="120%" height="135%">
-          <feDropShadow dx="0" dy="2" stdDeviation="3" flood-color="#000" flood-opacity=".10"/>
-        </filter>
-      </defs>
-      <g filter="url(#gash)">
-        <rect x="50" y="18" width="284" height="62" rx="12" fill="#fff8ef" stroke="#f0c98a"/>
-      </g>
-      <text x="66" y="44" font-size="14" font-weight="700" fill="#8a5a12">GigaThread 引擎</text>
-      <text x="66" y="66" font-size="11.5" fill="#555">把 Grid 拆成 Block，派给各个 SM</text>
-      <path d="M334 49 L420 49 L420 100" fill="none" stroke="#475569" stroke-width="2" marker-end="url(#gaar)"/>
-      <text x="432" y="76" font-size="11" fill="#64748b">每个 SM 分若干 Block</text>
-
-      <rect x="50" y="104" width="660" height="270" rx="16" fill="#fffaf1" stroke="#f0d3a6" stroke-dasharray="7 5"/>
-      <text x="68" y="130" font-size="13" font-weight="700" fill="#8a5a12">单个 SM（流式多处理器）· 一个 Block 整个住进来</text>
-      <g filter="url(#gash)">
-        <rect x="68" y="182" width="180" height="88" rx="12" fill="#fff" stroke="#f0c98a"/>
-        <rect x="280" y="146" width="196" height="58" rx="12" fill="#eff6ff" stroke="#9cc4f5"/>
-        <rect x="280" y="216" width="196" height="58" rx="12" fill="#eef6ff" stroke="#9cc4f5"/>
-        <rect x="280" y="286" width="196" height="58" rx="12" fill="#ecfdf5" stroke="#86efac"/>
-        <rect x="506" y="182" width="182" height="112" rx="12" fill="#f5f0ff" stroke="#c4b5fd"/>
-      </g>
-      <text x="82" y="212" font-size="13.5" font-weight="700" fill="#333">Warp 调度器 ×4</text>
-      <text x="82" y="236" font-size="11.5" fill="#555">每周期挑 1 个</text>
-      <text x="82" y="254" font-size="11.5" fill="#555">就绪 Warp 发射</text>
-
-      <text x="294" y="170" font-size="13.5" font-weight="700" fill="#333">寄存器文件</text>
-      <text x="294" y="191" font-size="11.5" fill="#555">每线程私有 · 256 KB/SM</text>
-
-      <text x="294" y="240" font-size="13.5" font-weight="700" fill="#333">CUDA Core ×128</text>
-      <text x="294" y="261" font-size="11.5" fill="#555">同一条指令 ×32 线程</text>
-
-      <text x="294" y="310" font-size="13.5" font-weight="700" fill="#166534">Tensor Core ×4</text>
-      <text x="294" y="331" font-size="11.5" fill="#555">一轮一小块矩阵乘加</text>
-
-      <text x="520" y="212" font-size="13.5" font-weight="700" fill="#4c3596">共享内存 + L1</text>
-      <text x="520" y="236" font-size="11.5" fill="#555">228 KB/SM</text>
-      <text x="520" y="254" font-size="11.5" fill="#555">Block 内线程共享</text>
-      <text x="520" y="278" font-size="11.5" fill="#7c6bb0">片上最快的暂存</text>
-
-      <path d="M250 206 L276 178" stroke="#475569" stroke-width="2" marker-end="url(#gaar)"/>
-      <path d="M250 226 L276 236" stroke="#475569" stroke-width="2" marker-end="url(#gaar)"/>
-      <path d="M250 248 L276 304" stroke="#475569" stroke-width="2" marker-end="url(#gaar)"/>
-      <path d="M478 230 L502 228" stroke="#475569" stroke-width="2" marker-end="url(#gaar)"/>
-      <path d="M478 314 L502 262" stroke="#475569" stroke-width="2" marker-end="url(#gaar)"/>
-
-      <g filter="url(#gash)">
-        <rect x="300" y="412" width="372" height="60" rx="12" fill="#f5f0ff" stroke="#c4b5fd"/>
-        <rect x="300" y="496" width="372" height="58" rx="12" fill="url(#gahbm)" stroke="#b9a4ef"/>
-      </g>
-      <text x="316" y="437" font-size="14" font-weight="700" fill="#4c3596">L2 Cache</text>
-      <text x="316" y="457" font-size="11.5" fill="#555">约 50 MB · 全卡共享</text>
-      <text x="316" y="522" font-size="14" font-weight="700" fill="#4c3596">HBM3 80 GB</text>
-      <text x="316" y="542" font-size="11.5" fill="#555">约 3.35 TB/s</text>
-
-      <path d="M597 294 L597 408" stroke="#475569" stroke-width="2" marker-end="url(#gaar)"/>
-      <text x="608" y="372" font-size="11" fill="#64748b">L1 未命中，才去查 L2</text>
-      <path d="M480 472 L480 492" stroke="#475569" stroke-width="2" marker-end="url(#gaar)"/>
-      <text x="492" y="488" font-size="11" fill="#64748b">缓存未命中再取</text>
-    </svg>
-    <p class="note">顺着箭头走一遍：GigaThread 派 Block → Warp 调度 32 线程 → CUDA / Tensor Core → 共享内存、L1 → L2 → HBM3。</p>
+    <h3 style="margin:0 0 8px">GPU 内部架构：从 GPC 到 Warp</h3>
+    <img class="principle" src="/assets/principles/01_gpu_arch.jpg" alt="NVIDIA H100 GPU 内部架构：GPC 网格、SM 内 4 个 Warp 调度器、128 个 CUDA Core、4 个 Tensor Core、Register File、L1/Shared Memory、L2 Cache、HBM3 与 NVLink" width="1344" height="756" loading="lazy">
+    <p class="note">GPU 由 GPC 拼成算力阵列；每个 SM 里 4 个 Warp 调度器轮流发射 32 线程的 Warp → 128 个 CUDA Core / 4 个 Tensor Core → 共享内存、L1 → L2 → HBM3。</p>
   </div>
 
   <h2>一、动手：CPU vs GPU 赛跑</h2>

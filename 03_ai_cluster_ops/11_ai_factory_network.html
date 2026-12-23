@@ -74,7 +74,7 @@
     table{font-size:12px}
     th,td{padding:6px 8px}
   }
-  svg.principle{width:100%;height:auto;display:block;margin:2px 0}
+  svg.principle,img.principle{width:100%;height:auto;display:block;margin:2px 0;border-radius:10px;border:1px solid var(--border);background:#fff}
 </style>
 </head>
 <body>
@@ -85,78 +85,8 @@
   <p class="subtitle">为一张卡修一条专属高速路：四张网、Clos 与 rail-optimized，NCP-AIN 域 1 的落点页。</p>
 
   <div class="stage">
-    <h3 style="margin:0 0 6px">AI 工厂四张网：算力、存储、带内、带外</h3>
-    <svg class="principle" viewBox="0 0 960 500" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="AI 工厂四张网：算力网 rail leaf 与 spine、存储网、带内管理网、带外管理网 OOB，以及运维终端">
-      <defs>
-        <marker id="anar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
-          <path d="M0 0 L10 5 L0 10 z" fill="#475569"/>
-        </marker>
-        <filter id="ansh" x="-10%" y="-10%" width="120%" height="135%">
-          <feDropShadow dx="0" dy="2" stdDeviation="3" flood-color="#000" flood-opacity=".10"/>
-        </filter>
-      </defs>
-      <rect x="20" y="56" width="226" height="430" rx="16" fill="#fbfaff" stroke="#c7b8f5"/>
-      <text x="36" y="92" font-size="14.5" font-weight="700" fill="#4c3596">GPU 节点（8×H100）</text>
-      <text x="36" y="118" font-size="12" fill="#444">机内 NVSwitch 全互联</text>
-      <text x="36" y="140" font-size="12" fill="#444">8 张 SuperNIC（每卡一张）</text>
-      <line x1="36" y1="160" x2="230" y2="160" stroke="#e2d8fb"/>
-      <rect x="36" y="184" width="10" height="10" rx="2" fill="#2563eb"/>
-      <text x="54" y="194" font-size="12.5" font-weight="700" fill="#2563eb">算力网口</text>
-      <text x="54" y="213" font-size="11" fill="#555">每卡 1 个 400G SuperNIC</text>
-      <rect x="36" y="242" width="10" height="10" rx="2" fill="#7c3aed"/>
-      <text x="54" y="252" font-size="12.5" font-weight="700" fill="#7c3aed">存储网口</text>
-      <text x="54" y="271" font-size="11" fill="#555">100–400 Gb/s</text>
-      <rect x="36" y="300" width="10" height="10" rx="2" fill="#059669"/>
-      <text x="54" y="310" font-size="12.5" font-weight="700" fill="#059669">带内网口</text>
-      <text x="54" y="329" font-size="11" fill="#555">10–25 Gb/s</text>
-      <rect x="36" y="358" width="10" height="10" rx="2" fill="#d97706"/>
-      <text x="54" y="368" font-size="12.5" font-weight="700" fill="#d97706">带外网口</text>
-      <text x="54" y="387" font-size="11" fill="#555">BMC · 1 Gb/s</text>
-      <text x="36" y="436" font-size="11" fill="#8a93a0">四张网物理分开：</text>
-      <text x="36" y="454" font-size="11" fill="#8a93a0">一张慢不拖累其他三张</text>
-
-      <g filter="url(#ansh)">
-        <rect x="280" y="24" width="240" height="88" rx="12" fill="#eef6ff" stroke="#9cc4f5"/>
-        <rect x="640" y="24" width="290" height="88" rx="12" fill="#eef6ff" stroke="#9cc4f5"/>
-        <rect x="280" y="136" width="320" height="80" rx="12" fill="#f5f0ff" stroke="#c4b5fd"/>
-        <rect x="280" y="240" width="300" height="80" rx="12" fill="#ecfdf5" stroke="#86efac"/>
-        <rect x="280" y="344" width="300" height="80" rx="12" fill="#fff8ef" stroke="#f0c98a"/>
-        <rect x="640" y="240" width="290" height="184" rx="12" fill="#f8fafc" stroke="#cbd5e1"/>
-      </g>
-      <text x="296" y="54" font-size="14" font-weight="700" fill="#1c4f9c">Rail leaf ×8</text>
-      <text x="296" y="78" font-size="11.5" fill="#444">第 i 张 GPU → 第 i 个 rail 平面</text>
-      <text x="296" y="98" font-size="11.5" fill="#444">200–400G/GPU</text>
-      <text x="656" y="54" font-size="14" font-weight="700" fill="#1c4f9c">Spine 交换机</text>
-      <text x="656" y="78" font-size="11.5" fill="#444">跨 rail / 跨 SU 的流量才上来</text>
-      <text x="656" y="98" font-size="11.5" fill="#444">Clos 第二层</text>
-
-      <text x="296" y="166" font-size="14" font-weight="700" fill="#4c3596">存储集群</text>
-      <text x="296" y="190" font-size="11.5" fill="#444">NFS · NVMe-oF · 100–400 Gb/s</text>
-      <text x="296" y="208" font-size="11.5" fill="#444">读写数据集 / checkpoint</text>
-
-      <text x="296" y="270" font-size="14" font-weight="700" fill="#166534">带内管理网</text>
-      <text x="296" y="294" font-size="11.5" fill="#444">OS 管理 · 监控 · 10–25 Gb/s</text>
-      <text x="296" y="312" font-size="11.5" fill="#444">SSH / 监控 / 日志</text>
-
-      <text x="296" y="374" font-size="14" font-weight="700" fill="#8a5a12">带外管理网 OOB</text>
-      <text x="296" y="398" font-size="11.5" fill="#444">BMC · IPMI / Redfish · 1 Gb/s</text>
-      <text x="296" y="416" font-size="11.5" fill="#444">独立交换机，主机挂了也能进</text>
-
-      <text x="656" y="272" font-size="14" font-weight="700" fill="#334155">运维终端</text>
-      <text x="656" y="298" font-size="11.5" fill="#444">装机 · 巡检 · 排障</text>
-      <text x="656" y="324" font-size="11.5" fill="#444">SSH / 监控 → 走带内网</text>
-      <text x="656" y="348" font-size="11.5" fill="#444">IPMI / Redfish → 走带外网</text>
-      <text x="656" y="392" font-size="11.5" fill="#8a93a0">带外网独立：主机挂了也能操作</text>
-
-      <path d="M246 68 H 276" stroke="#475569" stroke-width="2" marker-end="url(#anar)"/>
-      <path d="M520 68 H 636" stroke="#475569" stroke-width="2" marker-end="url(#anar)"/>
-      <text x="578" y="58" font-size="10.5" fill="#64748b" text-anchor="middle">跨 rail 才上 spine</text>
-      <path d="M246 176 H 276" stroke="#475569" stroke-width="2" marker-end="url(#anar)"/>
-      <path d="M246 280 H 276" stroke="#475569" stroke-width="2" marker-end="url(#anar)"/>
-      <path d="M580 280 H 636" stroke="#475569" stroke-width="2" marker-end="url(#anar)"/>
-      <path d="M246 384 H 276" stroke="#475569" stroke-width="2" marker-end="url(#anar)"/>
-      <path d="M580 384 H 636" stroke="#475569" stroke-width="2" marker-end="url(#anar)"/>
-    </svg>
+    <h3 style="margin:0 0 8px">AI 工厂四张网：算力、存储、带内、带外</h3>
+    <img class="principle" src="/assets/principles/11_aifnet.jpg" alt="AI 工厂四张网：GPU 节点的算力网口、存储网口、带内网口、带外网口分别连接 Rail leaf×8 与 Spine、存储集群、带内管理网、带外管理网 OOB 和运维终端" width="1344" height="756" loading="lazy">
     <p class="note">算力网要快、存储网要稳、带内网要通、带外网要独立——四张网物理分开：第 i 张 GPU 接第 i 个 rail 平面，只有跨 rail 的流量才上 Spine。</p>
   </div>
 

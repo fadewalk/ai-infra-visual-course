@@ -74,7 +74,7 @@
     table{font-size:12px}
     th,td{padding:6px 8px}
   }
-  svg.principle{width:100%;height:auto;display:block;margin:2px 0}
+  svg.principle,img.principle{width:100%;height:auto;display:block;margin:2px 0;border-radius:10px;border:1px solid var(--border);background:#fff}
 </style>
 </head>
 <body>
@@ -85,68 +85,8 @@
   <p class="subtitle">NVLink 是硬件，Fabric Manager 是它的灵魂；Magnum IO 是 I/O 加速组件全家桶。</p>
 
   <div class="stage">
-    <h3 style="margin:0 0 6px">NVSwitch 服务面与 Magnum IO：谁在管 NVLink，谁在用它</h3>
-    <svg class="principle" viewBox="0 0 960 460" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="NVSwitch 服务面：Fabric Manager 管理 NVSwitch，NCCL、NVSHMEM、GPUDirect RDMA 与 Storage 使用 NVLink 和显存">
-      <defs>
-        <linearGradient id="nvgrad" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stop-color="#ede9fe"/><stop offset="1" stop-color="#dbeafe"/>
-        </linearGradient>
-        <marker id="nvar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
-          <path d="M0 0 L10 5 L0 10 z" fill="#475569"/>
-        </marker>
-        <filter id="nvsh" x="-10%" y="-10%" width="120%" height="135%">
-          <feDropShadow dx="0" dy="2" stdDeviation="3" flood-color="#000" flood-opacity=".10"/>
-        </filter>
-      </defs>
-      <g filter="url(#nvsh)">
-        <rect x="24" y="24" width="256" height="76" rx="12" fill="#fff8ef" stroke="#f0c98a"/>
-        <rect x="296" y="24" width="200" height="76" rx="12" fill="#eef6ff" stroke="#9cc4f5"/>
-        <rect x="512" y="24" width="200" height="76" rx="12" fill="#ecfdf5" stroke="#86efac"/>
-        <rect x="728" y="24" width="208" height="64" rx="12" fill="#f5f0ff" stroke="#c4b5fd"/>
-        <rect x="728" y="100" width="208" height="64" rx="12" fill="#f5f0ff" stroke="#c4b5fd"/>
-      </g>
-      <text x="40" y="50" font-size="14" font-weight="700" fill="#8a5a12">Fabric Manager</text>
-      <text x="40" y="72" font-size="11.5" fill="#555">systemd 服务：初始化 NVSwitch</text>
-      <text x="40" y="90" font-size="11.5" fill="#555">配路由表 · 版本必须与驱动一致</text>
-
-      <text x="312" y="50" font-size="14" font-weight="700" fill="#1c4f9c">NCCL</text>
-      <text x="312" y="72" font-size="11.5" fill="#555">集合通信 · 卡间 AllReduce</text>
-      <text x="312" y="90" font-size="11.5" fill="#555">NCCL_DEBUG=INFO 看路径</text>
-
-      <text x="528" y="50" font-size="14" font-weight="700" fill="#166534">NVSHMEM</text>
-      <text x="528" y="72" font-size="11.5" fill="#555">GPU 间共享内存式通信</text>
-      <text x="528" y="90" font-size="11.5" fill="#555">load / store 跨卡</text>
-
-      <text x="744" y="48" font-size="14" font-weight="700" fill="#4c3596">GPUDirect RDMA</text>
-      <text x="744" y="68" font-size="11.5" fill="#555">网卡直读写显存 · nvidia-peermem</text>
-      <text x="744" y="124" font-size="14" font-weight="700" fill="#4c3596">GPUDirect Storage</text>
-      <text x="744" y="144" font-size="11.5" fill="#555">存储直通显存 · nvidia-fs / cuFile</text>
-
-      <path d="M152 100 V 176 H 300 V 202" fill="none" stroke="#475569" stroke-width="2" marker-end="url(#nvar)"/>
-      <text x="164" y="140" font-size="11" fill="#64748b">初始化 · 配路由表</text>
-      <path d="M396 100 V 202" stroke="#475569" stroke-width="2" marker-end="url(#nvar)"/>
-      <text x="408" y="150" font-size="11" fill="#64748b">AllReduce 走 NVLink</text>
-      <path d="M612 100 V 202" stroke="#475569" stroke-width="2" marker-end="url(#nvar)"/>
-      <text x="624" y="150" font-size="11" fill="#64748b">load / store 跨卡</text>
-
-      <g filter="url(#nvsh)">
-        <rect x="230" y="206" width="480" height="84" rx="14" fill="#eef6ff" stroke="#9cc4f5"/>
-      </g>
-      <text x="246" y="240" font-size="15" font-weight="700" fill="#1c4f9c">NVSwitch ×4</text>
-      <text x="246" y="264" font-size="12" fill="#444">全互联 fabric：8 卡像一张大卡，机内通信都走它</text>
-
-      <path d="M480 290 V 348" stroke="#475569" stroke-width="2" marker-end="url(#nvar)"/>
-      <text x="492" y="324" font-size="11" fill="#64748b">NVLink 4：900 GB/s</text>
-
-      <path d="M728 56 H 720 V 392 H 664" fill="none" stroke="#475569" stroke-width="2" marker-end="url(#nvar)"/>
-      <path d="M832 164 V 412 H 664" fill="none" stroke="#475569" stroke-width="2" marker-end="url(#nvar)"/>
-
-      <g filter="url(#nvsh)">
-        <rect x="280" y="352" width="380" height="80" rx="14" fill="url(#nvgrad)" stroke="#b9a4ef"/>
-      </g>
-      <text x="296" y="386" font-size="14" font-weight="700" fill="#4c3596">8×GPU（H100）</text>
-      <text x="296" y="408" font-size="12" fill="#444">每卡 NVLink 4：900 GB/s 双向</text>
-    </svg>
+    <h3 style="margin:0 0 8px">NVSwitch 服务面与 Magnum IO：谁在管 NVLink，谁在用它</h3>
+    <img class="principle" src="/assets/principles/09_nvswitch.jpg" alt="NVSwitch 服务面与 Magnum IO：Fabric Manager、NCCL、NVSHMEM、GPUDirect RDMA、GPUDirect Storage 与 NVSwitch×4、8×GPU 的关系" width="1344" height="756" loading="lazy">
     <p class="note">Fabric Manager 把 NVSwitch 初始化成全互联 fabric，上面一层才是 NCCL、NVSHMEM 与 GPUDirect：前者管「怎么连」，后者用「连好的路」。</p>
   </div>
 

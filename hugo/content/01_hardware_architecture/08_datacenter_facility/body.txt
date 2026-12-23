@@ -46,58 +46,14 @@
 .lesson .stage{overflow-x:auto}
 .lesson button{padding:7px 12px}
 }
-.lesson svg.principle{width:100%;height:auto;display:block;margin:2px 0}
+.lesson svg.principle,
+.lesson img.principle{width:100%;height:auto;display:block;margin:2px 0;border-radius:10px;border:1px solid var(--border);background:#fff}
 </style>
 <div class="wrap">
 
   <div class="stage">
-    <h3 style="margin:0 0 6px">一个 GPU 机柜的电与热：从市电到冷板</h3>
-    <svg class="principle" viewBox="0 0 960 470" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="GPU 机柜供电与散热：市电、UPS、PDU、机柜、GPU 服务器；芯片、冷板、CDU、机房一次侧">
-      <defs>
-        <linearGradient id="dcgrad" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stop-color="#ede9fe"/><stop offset="1" stop-color="#dbeafe"/>
-        </linearGradient>
-        <marker id="dcar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
-          <path d="M0 0 L10 5 L0 10 z" fill="#475569"/>
-        </marker>
-      </defs>
-      <text x="24" y="44" font-size="13" font-weight="700" fill="#8a5a12">电：从市电一路走到芯片（自上而下）</text>
-      <text x="500" y="44" font-size="13" font-weight="700" fill="#1c4f9c">热：从芯片一路排到室外（自下而上）</text>
-      <rect x="24" y="60" width="440" height="58" rx="12" fill="#f8fafc" stroke="#cbd5e1"/>
-      <text x="40" y="84" font-size="13.5" font-weight="700" fill="#334155">市电 + 柴油发电机</text>
-      <text x="40" y="105" font-size="11.5" fill="#555">切换窗口由 UPS 顶住</text>
-      <rect x="24" y="136" width="440" height="58" rx="12" fill="#fff8ef" stroke="#f0c98a"/>
-      <text x="40" y="160" font-size="13.5" font-weight="700" fill="#8a5a12">UPS</text>
-      <text x="40" y="181" font-size="11.5" fill="#555">市电 ⇄ 柴发切换不断电</text>
-      <rect x="24" y="212" width="440" height="58" rx="12" fill="#fff8ef" stroke="#f0c98a"/>
-      <text x="40" y="236" font-size="13.5" font-weight="700" fill="#8a5a12">PDU（A / B 双路 2N）</text>
-      <text x="40" y="257" font-size="11.5" fill="#555">每路都能独扛 100% 负载</text>
-      <rect x="24" y="288" width="440" height="58" rx="12" fill="#f5f0ff" stroke="#c4b5fd"/>
-      <text x="40" y="312" font-size="13.5" font-weight="700" fill="#4c3596">GPU 机柜</text>
-      <text x="40" y="333" font-size="11.5" fill="#555">液冷 ≈ 120 kW/柜 · 风冷 20–40 kW</text>
-      <rect x="24" y="364" width="440" height="58" rx="12" fill="url(#dcgrad)" stroke="#b9a4ef"/>
-      <text x="40" y="388" font-size="13.5" font-weight="700" fill="#4c3596">8×GPU 服务器</text>
-      <text x="40" y="409" font-size="11.5" fill="#555">H100 ≈ 700 W/卡 · DGX H100 ≈ 10.2 kW</text>
-      <path d="M244 118 L244 132" stroke="#475569" stroke-width="2" marker-end="url(#dcar)"/>
-      <path d="M244 194 L244 208" stroke="#475569" stroke-width="2" marker-end="url(#dcar)"/>
-      <path d="M244 270 L244 284" stroke="#475569" stroke-width="2" marker-end="url(#dcar)"/>
-      <path d="M244 346 L244 360" stroke="#475569" stroke-width="2" marker-end="url(#dcar)"/>
-      <rect x="500" y="112" width="440" height="70" rx="12" fill="#f8fafc" stroke="#cbd5e1"/>
-      <text x="516" y="142" font-size="13.5" font-weight="700" fill="#334155">机房一次侧</text>
-      <text x="516" y="164" font-size="11.5" fill="#555">冷水机组 / 冷却塔把热排到室外</text>
-      <rect x="500" y="198" width="440" height="70" rx="12" fill="#eef6ff" stroke="#9cc4f5"/>
-      <text x="516" y="228" font-size="13.5" font-weight="700" fill="#1c4f9c">CDU 冷量分配单元</text>
-      <text x="516" y="250" font-size="11.5" fill="#555">二次侧 ↔ 一次侧换热</text>
-      <rect x="500" y="284" width="440" height="70" rx="12" fill="#eef6ff" stroke="#9cc4f5"/>
-      <text x="516" y="314" font-size="13.5" font-weight="700" fill="#1c4f9c">冷板（GPU / CPU 上）</text>
-      <text x="516" y="336" font-size="11.5" fill="#555">单相冷却液带走芯片热量</text>
-      <rect x="500" y="370" width="440" height="70" rx="12" fill="#fff8ef" stroke="#f0c98a"/>
-      <text x="516" y="400" font-size="13.5" font-weight="700" fill="#8a5a12">芯片发热</text>
-      <text x="516" y="422" font-size="11.5" fill="#555">H100 ≈ 700 W/卡，整条热链的源头</text>
-      <path d="M720 112 L720 100" stroke="#475569" stroke-width="2" marker-end="url(#dcar)"/>
-      <path d="M720 198 L720 186" stroke="#475569" stroke-width="2" marker-end="url(#dcar)"/>
-      <path d="M720 284 L720 272" stroke="#475569" stroke-width="2" marker-end="url(#dcar)"/>
-    </svg>
+    <h3 style="margin:0 0 8px">一个 GPU 机柜的电与热：从市电到冷板</h3>
+    <img class="principle" src="/assets/principles/08_datacenter.jpg" alt="一个 GPU 机柜的电与热：左侧供电自市电、柴油发电机、UPS、PDU、GPU 机柜、8×GPU 服务器；右侧散热自芯片发热、冷板、CDU、机房一次侧到室外环境" width="1344" height="756" loading="lazy">
     <p class="note">左边电从上往下走（市电 → UPS → PDU → 机柜 → 芯片），右边热从下往上排（芯片 → 冷板 → CDU → 一次侧 → 室外）；约 120 kW/柜是液冷的入场券。</p>
   </div>
 

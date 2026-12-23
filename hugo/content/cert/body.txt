@@ -1,0 +1,118 @@
+<style>
+.lesson{--bg: var(--bs-body-bg); --fg: var(--bs-body-color); --muted: var(--bs-secondary-color); --card: color-mix(in srgb, var(--bs-body-color) 4%, var(--bs-body-bg)); --border: var(--bs-border-color);
+    --blue: var(--td-accent); --green: var(--bs-success); --orange:#d97706; --red:#dc2626; --purple:#7c3aed; --chip: color-mix(in srgb, var(--bs-body-color) 9%, var(--bs-body-bg));}
+.lesson .stage{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:18px;margin:12px 0}
+.lesson td:first-child{font-weight:500}
+.lesson .grid{display:grid;gap:12px;grid-template-columns:1fr}
+@media(min-width:700px){
+.lesson .grid.c2{grid-template-columns:repeat(2,1fr)}
+.lesson .grid.c3{grid-template-columns:repeat(3,1fr)}
+}
+.lesson .kcard{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:12px 14px}
+.lesson .kcard h4{margin:0 0 6px;font-size:14px;color:var(--purple)}
+.lesson .kcard .def{font-size:13px;margin:0 0 8px}
+.lesson .kcard .ana{font-size:12px;color:var(--muted);border-top:1px dashed var(--border);padding-top:6px}
+.lesson .quiz{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:14px 16px;margin:10px 0}
+.lesson .quiz p{margin:0 0 10px;font-size:14px}
+.lesson .opt{display:block;width:100%;text-align:left;margin:6px 0;padding:8px 12px;background:var(--card);color:var(--fg);border:1px solid var(--border);border-radius:8px;font-size:13px;cursor:pointer}
+.lesson .opt.right{border-color:var(--green);color:var(--green)}
+.lesson .opt.wrong{border-color:var(--red);color:var(--red)}
+.lesson .verdict{display:block;margin-top:10px;font-size:13px;line-height:1.7}
+.lesson .verdict.ok{color:var(--green)}
+.lesson .verdict.bad{color:var(--red)}
+.lesson .foot{margin-top:36px;padding-top:14px;border-top:1px solid var(--border);font-size:13px;color:var(--muted)}
+.lesson .foot ul{margin:6px 0;padding-left:18px}
+.lesson .note{font-size:12px;color:var(--muted)}
+.lesson .tag{display:inline-block;font-size:11px;line-height:1.5;padding:1px 7px;border-radius:999px;white-space:nowrap;font-weight:600}
+.lesson .tag.ok{background:rgba(5,150,105,.14);color:var(--green)}
+.lesson .tag.new{background:rgba(124,58,237,.14);color:var(--purple)}
+.lesson .tag.part{background:rgba(217,119,6,.14);color:var(--orange)}
+.lesson .tag.no{background:rgba(100,116,139,.16);color:var(--muted)}
+.lesson .stats{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));margin:14px 0}
+.lesson .stat{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:10px 14px}
+.lesson .stat b{display:block;font-size:22px;line-height:1.3}
+.lesson .stat span{font-size:12px;color:var(--muted)}
+.lesson .map td:first-child{width:64px;white-space:nowrap;color:var(--muted);font-size:12px;font-weight:500}
+.lesson .map td:last-child{width:66px;white-space:nowrap}
+.lesson .map td:nth-child(2){font-size:13px}
+.lesson .map td a{font-size:12px}
+.lesson .pill{display:inline-block;background:var(--chip);border-radius:6px;padding:1px 7px;font-size:12px;margin:2px 4px 2px 0;white-space:nowrap}
+.lesson .ok{color:var(--green)}
+.lesson .new{color:var(--purple)}
+.lesson .warn{color:var(--orange)}
+.lesson ul.tight{margin:6px 0;padding-left:20px}
+.lesson ul.tight li{margin:4px 0}
+@media(max-width:720px){
+.lesson .stage{overflow-x:auto}
+.lesson button{padding:7px 12px}
+}
+</style>
+<div class="wrap">
+
+<div class="note">📌 非官方备考整理：考纲要点中文转述整理自 NVIDIA 官方考试页与学习指南（版权归 NVIDIA 所有），本站不提供官方 PDF 或真题。结构参考了 <a href="https://github.com/junze-xu/NVIDIA-AI-Certification-Notes" target="_blank" rel="noopener">NVIDIA-AI-Certification-Notes</a>，正文全部为本站原创。</div>
+
+  <div class="stats">
+    <div class="stat"><b>4</b><span>门认证（运维 / 基础设施 / 网络）</span></div>
+    <div class="stat"><b>115</b><span>考纲条目，逐条对照</span></div>
+    <div class="stat"><b>98</b><span>本轮按考纲新补的页</span></div>
+    <div class="stat"><b>100%</b><span>条目覆盖率（含新补）</span></div>
+  </div>
+
+  <h2 id="exams">四门认证</h2>
+  <div class="stage" style="padding:0;overflow:auto">
+    <table>
+      <thead><tr><th>代码</th><th>官方名称</th><th>级别</th><th>方向</th><th>权重域</th><th>新补 / 条目</th><th>考纲</th></tr></thead>
+      <tbody>
+        <tr><td><a href="/cert/nca-aiio/"><b>NCA-AIIO</b></a></td><td>AI Infrastructure and Operations Associate</td><td>Associate（入门）</td><td>AI 基础设施与运营 · 初级</td><td>3</td><td>13 / 22</td><td><a href="/cert/nca-aiio/">逐条对照 →</a></td></tr>
+        <tr><td><a href="/cert/ncp-aii/"><b>NCP-AII</b></a></td><td>AI Infrastructure Professional</td><td>Professional（专业）</td><td>AI 基础设施 · 专业</td><td>5</td><td>36 / 39</td><td><a href="/cert/ncp-aii/">逐条对照 →</a></td></tr>
+        <tr><td><a href="/cert/ncp-aio/"><b>NCP-AIO</b></a></td><td>AI Operations Professional</td><td>Professional（专业）</td><td>AI 运营 · 专业</td><td>4</td><td>27 / 31</td><td><a href="/cert/ncp-aio/">逐条对照 →</a></td></tr>
+        <tr><td><a href="/cert/ncp-ain/"><b>NCP-AIN</b></a></td><td>AI Networking Professional</td><td>Professional（专业）</td><td>AI 网络 · 专业</td><td>6</td><td>22 / 23</td><td><a href="/cert/ncp-ain/">逐条对照 →</a></td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="note">NCA = Associate（入门级），NCP = Professional（专业级）。考试时长约 60 分钟、单选 / 多选，具体以官方页面为准。</p>
+
+  <h2 id="why">为什么分成这四门</h2>
+  <div class="grid c2">
+    <div class="kcard"><h4>基础设施线：NCA-AIIO → NCP-AII</h4><p class="def">先知道 AI 基础设施有哪些东西、为什么（AIIO），再到装机、验机、修机的动手活（AII）。</p><p class="ana">🧠 对应 SRE 的老本行：机房、服务器、上架、验收。</p></div>
+    <div class="kcard"><h4>运营线：NCP-AIO</h4><p class="def">BCM、Slurm、Run:ai、K8s：把一堆 GPU 节点变成团队能排队、能配额、能监控的集群。</p><p class="ana">🧠 对应平台运维：调度、配额、排障。</p></div>
+    <div class="kcard"><h4>网络线：NCP-AIN</h4><p class="def">AI 工厂网络、Spectrum-X 与 RoCE、InfiniBand 与 UFM、Network Operator 与自动化。</p><p class="ana">🧠 训练集群的瓶颈经常在这里：丢包、PFC、拥塞。</p></div>
+    <div class="kcard"><h4>怎么选</h4><p class="def">新人先看 NCA-AIIO 摸底；做机房/硬件走 NCP-AII；做平台走 NCP-AIO；做网络走 NCP-AIN。</p><p class="ana">🧠 四门互相叠，不是互斥。</p></div>
+  </div>
+
+  <h2 id="how">怎么用这个分区</h2>
+  <ol>
+    <li>先选一门，进它的「考纲逐条对照」页：每条考纲都有编号、权重域、对应本站页面、状态标签。</li>
+    <li><b>✅ 已有</b> 是改造前就有的课；<b>🆕 新补</b> 是这轮照考纲补的 12 页（集中在安装、验收、BCM/Slurm/Run:ai、Spectrum/InfiniBand）。</li>
+    <li>按权重从高到低读，读完去 <a href="/review/">间隔复习</a> 刷题，再用每页那 2 道自测检查口径。</li>
+  </ol>
+
+  <h2 id="newpages">本轮按考纲新补的 12 页</h2>
+  <div class="stage" style="padding:0;overflow:auto">
+    <table>
+      <thead><tr><th>新页</th><th>讲什么</th><th>主要落点</th></tr></thead>
+      <tbody>
+        <tr><td><a href="/01_hardware_architecture/07_nvidia_stack/">01/07 · NVIDIA 软件栈与解决方案地图</a></td><td>软件栈分层、解决方案、AI 生命周期</td><td>NCA-AIIO 1.1/1.4–1.7</td></tr>
+        <tr><td><a href="/01_hardware_architecture/08_datacenter_facility/">01/08 · 数据中心供电、散热与部署形态</a></td><td>供电、散热、设施、On-Prem vs 云</td><td>NCA-AIIO 2.3/2.4/2.6 · NCP-AII 1.5</td></tr>
+        <tr><td><a href="/02_dpu_programming/01_overview/">02/01 · DPU / BlueField 一页通</a></td><td>三种形态、DOCA、SuperNIC、AI 集群里的角色</td><td>NCA-AIIO 2.10 · NCP-AII 2.1 · NCP-AIO 1.11 · NCP-AIN 1.1/2.7</td></tr>
+        <tr><td><a href="/03_ai_cluster_ops/08_server_bringup/">03/08 · AI 服务器上架到验收</a></td><td>顺序、BMC、固件、验证、线缆、烧机、存储、换件、BIOS</td><td>NCP-AII 域 1 / 域 4 / 域 5</td></tr>
+        <tr><td><a href="/03_ai_cluster_ops/09_nvswitch_fabric_manager/">03/09 · NVSwitch 服务面：Fabric Manager 与 Magnum IO</a></td><td>FM、诊断、Magnum IO</td><td>NCP-AIO 4.2/4.4 · NCP-AII 4.3</td></tr>
+        <tr><td><a href="/03_ai_cluster_ops/10_gpu_host_software/">03/10 · GPU 主机软件安装</a></td><td>顺序、驱动、工具包、Docker、MIG、DOCA、NGC</td><td>NCP-AII 3.2/3.4–3.7/2.2 · NCP-AIO 4.1/4.6/2.5</td></tr>
+        <tr><td><a href="/03_ai_cluster_ops/11_ai_factory_network/">03/11 · AI 工厂网络</a></td><td>四张网、GPU 通信、轨道拓扑、组件</td><td>NCP-AIN 1.1–1.3 · NCA-AIIO 2.2/2.7/2.9</td></tr>
+        <tr><td><a href="/03_ai_cluster_ops/12_spectrum_roce/">03/12 · Spectrum-X 与 RoCE 调优</a></td><td>RoCE 参数、ECN/PFC、EVPN、工具、自动化</td><td>NCP-AIN 域 2 / 域 6 / 5.1–5.2</td></tr>
+        <tr><td><a href="/03_ai_cluster_ops/13_infiniband_ufm/">03/13 · InfiniBand 运维与排障</a></td><td>UFM、PKey、QoS、命令集、K8s</td><td>NCP-AIN 域 3 / 域 4 / 域 5</td></tr>
+        <tr><td><a href="/04_cloud_native_ai_platform/12_bcm_mission_control/">04/12 · BCM 与 Mission Control</a></td><td>BCM 概念模型、13 条落点、HA、排查、Mission Control</td><td>NCP-AII 3.1/3.3 · NCP-AIO 域 1</td></tr>
+        <tr><td><a href="/04_cloud_native_ai_platform/13_slurm/">04/13 · Slurm 一页通</a></td><td>架构、上手、GPU 作业、Enroot、运维、对比 K8s</td><td>NCP-AII 3.3 · NCP-AIO 1.13/2.1/3.3</td></tr>
+        <tr><td><a href="/04_cloud_native_ai_platform/14_runai/">04/14 · Run:ai 一页通</a></td><td>对象、共享粒度、部署、对比、安装</td><td>NCP-AIO 1.12/2.3/3.2/3.4/3.6</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="foot">
+    <b>延伸阅读（官方文档 / 上游硬核版）</b>
+    <ul>
+      <li><a href="https://www.nvidia.cn/learn/certification/" target="_blank" rel="noopener">NVIDIA 官方认证总览</a></li>
+      <li><a href="https://github.com/junze-xu/NVIDIA-AI-Certification-Notes" target="_blank" rel="noopener">参考结构：NVIDIA-AI-Certification-Notes（junze-xu）</a></li>
+    </ul>
+  </div>
+</div>

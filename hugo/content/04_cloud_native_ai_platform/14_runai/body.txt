@@ -1,0 +1,153 @@
+<style>
+.lesson{--bg: var(--bs-body-bg); --fg: var(--bs-body-color); --muted: var(--bs-secondary-color); --card: color-mix(in srgb, var(--bs-body-color) 4%, var(--bs-body-bg)); --border: var(--bs-border-color);
+    --blue: var(--td-accent); --green: var(--bs-success); --orange:#d97706; --red:#dc2626; --purple:#7c3aed; --chip: color-mix(in srgb, var(--bs-body-color) 9%, var(--bs-body-bg));}
+.lesson .stage{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:18px;margin:12px 0}
+.lesson td:first-child{font-weight:500}
+.lesson .grid{display:grid;gap:12px;grid-template-columns:1fr}
+@media(min-width:700px){
+.lesson .grid.c2{grid-template-columns:repeat(2,1fr)}
+.lesson .grid.c3{grid-template-columns:repeat(3,1fr)}
+}
+.lesson .kcard{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:12px 14px}
+.lesson .kcard h4{margin:0 0 6px;font-size:14px;color:var(--purple)}
+.lesson .kcard .def{font-size:13px;margin:0 0 8px}
+.lesson .kcard .ana{font-size:12px;color:var(--muted);border-top:1px dashed var(--border);padding-top:6px}
+.lesson .quiz{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:14px 16px;margin:10px 0}
+.lesson .quiz p{margin:0 0 10px;font-size:14px}
+.lesson .opt{display:block;width:100%;text-align:left;margin:6px 0;padding:8px 12px;background:var(--card);color:var(--fg);border:1px solid var(--border);border-radius:8px;font-size:13px;cursor:pointer}
+.lesson .opt.right{border-color:var(--green);color:var(--green)}
+.lesson .opt.wrong{border-color:var(--red);color:var(--red)}
+.lesson .verdict{display:block;margin-top:10px;font-size:13px;line-height:1.7}
+.lesson .verdict.ok{color:var(--green)}
+.lesson .verdict.bad{color:var(--red)}
+.lesson .foot{margin-top:36px;padding-top:14px;border-top:1px solid var(--border);font-size:13px;color:var(--muted)}
+.lesson .foot ul{margin:6px 0;padding-left:18px}
+.lesson .note{font-size:12px;color:var(--muted)}
+.lesson .tag{display:inline-block;font-size:11px;line-height:1.5;padding:1px 7px;border-radius:999px;white-space:nowrap;font-weight:600}
+.lesson .tag.ok{background:rgba(5,150,105,.14);color:var(--green)}
+.lesson .tag.new{background:rgba(124,58,237,.14);color:var(--purple)}
+.lesson .tag.part{background:rgba(217,119,6,.14);color:var(--orange)}
+.lesson .tag.no{background:rgba(100,116,139,.16);color:var(--muted)}
+.lesson .stats{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));margin:14px 0}
+.lesson .stat{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:10px 14px}
+.lesson .stat b{display:block;font-size:22px;line-height:1.3}
+.lesson .stat span{font-size:12px;color:var(--muted)}
+.lesson .map td:first-child{width:64px;white-space:nowrap;color:var(--muted);font-size:12px;font-weight:500}
+.lesson .map td:last-child{width:66px;white-space:nowrap}
+.lesson .map td:nth-child(2){font-size:13px}
+.lesson .map td a{font-size:12px}
+.lesson .pill{display:inline-block;background:var(--chip);border-radius:6px;padding:1px 7px;font-size:12px;margin:2px 4px 2px 0;white-space:nowrap}
+.lesson .ok{color:var(--green)}
+.lesson .new{color:var(--purple)}
+.lesson .warn{color:var(--orange)}
+.lesson ul.tight{margin:6px 0;padding-left:20px}
+.lesson ul.tight li{margin:4px 0}
+@media(max-width:720px){
+.lesson .stage{overflow-x:auto}
+.lesson button{padding:7px 12px}
+}
+</style>
+<div class="wrap">
+
+<div class="note">📌 认证考纲落点：<b>NCP-AIO 1.12 / 2.3 / 3.2 / 3.4 / 3.6</b>。对照表见 <a href="/cert/ncp-aio/">NCP-AIO</a>。</div>
+
+  <h2 id="what">一、Run:ai 是什么：K8s 之上的 GPU 编排层</h2>
+  <ul class="tight">
+    <li>NVIDIA 收购的 Kubernetes 原生 GPU 编排平台：<b>不替代 K8s</b>，而是在 K8s 之上补 GPU 的池化、配额、队列、共享与抢占。</li>
+    <li>核心问题：K8s 原生只认"整卡"——不做团队配额、不做排队、不做共享。Run:ai 把这些补上。</li>
+    <li>形态：Control Plane（管理面：UI / API / 配额）+ Cluster（在 K8s 里跑调度器与 agent）。</li>
+  </ul>
+
+  <h2 id="objects">二、核心对象：从 Cluster 到 Workload</h2>
+  <div class="stage" style="padding:0;overflow:auto">
+    <table>
+      <thead><tr><th>对象</th><th>作用</th></tr></thead>
+      <tbody>
+        <tr><td>Cluster</td><td>一个 K8s 集群（含 GPU 节点）</td></tr>
+        <tr><td>GPU Pool</td><td>把部分节点 / GPU 划成一个资源池</td></tr>
+        <tr><td>Project</td><td>团队 / 租户：配 GPU 配额、显存配额、优先级</td></tr>
+        <tr><td>Queue</td><td>项目内的排队与权重（谁先跑）</td></tr>
+        <tr><td>Workload</td><td>提交的任务：训练 / 推理 / 交互开发</td></tr>
+        <tr><td>Over-quota &amp; Preemption</td><td>超配额可用空闲资源；有人要卡时可被抢占让位</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h2 id="share">三、共享粒度：整卡、分片、MIG</h2>
+  <div class="stage" style="padding:0;overflow:auto">
+    <table>
+      <thead><tr><th>方式</th><th>隔离程度</th><th>典型场景</th></tr></thead>
+      <tbody>
+        <tr><td>整卡</td><td>完全隔离</td><td>大模型训练</td></tr>
+        <tr><td>Fractional GPU（显存 + 算力分片）</td><td>软件隔离，不保证故障隔离</td><td>推理小模型、开发环境</td></tr>
+        <tr><td>MIG</td><td>硬件隔离（最多 7 个实例）</td><td>多租户推理、强隔离场景</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="note">时间分片与 fractional 都是"软隔离"：一个任务把卡打满，邻居会被拖慢；需要硬隔离就上 MIG（见 <a href="/04_cloud_native_ai_platform/01_k8s_gpu/">K8s 上跑 GPU</a>）。</p>
+
+  <h2 id="workload">四、用 Run:ai 部署训练与推理</h2>
+  <pre><code># 提交训练作业（指定项目、GPU 数、镜像）
+runai submit llm-train -i nvcr.io/nvidia/pytorch:24.07-py3 \
+  --gpu 8 --project team-a --pvc data:/data -- python train.py
+
+# 看作业状态 / 描述 / 删除
+runai list
+runai describe llm-train
+runai delete llm-train
+
+# 推理：用推理类工作负载，支持副本伸缩（版本不同命令略有差异，以官方文档为准）</code></pre>
+  <ul class="tight">
+    <li>训练（3.4）：大作业吃整卡、抢优先级；靠 quota 与 preemption 在团队间分配。</li>
+    <li>推理（3.2）：小模型可用 fractional GPU 提利用率，配合自动伸缩；要隔离就切 MIG。</li>
+    <li>资源分配（3.6）：给每个 Project 配 quota，用 Queue 的权重决定先后，用 over-quota 提高空闲利用率。</li>
+  </ul>
+
+  <h2 id="compare">五、和 K8s 原生 / HAMi 的关系</h2>
+  <div class="stage" style="padding:0;overflow:auto">
+    <table>
+      <thead><tr><th>能力</th><th>K8s 原生 device plugin</th><th>HAMi</th><th>Run:ai</th></tr></thead>
+      <tbody>
+        <tr><td>共享粒度</td><td>整卡</td><td>显存 / 算力分片</td><td>整卡 + 分片 + MIG</td></tr>
+        <tr><td>排队与配额</td><td>无（靠 ResourceQuota）</td><td>有限</td><td>Project / Queue 完整配额</td></tr>
+        <tr><td>优先级与抢占</td><td>无</td><td>部分支持</td><td>有</td></tr>
+        <tr><td>形态</td><td>K8s 内置</td><td>开源</td><td>NVIDIA 商业平台</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h2 id="install">六、安装与管理（1.12 / 2.3）</h2>
+  <ul class="tight">
+    <li>前提：一个可用的 K8s 集群 + NVIDIA GPU Operator（驱动与 device plugin 就绪）。</li>
+    <li>安装：用 Helm 装 Control Plane 与集群侧组件，把目标集群接进来（runai 的集群 agent 跑在 K8s 里）。</li>
+    <li>日常管理：建 Project 与 quota、配 SSO 用户与角色、看仪表盘（GPU 利用率、排队时长）、审计提交流水。</li>
+  </ul>
+
+  <h2 id="quiz">小测验</h2>
+  <div class="quiz"><p>Q1 · Run:ai 和 Kubernetes 的关系是什么？</p>
+      <button class="opt" data-ok="1" data-why="Run:ai 运行在 K8s 上，补池化、配额、队列与共享，不替代 K8s。">在 K8s 之上补 GPU 编排</button>
+      <button class="opt" data-why="它不替代 K8s 本身，也不做裸金属装机。">替代 K8s 的集群管理工具</button>
+      <button class="opt" data-why="驱动安装归 GPU Operator 与容器工具包管。">一种 GPU 驱动的安装工具</button>
+      <span class="verdict"></span>
+  </div>
+  <div class="quiz"><p>Q2 · Run:ai 里给团队设 GPU 配额，用哪个对象？</p>
+      <button class="opt" data-ok="1" data-why="Project 代表团队，quota 决定它能用多少 GPU / 显存。">Project 对象上的配额</button>
+      <button class="opt" data-why="label 只是标记，不承担配额含义。">节点的 label 标签</button>
+      <button class="opt" data-why="securityContext 管权限，不管 GPU 配额。">Pod 的安全上下文设置</button>
+      <span class="verdict"></span>
+  </div>
+  <div class="quiz"><p>Q3 · 需要显存与故障的硬隔离，应该选哪种共享方式？</p>
+      <button class="opt" data-ok="1" data-why="MIG 提供显存与故障的硬件级隔离，最多 7 个实例。">选 MIG 硬件隔离</button>
+      <button class="opt" data-why="时间分片没有显存与故障隔离。">选时间分片软隔离</button>
+      <button class="opt" data-why="fractional 是软隔离，不保证故障隔离。">选显存分片软隔离</button>
+      <span class="verdict"></span>
+  </div>
+
+  <div class="foot">
+    <b>延伸阅读（官方文档 / 上游硬核版）</b>
+    <ul>
+      <li><a href="https://github.com/ForceInjection/AI-fundamentals/blob/main/04_cloud_native_ai_platform/k8s/03_kueue_hami_integration.md" target="_blank" rel="noopener">K8s GPU 调度与 Kueue / HAMi（上游 k8s 03）</a></li>
+      <li><a href="https://www.nvidia.cn/run-ai/" target="_blank" rel="noopener">NVIDIA Run:ai 官方页</a></li>
+    </ul>
+  </div>
+</div>

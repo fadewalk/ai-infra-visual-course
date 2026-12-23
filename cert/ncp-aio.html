@@ -1,0 +1,222 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NCP-AIO · AI Operations Professional 考纲逐条对照</title>
+<style>
+  :root{
+    --bg:#f6f7f9; --fg:#1a1d23; --muted:#5c6470; --card:#ffffff; --border:#e2e5ea;
+    --blue:#2563eb; --green:#059669; --orange:#d97706; --red:#dc2626; --purple:#7c3aed; --chip:#eef1f5;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{ --bg:#1b212b; --fg:#dce2ea; --muted:#9aa5b1; --card:#242c38; --border:#3b4654; --chip:#2b3440; }
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--fg);font-family:system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;line-height:1.7}
+  .wrap{max-width:1020px;margin:0 auto;padding:20px 16px 72px}
+  a{color:var(--blue)}
+  .crumbs{font-size:13px;color:var(--muted);margin-bottom:14px}
+  .crumbs a{color:var(--muted)}
+  h1{font-size:26px;margin:6px 0 4px}
+  .subtitle{color:var(--muted);margin:0 0 24px}
+  h2{font-size:19px;margin:36px 0 12px;border-left:4px solid var(--purple);padding-left:10px}
+  h3{font-size:15px;margin:20px 0 8px}
+  .stage{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:18px;margin:12px 0}
+  table{width:100%;border-collapse:collapse;font-size:13px}
+  th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--border);vertical-align:top}
+  th{color:var(--muted);font-weight:500;font-size:12px;white-space:nowrap}
+  td:first-child{font-weight:500}
+  .grid{display:grid;gap:12px;grid-template-columns:1fr}
+  @media(min-width:700px){.grid.c2{grid-template-columns:repeat(2,1fr)}.grid.c3{grid-template-columns:repeat(3,1fr)}}
+  .kcard{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:12px 14px}
+  .kcard h4{margin:0 0 6px;font-size:14px;color:var(--purple)}
+  .kcard .def{font-size:13px;margin:0 0 8px}
+  .kcard .ana{font-size:12px;color:var(--muted);border-top:1px dashed var(--border);padding-top:6px}
+  .quiz{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:14px 16px;margin:10px 0}
+  .quiz p{margin:0 0 10px;font-size:14px}
+  .opt{display:block;width:100%;text-align:left;margin:6px 0;padding:8px 12px;background:var(--card);color:var(--fg);border:1px solid var(--border);border-radius:8px;font-size:13px;cursor:pointer}
+  .opt.right{border-color:var(--green);color:var(--green)}
+  .opt.wrong{border-color:var(--red);color:var(--red)}
+  .verdict{display:block;margin-top:10px;font-size:13px;line-height:1.7}
+  .verdict.ok{color:var(--green)} .verdict.bad{color:var(--red)}
+  .foot{margin-top:36px;padding-top:14px;border-top:1px solid var(--border);font-size:13px;color:var(--muted)}
+  .foot ul{margin:6px 0;padding-left:18px}
+  .nav{display:flex;justify-content:space-between;margin-top:24px}
+  .note{font-size:12px;color:var(--muted)}
+  .tag{display:inline-block;font-size:11px;line-height:1.5;padding:1px 7px;border-radius:999px;white-space:nowrap;font-weight:600}
+  .tag.ok{background:rgba(5,150,105,.14);color:var(--green)}
+  .tag.new{background:rgba(124,58,237,.14);color:var(--purple)}
+  .tag.part{background:rgba(217,119,6,.14);color:var(--orange)}
+  .tag.no{background:rgba(100,116,139,.16);color:var(--muted)}
+  .stats{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));margin:14px 0}
+  .stat{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:10px 14px}
+  .stat b{display:block;font-size:22px;line-height:1.3}
+  .stat span{font-size:12px;color:var(--muted)}
+  .map td:first-child{width:64px;white-space:nowrap;color:var(--muted);font-size:12px;font-weight:500}
+  .map td:last-child{width:66px;white-space:nowrap}
+  .map td:nth-child(2){font-size:13px}
+  .map td a{font-size:12px}
+  .pill{display:inline-block;background:var(--chip);border-radius:6px;padding:1px 7px;font-size:12px;margin:2px 4px 2px 0;white-space:nowrap}
+  .ok{color:var(--green)} .new{color:var(--purple)} .warn{color:var(--orange)}
+  ul.tight{margin:6px 0;padding-left:20px}
+  ul.tight li{margin:4px 0}
+  pre{background:var(--chip);border-radius:8px;padding:10px 12px;overflow:auto;font-size:12.5px;line-height:1.6}
+  code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12.5px}
+
+  /* ---- 移动端适配 ---- */
+  @media(max-width:720px){
+    .wrap{padding:14px 12px 56px}
+    h1{font-size:22px}
+    h2{font-size:17px}
+    .stage{overflow-x:auto}
+    button{padding:7px 12px}
+    table{font-size:12px}
+    th,td{padding:6px 8px}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="crumbs"><a href="../index.html">← 返回课程目录</a> · 认证备考 · NCP-AIO</div>
+  <h1>NCP-AIO · AI Operations Professional 考纲逐条对照</h1>
+  <p class="subtitle">面向管集群、管调度、管平台的运维：BCM 整天打交道，再用 Slurm / Run:ai / K8s 把 GPU 分给团队。 —— 保留完整考纲：31 条逐条对照本站页面，权重、缺口与新补一课不落。</p>
+
+<div class="note">📌 非官方备考整理 · 考纲要点中文转述整理自 NVIDIA 官方考试页与学习指南（版权归 NVIDIA 所有），本站不提供官方 PDF 或真题。以官方最新考纲为准。</div>
+
+  <div class="stats">
+    <div class="stat"><b>31</b><span>考纲条目（逐条覆盖）</span></div>
+    <div class="stat"><b>4</b><span>✅ 原有课程已覆盖</span></div>
+    <div class="stat"><b>27</b><span>🆕 本轮按考纲补的页</span></div>
+    <div class="stat"><b>4</b><span>考试权重域</span></div>
+  </div>
+
+  <h2 id="how">怎么用这张表</h2>
+  <ul class="tight">
+    <li><b>✅ 已有</b>：改造前本站课程就讲到了；<b>🆕 新补</b>：这轮照着考纲新写的页或新加的小节。</li>
+    <li>每一行右边能直接点进对应页面（带小节锚点）；先看权重高的域。</li>
+    <li>看完 → 去 <a href="../review.html">间隔复习</a> 刷题 → 回本页做 2 道自测检查口径。</li>
+  </ul>
+
+  <h2 id="domains">NCP-AIO 的域与权重</h2>
+  <div class="stage" style="padding:0;overflow:auto">
+    <table>
+      <thead><tr><th>域</th><th>权重</th><th>条目数</th></tr></thead>
+      <tbody>
+        <tr><td>域 1 · 安装和部署</td><td>31%</td><td>13</td></tr>
+        <tr><td>域 2 · 管理</td><td>23%</td><td>5</td></tr>
+        <tr><td>域 3 · 工作负载管理</td><td>23%</td><td>7</td></tr>
+        <tr><td>域 4 · 故障排除和优化</td><td>23%</td><td>6</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h2 id="map">考纲逐条对照（保留完整考纲）</h2>
+  <h3>域 1 · 安装和部署 <span class="note">（考试权重 31% · 13 条）</span></h3>
+  <div class="stage" style="padding:0;overflow:auto">
+    <table class="map">
+      <thead><tr><th>#</th><th>考纲要点（中文转述）</th><th>本站对应页</th><th>状态</th></tr></thead>
+      <tbody>
+        <tr><td>1.1</td><td>描述 Mission Control 工具包</td><td><a href="../04_cloud_native_ai_platform/12_bcm_mission_control.html#mission">Mission Control</a></td><td><span class="tag new">🆕 新补</span></td></tr>
+        <tr><td>1.2</td><td>使用 BCM 的 Base View 接口实时监控集群性能、资源利用率和节点运行状况</td><td><a href="../04_cloud_native_ai_platform/12_bcm_mission_control.html#model">Base View</a></td><td><span class="tag new">🆕 新补</span></td></tr>
+        <tr><td>1.3</td><td>使用 BCM 的工作负载管理器（SLURM/Kubernetes）管理作业调度和资源分配</td><td><a href="../04_cloud_native_ai_platform/12_bcm_mission_control.html#model">BCM 模型</a> · <a href="../04_cloud_native_ai_platform/13_slurm.html">Slurm</a></td><td><span class="tag new">🆕 新补</span></td></tr>
+        <tr><td>1.4</td><td>使用 BCM 应用补丁、更新固件，并在集群节点间同步软件镜像</td><td><a href="../04_cloud_native_ai_platform/12_bcm_mission_control.html#model">镜像 / 补丁</a></td><td><span class="tag new">🆕 新补</span></td></tr>
+        <tr><td>1.5</td><td>管理用户账户、角色和权限，确保安全访问</td><td><a href="../04_cloud_native_ai_platform/12_bcm_mission_control.html#aio-map">用户与权限</a></td><td><span class="tag new">🆕 新补</span></td></tr>
+        <tr><td>1.6</td><td>使用 BCM 配置和监控集群节点、DPU 和交换机的网络设置</td><td><a href="../04_cloud_native_ai_platform/12_bcm_mission_control.html#aio-map">网络设置</a> · <a href="../02_dpu_programming/01_overview.html#doca">DPU</a></td><td><span class="tag new">🆕 新补</span></td></tr>
+        <tr><td>1.7</td><td>使用 BCM 诊断和解决集群问题（作业故障、节点中断、资源瓶颈）</td><td><a href="../04_cloud_native_ai_platform/12_bcm_mission_control.html#diag">BCM 排查</a></td><td><span class="tag new">🆕 新补</span></td></tr>
+        <tr><td>1.8</td><td>使用 BCM 根据硬件或工作负载需求组织和配置计算节点类别</td><td><a href="../04_cloud_native_ai_platform/12_bcm_mission_control.html#model">节点类别</a></td><td><span class="tag new">🆕 新补</span></td></tr>
+        <tr><td>1.9</td><td>使用 BCM 维护文档并生成集群使用/性能/问题报告</td><td><a href="../04_cloud_native_ai_platform/12_bcm_mission_control.html#aio-map">文档与报告</a></td><td><span class="tag new">🆕 新补</span></td></tr>
+        <tr><td>1.10</td><td>使用 BCM 在 NVIDIA 主机上安装和初始化 Kubernetes</td><td><a href="../04_cloud_native_ai_platform/12_bcm_mission_control.html#aio-map">装 K8s</a> · <a href="../04_cloud_native_ai_platform/01_k8s_gpu.html">K8s 上跑 GPU</a></td><td><span class="tag new">🆕 新补</span></td></tr>
+        <tr><td>1.11</td><td>在 DPU ARM 上部署 DOCA 服务</td><td><a href="../02_dpu_programming/01_overview.html#doca">DPU 上的 DOCA</a></td><td><span class="tag new">🆕 新补</span></td></tr>
+        <tr><td>1.12</td><td>安装 Run:ai</td><td><a href="../04_cloud_native_ai_platform/14_runai.html#install">Run:ai 安装</a></td><td><span class="tag new">🆕 新补</span></td></tr>
+        <tr><td>1.13</td><td>安装 Slurm</td><td><a href="../04_cloud_native_ai_platform/13_slurm.html#arch">Slurm 架构</a></td><td><span class="tag new">🆕 新补</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+  <h3>域 2 · 管理 <span class="note">（考试权重 23% · 5 条）</span></h3>
+  <div class="stage" style="padding:0;overflow:auto">
+    <table class="map">
+      <thead><tr><th>#</th><th>考纲要点（中文转述）</th><th>本站对应页</th><th>状态</th></tr></thead>
+      <tbody>
+        <tr><td>2.1</td><td>管理 Slurm 集群</td><td><a href="../04_cloud_native_ai_platform/13_slurm.html#ops">Slurm 运维</a></td><td><span class="tag new">🆕 新补</span></td></tr>
+        <tr><td>2.2</td><td>描述适用于 AI 工作负载的数据中心架构</td><td><a href="../03_ai_cluster_ops/11_ai_factory_network.html#four-net">AI 数据中心网络</a> · <a href="../01_hardware_architecture/08_datacenter_facility.html">数据中心设施</a></td><td><span class="tag new">🆕 新补</span></td></tr>
+        <tr><td>2.3</td><td>管理 Run:ai</td><td><a href="../04_cloud_native_ai_platform/14_runai.html#objects">Run:ai 对象</a></td><td><span class="tag new">🆕 新补</span></td></tr>
+        <tr><td>2.4</td><td>管理 Kubernetes</td><td><a href="../04_cloud_native_ai_platform/01_k8s_gpu.html">K8s 上跑 GPU</a> · <a href="../04_cloud_native_ai_platform/09_k8s_plugin_internals.html">K8s 插件内幕</a></td><td><span class="tag ok">✅ 已有</span></td></tr>
+        <tr><td>2.5</td><td>配置 MIG</td><td><a href="../03_ai_cluster_ops/10_gpu_host_software.html#mig">MIG</a> · <a href="../04_cloud_native_ai_platform/01_k8s_gpu.html">K8s 上跑 GPU</a></td><td><span class="tag new">🆕 新补</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+  <h3>域 3 · 工作负载管理 <span class="note">（考试权重 23% · 7 条）</span></h3>
+  <div class="stage" style="padding:0;overflow:auto">
+    <table class="map">
+      <thead><tr><th>#</th><th>考纲要点（中文转述）</th><th>本站对应页</th><th>状态</th></tr></thead>
+      <tbody>
+        <tr><td>3.1</td><td>使用 Kubernetes 部署推理工作负载</td><td><a href="../04_cloud_native_ai_platform/04_lws_llmd.html">LWS / llm-d</a> · <a href="../09_inference_system/12_serving_control_plane.html">推理控制面</a></td><td><span class="tag ok">✅ 已有</span></td></tr>
+        <tr><td>3.2</td><td>使用 Run:ai 部署推理工作负载</td><td><a href="../04_cloud_native_ai_platform/14_runai.html#workload">Run:ai 推理</a></td><td><span class="tag new">🆕 新补</span></td></tr>
+        <tr><td>3.3</td><td>使用 Slurm 部署训练工作负载</td><td><a href="../04_cloud_native_ai_platform/13_slurm.html#quickstart">Slurm 上手</a></td><td><span class="tag new">🆕 新补</span></td></tr>
+        <tr><td>3.4</td><td>使用 Run:ai 部署训练工作负载</td><td><a href="../04_cloud_native_ai_platform/14_runai.html#workload">Run:ai 训练</a></td><td><span class="tag new">🆕 新补</span></td></tr>
+        <tr><td>3.5</td><td>使用系统管理工具排查故障</td><td><a href="../03_ai_cluster_ops/02_gpu_troubleshoot_sim.html">排障模拟</a> · <a href="../04_cloud_native_ai_platform/12_bcm_mission_control.html#diag">BCM 排查</a></td><td><span class="tag ok">✅ 已有</span></td></tr>
+        <tr><td>3.6</td><td>使用 Run:ai、Slurm 和 Kubernetes 在团队之间分配资源</td><td><a href="../04_cloud_native_ai_platform/14_runai.html#objects">Run:ai 配额</a> · <a href="../04_cloud_native_ai_platform/13_slurm.html#ops">Slurm 配额</a></td><td><span class="tag new">🆕 新补</span></td></tr>
+        <tr><td>3.7</td><td>从 NGC 部署容器</td><td><a href="../03_ai_cluster_ops/10_gpu_host_software.html#ngc">NGC</a></td><td><span class="tag new">🆕 新补</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+  <h3>域 4 · 故障排除和优化 <span class="note">（考试权重 23% · 6 条）</span></h3>
+  <div class="stage" style="padding:0;overflow:auto">
+    <table class="map">
+      <thead><tr><th>#</th><th>考纲要点（中文转述）</th><th>本站对应页</th><th>状态</th></tr></thead>
+      <tbody>
+        <tr><td>4.1</td><td>排查 Docker 故障</td><td><a href="../03_ai_cluster_ops/10_gpu_host_software.html#docker">Docker 排查</a></td><td><span class="tag new">🆕 新补</span></td></tr>
+        <tr><td>4.2</td><td>排查 NVLink 和 NVSwitch 系统 Fabric Manager 服务故障</td><td><a href="../03_ai_cluster_ops/09_nvswitch_fabric_manager.html#diag">Fabric Manager 排查</a></td><td><span class="tag new">🆕 新补</span></td></tr>
+        <tr><td>4.3</td><td>排查 Base Command Manager 故障</td><td><a href="../04_cloud_native_ai_platform/12_bcm_mission_control.html#diag">BCM 排查</a></td><td><span class="tag new">🆕 新补</span></td></tr>
+        <tr><td>4.4</td><td>排查 Magnum IO 组件故障</td><td><a href="../03_ai_cluster_ops/09_nvswitch_fabric_manager.html#magnum">Magnum IO</a></td><td><span class="tag new">🆕 新补</span></td></tr>
+        <tr><td>4.5</td><td>排查存储性能故障</td><td><a href="../04_cloud_native_ai_platform/05_storage.html">存储</a> · <a href="../03_ai_cluster_ops/08_server_bringup.html#storage">存储性能</a></td><td><span class="tag ok">✅ 已有</span></td></tr>
+        <tr><td>4.6</td><td>排查 NGC 部署容器故障</td><td><a href="../03_ai_cluster_ops/10_gpu_host_software.html#ngc">NGC 容器排查</a></td><td><span class="tag new">🆕 新补</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h2 id="plan">备考路线</h2>
+  <ul class="tight">
+    <li><b>域 1 安装部署（31%）</b>：04/12 BCM 与 Mission Control（含 13 条落点表）→ 04/13 Slurm → 04/14 Run:ai → 02 DPU <span class="note">→ 1.1–1.13</span></li>
+    <li><b>域 2 + 域 3（各 23%）</b>：04/13 Slurm 运维 → 04/14 Run:ai 对象与配额 → 04/04 LWS/llm-d 与 09/12 推理控制面 <span class="note">→ 2.1–2.5、3.1–3.7</span></li>
+    <li><b>域 4 排障优化（23%）</b>：04/09 NVSwitch 与 Fabric Manager（diag / magnum 两节）→ 04/12 BCM 排查 → 03/10 NGC 与 Docker 排查 <span class="note">→ 4.1–4.6</span></li>
+    <li><b>原有底子</b>：04/01 K8s 上跑 GPU、04/05 存储、04/09 K8s 插件内幕，配 03/02 排障模拟器 <span class="note">→ 2.4、4.5 等</span></li>
+  </ul>
+
+  <div class="note">📎 官方入口：<a href="https://www.nvidia.cn/training/certification/ai-operations-professional/" target="_blank" rel="noopener">AI Operations Professional · https://www.nvidia.cn/training/certification/ai-operations-professional/</a></div>
+
+  <div class="note">🔗 同系列：<a href="nca-aiio.html">NCA-AIIO</a> · <a href="ncp-aii.html">NCP-AII</a> · <a href="ncp-ain.html">NCP-AIN</a> · <a href="index.html">返回认证总览</a></div>
+
+  <h2 id="quiz">小测验</h2>
+  <div class="quiz"><p>NCP-AIO 里 BCM 的核心定位是什么？</p>
+      <button class="opt" data-ok="1" data-why="BCM 负责装机、分组、镜像、监控与接调度器，管的是节点本身。">裸金属集群的控制面</button>
+      <button class="opt" data-why="容器调度是 K8s 的事，BCM 只负责对接它。">容器集群的调度器</button>
+      <button class="opt" data-why="推理框架是 vLLM / SGLang 这类，与 BCM 无关。">GPU 推理服务框架</button>
+      <span class="verdict"></span>
+  </div>
+  <div class="quiz"><p>关于 Run:ai 与 Kubernetes 的关系，正确的是？</p>
+      <button class="opt" data-ok="1" data-why="Run:ai 基于 K8s，补 Project 配额、Queue 排队与共享。">在 K8s 之上补配额与共享</button>
+      <button class="opt" data-why="它不替代 K8s，也不做裸金属装机。">替代 K8s 的集群调度器</button>
+      <button class="opt" data-why="Run:ai 面向 K8s，Slurm 有另一套调度体系。">只给 Slurm 用的插件</button>
+      <span class="verdict"></span>
+  </div>
+
+  <div class="foot">
+    <b>延伸阅读（官方文档 / 上游硬核版）</b>
+    <ul>
+      <li><a href="https://www.nvidia.cn/training/certification/ai-operations-professional/" target="_blank" rel="noopener">NVIDIA 官方认证页 · AI Operations Professional</a></li>
+      <li><a href="https://github.com/junze-xu/NVIDIA-AI-Certification-Notes" target="_blank" rel="noopener">参考结构：NVIDIA-AI-Certification-Notes（junze-xu）</a></li>
+    </ul>
+    <div class="nav">
+      <a href="../cert/ncp-aii.html">← 上一页：NCP-AII</a>
+      <a href="../cert/ncp-ain.html">下一页：NCP-AIN →</a>
+    </div>
+  </div>
+</div>
+
+<script src="../assets/quiz.js"></script>
+<script src="../assets/nav.js"></script>
+</body>
+</html>

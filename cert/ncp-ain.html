@@ -1,0 +1,232 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NCP-AIN · AI Networking Professional 考纲逐条对照</title>
+<style>
+  :root{
+    --bg:#f6f7f9; --fg:#1a1d23; --muted:#5c6470; --card:#ffffff; --border:#e2e5ea;
+    --blue:#2563eb; --green:#059669; --orange:#d97706; --red:#dc2626; --purple:#7c3aed; --chip:#eef1f5;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{ --bg:#1b212b; --fg:#dce2ea; --muted:#9aa5b1; --card:#242c38; --border:#3b4654; --chip:#2b3440; }
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--fg);font-family:system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;line-height:1.7}
+  .wrap{max-width:1020px;margin:0 auto;padding:20px 16px 72px}
+  a{color:var(--blue)}
+  .crumbs{font-size:13px;color:var(--muted);margin-bottom:14px}
+  .crumbs a{color:var(--muted)}
+  h1{font-size:26px;margin:6px 0 4px}
+  .subtitle{color:var(--muted);margin:0 0 24px}
+  h2{font-size:19px;margin:36px 0 12px;border-left:4px solid var(--purple);padding-left:10px}
+  h3{font-size:15px;margin:20px 0 8px}
+  .stage{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:18px;margin:12px 0}
+  table{width:100%;border-collapse:collapse;font-size:13px}
+  th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--border);vertical-align:top}
+  th{color:var(--muted);font-weight:500;font-size:12px;white-space:nowrap}
+  td:first-child{font-weight:500}
+  .grid{display:grid;gap:12px;grid-template-columns:1fr}
+  @media(min-width:700px){.grid.c2{grid-template-columns:repeat(2,1fr)}.grid.c3{grid-template-columns:repeat(3,1fr)}}
+  .kcard{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:12px 14px}
+  .kcard h4{margin:0 0 6px;font-size:14px;color:var(--purple)}
+  .kcard .def{font-size:13px;margin:0 0 8px}
+  .kcard .ana{font-size:12px;color:var(--muted);border-top:1px dashed var(--border);padding-top:6px}
+  .quiz{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:14px 16px;margin:10px 0}
+  .quiz p{margin:0 0 10px;font-size:14px}
+  .opt{display:block;width:100%;text-align:left;margin:6px 0;padding:8px 12px;background:var(--card);color:var(--fg);border:1px solid var(--border);border-radius:8px;font-size:13px;cursor:pointer}
+  .opt.right{border-color:var(--green);color:var(--green)}
+  .opt.wrong{border-color:var(--red);color:var(--red)}
+  .verdict{display:block;margin-top:10px;font-size:13px;line-height:1.7}
+  .verdict.ok{color:var(--green)} .verdict.bad{color:var(--red)}
+  .foot{margin-top:36px;padding-top:14px;border-top:1px solid var(--border);font-size:13px;color:var(--muted)}
+  .foot ul{margin:6px 0;padding-left:18px}
+  .nav{display:flex;justify-content:space-between;margin-top:24px}
+  .note{font-size:12px;color:var(--muted)}
+  .tag{display:inline-block;font-size:11px;line-height:1.5;padding:1px 7px;border-radius:999px;white-space:nowrap;font-weight:600}
+  .tag.ok{background:rgba(5,150,105,.14);color:var(--green)}
+  .tag.new{background:rgba(124,58,237,.14);color:var(--purple)}
+  .tag.part{background:rgba(217,119,6,.14);color:var(--orange)}
+  .tag.no{background:rgba(100,116,139,.16);color:var(--muted)}
+  .stats{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));margin:14px 0}
+  .stat{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:10px 14px}
+  .stat b{display:block;font-size:22px;line-height:1.3}
+  .stat span{font-size:12px;color:var(--muted)}
+  .map td:first-child{width:64px;white-space:nowrap;color:var(--muted);font-size:12px;font-weight:500}
+  .map td:last-child{width:66px;white-space:nowrap}
+  .map td:nth-child(2){font-size:13px}
+  .map td a{font-size:12px}
+  .pill{display:inline-block;background:var(--chip);border-radius:6px;padding:1px 7px;font-size:12px;margin:2px 4px 2px 0;white-space:nowrap}
+  .ok{color:var(--green)} .new{color:var(--purple)} .warn{color:var(--orange)}
+  ul.tight{margin:6px 0;padding-left:20px}
+  ul.tight li{margin:4px 0}
+  pre{background:var(--chip);border-radius:8px;padding:10px 12px;overflow:auto;font-size:12.5px;line-height:1.6}
+  code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12.5px}
+
+  /* ---- 移动端适配 ---- */
+  @media(max-width:720px){
+    .wrap{padding:14px 12px 56px}
+    h1{font-size:22px}
+    h2{font-size:17px}
+    .stage{overflow-x:auto}
+    button{padding:7px 12px}
+    table{font-size:12px}
+    th,td{padding:6px 8px}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="crumbs"><a href="../index.html">← 返回课程目录</a> · 认证备考 · NCP-AIN</div>
+  <h1>NCP-AIN · AI Networking Professional 考纲逐条对照</h1>
+  <p class="subtitle">面向 AI 网络工程师：AI 工厂网络设计与优化、Spectrum 以太网、InfiniBand、K8s 集成、排障工具与自动化。 —— 保留完整考纲：23 条逐条对照本站页面，权重、缺口与新补一课不落。</p>
+
+<div class="note">📌 非官方备考整理 · 考纲要点中文转述整理自 NVIDIA 官方考试页与学习指南（版权归 NVIDIA 所有），本站不提供官方 PDF 或真题。以官方最新考纲为准。</div>
+
+  <div class="stats">
+    <div class="stat"><b>23</b><span>考纲条目（逐条覆盖）</span></div>
+    <div class="stat"><b>1</b><span>✅ 原有课程已覆盖</span></div>
+    <div class="stat"><b>22</b><span>🆕 本轮按考纲补的页</span></div>
+    <div class="stat"><b>6</b><span>考试权重域</span></div>
+  </div>
+
+  <h2 id="how">怎么用这张表</h2>
+  <ul class="tight">
+    <li><b>✅ 已有</b>：改造前本站课程就讲到了；<b>🆕 新补</b>：这轮照着考纲新写的页或新加的小节。</li>
+    <li>每一行右边能直接点进对应页面（带小节锚点）；先看权重高的域。</li>
+    <li>看完 → 去 <a href="../review.html">间隔复习</a> 刷题 → 回本页做 2 道自测检查口径。</li>
+  </ul>
+
+  <h2 id="domains">NCP-AIN 的域与权重</h2>
+  <div class="stage" style="padding:0;overflow:auto">
+    <table>
+      <thead><tr><th>域</th><th>权重</th><th>条目数</th></tr></thead>
+      <tbody>
+        <tr><td>域 1 · AI 数据中心设计与优化</td><td>5%</td><td>3</td></tr>
+        <tr><td>域 2 · NVIDIA Spectrum 网络</td><td>30%</td><td>7</td></tr>
+        <tr><td>域 3 · NVIDIA InfiniBand 网络</td><td>30%</td><td>4</td></tr>
+        <tr><td>域 4 · Kubernetes 集成</td><td>5%</td><td>2</td></tr>
+        <tr><td>域 5 · 故障排除工具</td><td>20%</td><td>5</td></tr>
+        <tr><td>域 6 · 自动化和配置</td><td>10%</td><td>2</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h2 id="map">考纲逐条对照（保留完整考纲）</h2>
+  <h3>域 1 · AI 数据中心设计与优化 <span class="note">（考试权重 5% · 3 条）</span></h3>
+  <div class="stage" style="padding:0;overflow:auto">
+    <table class="map">
+      <thead><tr><th>#</th><th>考纲要点（中文转述）</th><th>本站对应页</th><th>状态</th></tr></thead>
+      <tbody>
+        <tr><td>1.1</td><td>描述 AI 工厂网络架构及其组件 (GPU、BlueField、可扩展单元 SU、交换机)</td><td><a href="../03_ai_cluster_ops/11_ai_factory_network.html#components">AI 工厂组件</a></td><td><span class="tag new">🆕 新补</span></td></tr>
+        <tr><td>1.2</td><td>描述高性能 AI 工作负载的轨道优化拓扑结构</td><td><a href="../03_ai_cluster_ops/11_ai_factory_network.html#rail">轨道优化拓扑</a></td><td><span class="tag new">🆕 新补</span></td></tr>
+        <tr><td>1.3</td><td>描述 GPU 间的通信方式</td><td><a href="../03_ai_cluster_ops/11_ai_factory_network.html#gpu-comm">GPU 通信</a> · <a href="../01_hardware_architecture/05_nvlink.html">NVLink</a> · <a href="../03_ai_cluster_ops/04_nccl_intro.html">NCCL</a></td><td><span class="tag ok">✅ 已有</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+  <h3>域 2 · NVIDIA Spectrum 网络 <span class="note">（考试权重 30% · 7 条）</span></h3>
+  <div class="stage" style="padding:0;overflow:auto">
+    <table class="map">
+      <thead><tr><th>#</th><th>考纲要点（中文转述）</th><th>本站对应页</th><th>状态</th></tr></thead>
+      <tbody>
+        <tr><td>2.1</td><td>配置 NVIDIA Spectrum-X 交换机，支持 RoCE (RDMA over Converged Ethernet)</td><td><a href="../03_ai_cluster_ops/12_spectrum_roce.html#spectrumx">Spectrum-X</a></td><td><span class="tag new">🆕 新补</span></td></tr>
+        <tr><td>2.2</td><td>启用并验证 QoS、ECN、PFC、自适应路由、遥测</td><td><a href="../03_ai_cluster_ops/12_spectrum_roce.html#knobs">QoS / ECN / PFC</a></td><td><span class="tag new">🆕 新补</span></td></tr>
+        <tr><td>2.3</td><td>配置多租户 BGP-EVPN，实现租户工作负载隔离</td><td><a href="../03_ai_cluster_ops/12_spectrum_roce.html#evpn">BGP-EVPN 多租户</a></td><td><span class="tag new">🆕 新补</span></td></tr>
+        <tr><td>2.4</td><td>使用 NVIDIA Air 模拟网络环境并识别潜在问题</td><td><a href="../03_ai_cluster_ops/12_spectrum_roce.html#tools">NVIDIA Air</a></td><td><span class="tag new">🆕 新补</span></td></tr>
+        <tr><td>2.5</td><td>使用带内遥测和 NVIDIA What Just Happened (WJH) 诊断拥塞或丢包</td><td><a href="../03_ai_cluster_ops/12_spectrum_roce.html#tools">WJH 诊断</a></td><td><span class="tag new">🆕 新补</span></td></tr>
+        <tr><td>2.6</td><td>使用 NetQ™ 进行实时网络监控 (拥塞检测和延迟测量)</td><td><a href="../03_ai_cluster_ops/12_spectrum_roce.html#tools">NetQ 监控</a></td><td><span class="tag new">🆕 新补</span></td></tr>
+        <tr><td>2.7</td><td>安装 DOCA™ 配置 SuperNIC™ 功能</td><td><a href="../02_dpu_programming/01_overview.html#supernic">SuperNIC / DOCA</a></td><td><span class="tag new">🆕 新补</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+  <h3>域 3 · NVIDIA InfiniBand 网络 <span class="note">（考试权重 30% · 4 条）</span></h3>
+  <div class="stage" style="padding:0;overflow:auto">
+    <table class="map">
+      <thead><tr><th>#</th><th>考纲要点（中文转述）</th><th>本站对应页</th><th>状态</th></tr></thead>
+      <tbody>
+        <tr><td>3.1</td><td>执行初始配置和资源部署，包括高可用性 (HA)</td><td><a href="../03_ai_cluster_ops/13_infiniband_ufm.html#ufm">UFM 与 HA</a></td><td><span class="tag new">🆕 新补</span></td></tr>
+        <tr><td>3.2</td><td>配置分区键 (PKeys)，确保 InfiniBand 网络多租户安全</td><td><a href="../03_ai_cluster_ops/13_infiniband_ufm.html#pkey">PKey 分区</a></td><td><span class="tag new">🆕 新补</span></td></tr>
+        <tr><td>3.3</td><td>配置 QoS 和自适应路由，根据拥塞动态调整路径</td><td><a href="../03_ai_cluster_ops/13_infiniband_ufm.html#qos">QoS 与自适应路由</a></td><td><span class="tag new">🆕 新补</span></td></tr>
+        <tr><td>3.4</td><td>使用 UFM 监控 InfiniBand 链路状态和带宽利用率</td><td><a href="../03_ai_cluster_ops/13_infiniband_ufm.html#ufm">UFM 监控</a></td><td><span class="tag new">🆕 新补</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+  <h3>域 4 · Kubernetes 集成 <span class="note">（考试权重 5% · 2 条）</span></h3>
+  <div class="stage" style="padding:0;overflow:auto">
+    <table class="map">
+      <thead><tr><th>#</th><th>考纲要点（中文转述）</th><th>本站对应页</th><th>状态</th></tr></thead>
+      <tbody>
+        <tr><td>4.1</td><td>部署 NVIDIA Network Operator，管理集群中的 RDMA 接口和 InfiniBand 网络</td><td><a href="../03_ai_cluster_ops/13_infiniband_ufm.html#k8s">Network Operator</a></td><td><span class="tag new">🆕 新补</span></td></tr>
+        <tr><td>4.2</td><td>验证 NVIDIA Network Operator 功能</td><td><a href="../03_ai_cluster_ops/13_infiniband_ufm.html#k8s">验证 Operator</a></td><td><span class="tag new">🆕 新补</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+  <h3>域 5 · 故障排除工具 <span class="note">（考试权重 20% · 5 条）</span></h3>
+  <div class="stage" style="padding:0;overflow:auto">
+    <table class="map">
+      <thead><tr><th>#</th><th>考纲要点（中文转述）</th><th>本站对应页</th><th>状态</th></tr></thead>
+      <tbody>
+        <tr><td>5.1</td><td>使用 cl-resource-query 检查 Spectrum-X 环境中的资源分配</td><td><a href="../03_ai_cluster_ops/12_spectrum_roce.html#tools">cl-resource-query</a></td><td><span class="tag new">🆕 新补</span></td></tr>
+        <tr><td>5.2</td><td>使用 WJH 服务进行实时事件分析</td><td><a href="../03_ai_cluster_ops/12_spectrum_roce.html#tools">WJH 事件</a></td><td><span class="tag new">🆕 新补</span></td></tr>
+        <tr><td>5.3</td><td>验证 GPU、CPU 和存储系统之间的低延迟互连</td><td><a href="../03_ai_cluster_ops/13_infiniband_ufm.html#verify">低延迟验证</a></td><td><span class="tag new">🆕 新补</span></td></tr>
+        <tr><td>5.4</td><td>使用 UFM 系统健康功能排查 InfiniBand 故障</td><td><a href="../03_ai_cluster_ops/13_infiniband_ufm.html#ufm">UFM 健康</a></td><td><span class="tag new">🆕 新补</span></td></tr>
+        <tr><td>5.5</td><td>使用 ib_write_lat、ib_write_bw、ibping、ibstat、ibdiagnet、ibnodes、iblinkinfo 等命令排查连接故障</td><td><a href="../03_ai_cluster_ops/13_infiniband_ufm.html#cmd">ib 命令集</a></td><td><span class="tag new">🆕 新补</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+  <h3>域 6 · 自动化和配置 <span class="note">（考试权重 10% · 2 条）</span></h3>
+  <div class="stage" style="padding:0;overflow:auto">
+    <table class="map">
+      <thead><tr><th>#</th><th>考纲要点（中文转述）</th><th>本站对应页</th><th>状态</th></tr></thead>
+      <tbody>
+        <tr><td>6.1</td><td>通过 NVUE 模板管理 Spectrum-X 交换机配置</td><td><a href="../03_ai_cluster_ops/12_spectrum_roce.html#automation">NVUE 模板</a></td><td><span class="tag new">🆕 新补</span></td></tr>
+        <tr><td>6.2</td><td>写 Ansible Playbook 自动化网络设置任务（VLAN、RoCE 等）</td><td><a href="../03_ai_cluster_ops/12_spectrum_roce.html#automation">Ansible</a></td><td><span class="tag new">🆕 新补</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h2 id="plan">备考路线</h2>
+  <ul class="tight">
+    <li><b>域 1 设计与优化（5%）</b>：03/11 AI 工厂网络（四张网 / GPU 通信 / 轨道拓扑 / 组件） <span class="note">→ 1.1–1.3</span></li>
+    <li><b>域 2 Spectrum 网络（30%）</b>：03/12 Spectrum-X 与 RoCE（RoCE 参数 / ECN·PFC / EVPN / 工具 / 自动化）→ 02 DPU 的 SuperNIC 一节 <span class="note">→ 2.1–2.7</span></li>
+    <li><b>域 3 InfiniBand（30%）</b>：03/13 InfiniBand 与 UFM（UFM / PKey / QoS / 命令集） <span class="note">→ 3.1–3.4</span></li>
+    <li><b>域 4–6 补齐 35%</b>：03/13 的 #k8s（Network Operator）与 03/12 的 #tools / #automation <span class="note">→ 4.1–4.2、5.1–5.5、6.1–6.2</span></li>
+  </ul>
+
+  <div class="note">📎 官方入口：<a href="https://www.nvidia.cn/training/certification/ai-networking-professional/" target="_blank" rel="noopener">AI Networking Professional · https://www.nvidia.cn/training/certification/ai-networking-professional/</a></div>
+
+  <div class="note">🔗 同系列：<a href="nca-aiio.html">NCA-AIIO</a> · <a href="ncp-aii.html">NCP-AII</a> · <a href="ncp-aio.html">NCP-AIO</a> · <a href="index.html">返回认证总览</a></div>
+
+  <h2 id="quiz">小测验</h2>
+  <div class="quiz"><p>在 Spectrum-X 里，ECN 和 PFC 配合起来是为了？</p>
+      <button class="opt" data-ok="1" data-why="ECN 在拥塞时打标、PFC 暂停队列，两者配合做无损以太网。">用拥塞标记配合无损转发</button>
+      <button class="opt" data-why="多租户隔离靠 BGP-EVPN 与 PKey 这类机制。">提供多租户之间隔离能力</button>
+      <button class="opt" data-why="固件检查是部署验收项，与拥塞控制无关。">负责交换机固件版本升级</button>
+      <span class="verdict"></span>
+  </div>
+  <div class="quiz"><p>InfiniBand 里 PKey（分区键）主要解决什么问题？</p>
+      <button class="opt" data-ok="1" data-why="PKey 把同一子网划分成多个分区，限制跨分区通信。">分区隔离与多租户安全</button>
+      <button class="opt" data-why="自适应路由解决拥塞，和分区键不是一回事。">链路拥塞时的路由选择</button>
+      <button class="opt" data-why="固件版本靠 UFM 或批量工具管理，与 PKey 无关。">交换机固件版本管理</button>
+      <span class="verdict"></span>
+  </div>
+
+  <div class="foot">
+    <b>延伸阅读（官方文档 / 上游硬核版）</b>
+    <ul>
+      <li><a href="https://www.nvidia.cn/training/certification/ai-networking-professional/" target="_blank" rel="noopener">NVIDIA 官方认证页 · AI Networking Professional</a></li>
+      <li><a href="https://github.com/junze-xu/NVIDIA-AI-Certification-Notes" target="_blank" rel="noopener">参考结构：NVIDIA-AI-Certification-Notes（junze-xu）</a></li>
+    </ul>
+    <div class="nav">
+      <a href="../cert/ncp-aio.html">← 上一页：NCP-AIO</a>
+      <a href="../cert/index.html">下一页：认证备考总览 →</a>
+    </div>
+  </div>
+</div>
+
+<script src="../assets/quiz.js"></script>
+<script src="../assets/nav.js"></script>
+</body>
+</html>

@@ -1,0 +1,164 @@
+<style>
+.lesson{--bg: var(--bs-body-bg); --fg: var(--bs-body-color); --muted: var(--bs-secondary-color); --card: color-mix(in srgb, var(--bs-body-color) 4%, var(--bs-body-bg)); --border: var(--bs-border-color);
+    --blue: var(--td-accent); --green: var(--bs-success); --orange:#d97706; --red:#dc2626; --purple:#7c3aed; --chip: color-mix(in srgb, var(--bs-body-color) 9%, var(--bs-body-bg));}
+.lesson .stage{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:18px;margin:12px 0}
+.lesson td:first-child{font-weight:500}
+.lesson .grid{display:grid;gap:12px;grid-template-columns:1fr}
+@media(min-width:700px){
+.lesson .grid.c2{grid-template-columns:repeat(2,1fr)}
+.lesson .grid.c3{grid-template-columns:repeat(3,1fr)}
+}
+.lesson .kcard{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:12px 14px}
+.lesson .kcard h4{margin:0 0 6px;font-size:14px;color:var(--purple)}
+.lesson .kcard .def{font-size:13px;margin:0 0 8px}
+.lesson .kcard .ana{font-size:12px;color:var(--muted);border-top:1px dashed var(--border);padding-top:6px}
+.lesson .quiz{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:14px 16px;margin:10px 0}
+.lesson .quiz p{margin:0 0 10px;font-size:14px}
+.lesson .opt{display:block;width:100%;text-align:left;margin:6px 0;padding:8px 12px;background:var(--card);color:var(--fg);border:1px solid var(--border);border-radius:8px;font-size:13px;cursor:pointer}
+.lesson .opt.right{border-color:var(--green);color:var(--green)}
+.lesson .opt.wrong{border-color:var(--red);color:var(--red)}
+.lesson .verdict{display:block;margin-top:10px;font-size:13px;line-height:1.7}
+.lesson .verdict.ok{color:var(--green)}
+.lesson .verdict.bad{color:var(--red)}
+.lesson .foot{margin-top:36px;padding-top:14px;border-top:1px solid var(--border);font-size:13px;color:var(--muted)}
+.lesson .foot ul{margin:6px 0;padding-left:18px}
+.lesson .note{font-size:12px;color:var(--muted)}
+.lesson .tag{display:inline-block;font-size:11px;line-height:1.5;padding:1px 7px;border-radius:999px;white-space:nowrap;font-weight:600}
+.lesson .tag.ok{background:rgba(5,150,105,.14);color:var(--green)}
+.lesson .tag.new{background:rgba(124,58,237,.14);color:var(--purple)}
+.lesson .tag.part{background:rgba(217,119,6,.14);color:var(--orange)}
+.lesson .tag.no{background:rgba(100,116,139,.16);color:var(--muted)}
+.lesson .stats{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));margin:14px 0}
+.lesson .stat{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:10px 14px}
+.lesson .stat b{display:block;font-size:22px;line-height:1.3}
+.lesson .stat span{font-size:12px;color:var(--muted)}
+.lesson .map td:first-child{width:64px;white-space:nowrap;color:var(--muted);font-size:12px;font-weight:500}
+.lesson .map td:last-child{width:66px;white-space:nowrap}
+.lesson .map td:nth-child(2){font-size:13px}
+.lesson .map td a{font-size:12px}
+.lesson .pill{display:inline-block;background:var(--chip);border-radius:6px;padding:1px 7px;font-size:12px;margin:2px 4px 2px 0;white-space:nowrap}
+.lesson .ok{color:var(--green)}
+.lesson .new{color:var(--purple)}
+.lesson .warn{color:var(--orange)}
+.lesson ul.tight{margin:6px 0;padding-left:20px}
+.lesson ul.tight li{margin:4px 0}
+@media(max-width:720px){
+.lesson .stage{overflow-x:auto}
+.lesson button{padding:7px 12px}
+}
+</style>
+<div class="wrap">
+
+<div class="note">📌 认证考纲落点：<b>NCP-AII 3.2 / 3.4–3.7 / 2.2</b> · <b>NCP-AIO 4.1 / 4.6 / 2.5</b>。对照表见 <a href="/cert/ncp-aii/">NCP-AII</a> 与 <a href="/cert/ncp-aio/">NCP-AIO</a>。</div>
+
+  <h2 id="order">一、一台 GPU 主机的安装顺序</h2>
+  <div class="stage" style="padding:0;overflow:auto">
+    <table>
+      <thead><tr><th>#</th><th>步骤</th><th>关键点</th></tr></thead>
+      <tbody>
+        <tr><td>1</td><td>操作系统</td><td>Ubuntu LTS 或厂商验证过的 DGX OS；内核与头文件（<code>linux-headers-$(uname -r)</code>）</td></tr>
+        <tr><td>2</td><td>GPU 驱动</td><td><code>.run</code> 包或系统源；装完 <code>nvidia-smi</code> 能出表</td></tr>
+        <tr><td>3</td><td>Fabric Manager</td><td>与驱动<b>同版本</b>，见 <a href="/03_ai_cluster_ops/09_nvswitch_fabric_manager/">NVSwitch 服务面</a></td></tr>
+        <tr><td>4</td><td>容器运行时与工具包</td><td>Docker / containerd + NVIDIA Container Toolkit</td></tr>
+        <tr><td>5</td><td>DCGM</td><td><code>dcgmi</code> / dcgm-exporter，监控与诊断都靠它</td></tr>
+        <tr><td>6</td><td>NGC CLI</td><td>拉官方容器镜像（可选项 CUDA Toolkit / cuDNN）</td></tr>
+        <tr><td>7</td><td>验证</td><td>一条 <code>docker run --gpus all</code> 跑通 <code>nvidia-smi</code></td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h2 id="driver">二、驱动：装、查、升级、卸载</h2>
+  <ul class="tight">
+    <li><code>nvidia-smi</code> 表头右上角的数字就是驱动版本；表头里的 "CUDA Version" 是<b>驱动支持的最高 CUDA</b>，不是已安装的 CUDA。</li>
+    <li>禁用 nouveau：<code>/etc/modprobe.d/blacklist-nouveau.conf</code> 写入 blacklist，重建 initramfs。</li>
+    <li>升级前：停掉所有用 GPU 的进程（<code>fuser -v /dev/nvidia*</code>），停 Fabric Manager，驱动和 fabricmanager 一起升。</li>
+    <li>升级后不对：<code>nvidia-bug-report.sh</code> 收集现场；回滚装旧版本包。</li>
+    <li>卸载：包管理装的就 <code>apt purge</code> 相关包；<code>.run</code> 装的用 <code>nvidia-uninstall</code>。</li>
+  </ul>
+
+  <h2 id="toolkit">三、NVIDIA 容器工具包：让 Docker 看见 GPU（3.5 / 3.6）</h2>
+  <pre><code># 1) 装工具包（按官方仓库源安装 nvidia-container-toolkit）
+# 2) 配置 Docker 使用 NVIDIA 运行时
+nvidia-ctk runtime configure --runtime=docker
+systemctl restart docker
+
+# 3) 验证：容器里能跑 nvidia-smi 就是通了
+docker run --rm --gpus all nvidia/cuda:12.4.0-base-ubuntu22.04 nvidia-smi
+
+# 只给第 0 张卡
+docker run --rm --gpus '"device=0"' nvidia/cuda:12.4.0-base-ubuntu22.04 nvidia-smi</code></pre>
+  <ul class="tight">
+    <li>原理：设备插件 / 运行时 Hook（或 CDI 设备注入）把 <code>/dev/nvidia*</code> 与驱动库挂进容器。</li>
+    <li>报 "could not select device driver" → 工具包没装，或 <code>daemon.json</code> 没配 nvidia runtime，或没重启 docker。</li>
+    <li><code>docker info | grep -i runtime</code> 应能看到 nvidia。</li>
+  </ul>
+
+  <h2 id="docker">四、Docker 故障排查（NCP-AIO 4.1）</h2>
+  <div class="stage" style="padding:0;overflow:auto">
+    <table>
+      <thead><tr><th>现象</th><th>常见原因</th><th>处理</th></tr></thead>
+      <tbody>
+        <tr><td>容器起不来，daemon 报错</td><td><code>/etc/docker/daemon.json</code> 写坏</td><td>检查 JSON 语法与 runtime 名</td></tr>
+        <tr><td>容器里看不到 GPU</td><td>没带 <code>--gpus</code>，或工具包没配</td><td>补参数，重跑 <code>nvidia-ctk</code> 配置</td></tr>
+        <tr><td>偶尔 GPU 分配失败</td><td>卡被别的容器占着</td><td><code>nvidia-smi</code> 看进程，换卡或等释放</td></tr>
+        <tr><td>GPU 卡死、容器杀不掉</td><td>驱动卡死或旧容器残留</td><td>清残留容器，必要时复位/重启节点（先排空）</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h2 id="mig">五、配置 MIG（2.2 / 2.5）</h2>
+  <ul class="tight">
+    <li>开启 MIG 模式：<code>nvidia-smi -mig 1</code>（需要 root，部分卡要重启）；关闭 <code>nvidia-smi -mig 0</code>。</li>
+    <li>创建 GPU 实例（GI）与计算实例（CI）：<code>nvidia-smi mig -cgi &lt;profile&gt; -C</code>；查看可用 profile：<code>nvidia-smi mig -lgip</code>。</li>
+    <li>查看与清理：<code>nvidia-smi mig -lgi</code> / <code>nvidia-smi mig -lci</code> / <code>nvidia-smi mig -dci</code> / <code>nvidia-smi mig -dgi</code>。</li>
+    <li>上限：A100 / H100 / H200 / B200 最多 <b>7</b> 个 MIG 实例（A30 为 4）；MIG 提供显存与故障隔离，时间分片则没有。</li>
+    <li>K8s 里用 MIG：靠 NVIDIA GPU Operator 的 MIG Manager + device plugin 上报 <code>nvidia.com/mig-*</code> 资源。见 <a href="/04_cloud_native_ai_platform/01_k8s_gpu/">K8s 上跑 GPU</a>。</li>
+  </ul>
+
+  <h2 id="doca">六、DOCA 驱动与 BlueField（3.4）</h2>
+  <ul class="tight">
+    <li>Host 侧装 DOCA / OFED 驱动栈（mlx5），<code>ofed_info -s</code> 查版本；<code>ibstat</code> 看端口状态。</li>
+    <li>DPU 侧是独立的 Arm Linux：DOCA 服务以容器形式跑在那里（见 <a href="/02_dpu_programming/01_overview/#doca">DPU / BlueField 一页通</a>）。</li>
+    <li>升级/卸载：与驱动同源包一起管理；BlueField 的固件用 <code>mlxfwmanager</code>。</li>
+  </ul>
+
+  <h2 id="ngc">七、NGC CLI 与 NGC 容器（3.7 / NCP-AIO 3.7 / 4.6）</h2>
+  <pre><code>ngc config set                       # 输入 API key 与 org
+ngc registry image list nvidia/pytorch --show-tags | head
+docker login nvcr.io                 # 用户名 $oauthtoken，密码是 API key
+docker pull nvcr.io/nvidia/pytorch:24.07-py3
+docker run --rm --gpus all -v $(pwd):/workspace nvcr.io/nvidia/pytorch:24.07-py3 nvidia-smi</code></pre>
+  <ul class="tight">
+    <li>NGC 是 NVIDIA 的镜像 / 模型 / 资源仓库，容器镜像地址是 <code>nvcr.io</code>。</li>
+    <li>拉取失败：409/401 多半是没 <code>docker login nvcr.io</code> 或 API key 过期；超时先查代理与 <code>/etc/docker/daemon.json</code> 的 proxy 配置。</li>
+    <li>容器里 CUDA 版本看 <code>nvcc --version</code>；驱动永远用宿主机那层，镜像不带驱动。</li>
+  </ul>
+
+  <h2 id="quiz">小测验</h2>
+  <div class="quiz"><p>Q1 · 升级 GPU 驱动时，Fabric Manager 应该怎么处理？</p>
+      <button class="opt" data-ok="1" data-why="Fabric Manager 与驱动版本不一致是最常见的 NVLink 故障来源。">必须升到同一版本</button>
+      <button class="opt" data-why="版本不匹配会导致 NVLink fabric 起不来。">可以任意混搭版本</button>
+      <button class="opt" data-why="没有"差一版也行"的说法，必须对齐版本。">只需保持相差一版</button>
+      <span class="verdict"></span>
+  </div>
+  <div class="quiz"><p>Q2 · 在 Docker 里用 GPU，必须先装下列哪一项？</p>
+      <button class="opt" data-ok="1" data-why="nvidia-container-toolkit 把驱动与设备挂进容器。">NVIDIA 容器工具包</button>
+      <button class="opt" data-why="那是 K8s 集群里的事，单机 Docker 用不到。">K8s 的设备插件框架</button>
+      <button class="opt" data-why="nvcc 用来编译算子，不是 Docker 看见 GPU 的前提。">CUDA 的编译工具链</button>
+      <span class="verdict"></span>
+  </div>
+  <div class="quiz"><p>Q3 · A100 / H100 一块卡最多能切多少个 MIG 实例？</p>
+      <button class="opt" data-ok="1" data-why="旗舰卡最多 7 个 MIG 实例（A30 是 4 个）。">7 个</button>
+      <button class="opt" data-why="8 是 GPU 卡的数量级，不是 MIG 上限。">8 个</button>
+      <button class="opt" data-why="4 个是 A30 的上限，A100/H100 是 7 个。">4 个</button>
+      <span class="verdict"></span>
+  </div>
+
+  <div class="foot">
+    <b>延伸阅读（官方文档 / 上游硬核版）</b>
+    <ul>
+      <li><a href="https://github.com/ForceInjection/AI-fundamentals/blob/main/04_cloud_native_ai_platform/k8s/01_nvidia_container_toolkit_analysis.md" target="_blank" rel="noopener">NVIDIA Container Toolkit 剖析（上游）</a></li>
+      <li><a href="https://github.com/ForceInjection/AI-fundamentals/blob/main/01_hardware_architecture/nvidia/mig_hands_on.md" target="_blank" rel="noopener">MIG 实操（上游）</a></li>
+    </ul>
+  </div>
+</div>

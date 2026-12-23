@@ -49,6 +49,16 @@
 | 加餐 | **MLOps 工作流** —— 五节点 DAG 点击讲解 · 组件地图 · 最小闭环 | [04_cloud_native_ai_platform/08_mlops_workflow](https://fadewalk.github.io/ai-infra-visual-course/04_cloud_native_ai_platform/08_mlops_workflow/) |
 | 加餐 | **多模态基础设施** —— 分辨率/帧数 token 暴涨计算器 · DiT 三块优化 · VLM/语音/存储瓶颈 | [12_video_generation/02_multimodal_infra](https://fadewalk.github.io/ai-infra-visual-course/12_video_generation/02_multimodal_infra/) |
 | 实操 | **端到端 Capstone** —— 三条可验收项目线（7B 上线 / 多租户 GPU 平台 / 生产级 RAG·Agent）· 勾选进度本机保存 | [capstone](https://fadewalk.github.io/ai-infra-visual-course/capstone/) |
+| 认证 | **认证备考总览** —— 四门 NVIDIA 认证（NCA-AIIO / NCP-AII / NCP-AIO / NCP-AIN）· 115 条考纲逐条对照本站页面 | [cert](https://fadewalk.github.io/ai-infra-visual-course/cert/) |
+| 认证 | **NCA-AIIO 考纲对照** —— AI Infrastructure and Operations Associate · 3 域 22 条 | [cert/nca-aiio](https://fadewalk.github.io/ai-infra-visual-course/cert/nca-aiio/) |
+| 认证 | **NCP-AII 考纲对照** —— AI Infrastructure Professional · 5 域 39 条 | [cert/ncp-aii](https://fadewalk.github.io/ai-infra-visual-course/cert/ncp-aii/) |
+| 认证 | **NCP-AIO 考纲对照** —— AI Operations Professional · 4 域 31 条 | [cert/ncp-aio](https://fadewalk.github.io/ai-infra-visual-course/cert/ncp-aio/) |
+| 认证 | **NCP-AIN 考纲对照** —— AI Networking Professional · 6 域 23 条 | [cert/ncp-ain](https://fadewalk.github.io/ai-infra-visual-course/cert/ncp-ain/) |
+| 加餐 | **NVIDIA 软件栈与解决方案地图** · **数据中心供电、散热与部署形态** | [01/07](https://fadewalk.github.io/ai-infra-visual-course/01_hardware_architecture/07_nvidia_stack/) · [01/08](https://fadewalk.github.io/ai-infra-visual-course/01_hardware_architecture/08_datacenter_facility/) |
+| 加餐 | **DPU / BlueField 一页通** —— 三种形态 · DOCA · SuperNIC | [02_dpu_programming/01_overview](https://fadewalk.github.io/ai-infra-visual-course/02_dpu_programming/01_overview/) |
+| 加餐 | **AI 服务器上架到验收** · **NVSwitch 与 Fabric Manager** · **GPU 主机软件安装** | [03/08](https://fadewalk.github.io/ai-infra-visual-course/03_ai_cluster_ops/08_server_bringup/) · [03/09](https://fadewalk.github.io/ai-infra-visual-course/03_ai_cluster_ops/09_nvswitch_fabric_manager/) · [03/10](https://fadewalk.github.io/ai-infra-visual-course/03_ai_cluster_ops/10_gpu_host_software/) |
+| 加餐 | **AI 工厂网络** · **Spectrum-X 与 RoCE 调优** · **InfiniBand 与 UFM** | [03/11](https://fadewalk.github.io/ai-infra-visual-course/03_ai_cluster_ops/11_ai_factory_network/) · [03/12](https://fadewalk.github.io/ai-infra-visual-course/03_ai_cluster_ops/12_spectrum_roce/) · [03/13](https://fadewalk.github.io/ai-infra-visual-course/03_ai_cluster_ops/13_infiniband_ufm/) |
+| 加餐 | **BCM 与 Mission Control** · **Slurm 一页通** · **Run:ai 一页通** | [04/12](https://fadewalk.github.io/ai-infra-visual-course/04_cloud_native_ai_platform/12_bcm_mission_control/) · [04/13](https://fadewalk.github.io/ai-infra-visual-course/04_cloud_native_ai_platform/13_slurm/) · [04/14](https://fadewalk.github.io/ai-infra-visual-course/04_cloud_native_ai_platform/14_runai/) |
 
 完整 1:1 课程目录（含全部章节的制作状态）见 [index](https://fadewalk.github.io/ai-infra-visual-course/)。
 
@@ -74,7 +84,8 @@ tools/gen_changelog.py     生成 hugo/content/changelog/{index.md,body.txt}
 tools/check_quizzes.py     测验体检：选项长度、正确项位置、data-why 覆盖率（--core 只查 14 节核心课）
 tools/build_review_bank.py 把全站测验抽成 review.html 的内嵌题库（--check 供 CI）
 QUIZ-STYLE.md              测验设计规范（选项等长、位置轮换、每题一句解释）
-review.html                间隔复习：156 题按 10 分钟→30 天抽题，跨章节混排
+review.html                间隔复习：200 题按 10 分钟→30 天抽题，跨章节混排
+cert/                      认证备考：4 门 NVIDIA 认证、115 条考纲逐条对照（index + 4 门）
 hugo/                  Hugo 源站：hugo.yaml、layouts、assets/css/project.css、data/home/zh.yaml
 ```
 

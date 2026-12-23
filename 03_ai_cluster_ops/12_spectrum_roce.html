@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>加餐 · Spectrum-X 与 RoCE 调优：ECN、PFC 与自适应路由</title>
+<style>
+  :root{
+    --bg:#f6f7f9; --fg:#1a1d23; --muted:#5c6470; --card:#ffffff; --border:#e2e5ea;
+    --blue:#2563eb; --green:#059669; --orange:#d97706; --red:#dc2626; --purple:#7c3aed; --chip:#eef1f5;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{ --bg:#1b212b; --fg:#dce2ea; --muted:#9aa5b1; --card:#242c38; --border:#3b4654; --chip:#2b3440; }
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--fg);font-family:system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;line-height:1.7}
+  .wrap{max-width:1020px;margin:0 auto;padding:20px 16px 72px}
+  a{color:var(--blue)}
+  .crumbs{font-size:13px;color:var(--muted);margin-bottom:14px}
+  .crumbs a{color:var(--muted)}
+  h1{font-size:26px;margin:6px 0 4px}
+  .subtitle{color:var(--muted);margin:0 0 24px}
+  h2{font-size:19px;margin:36px 0 12px;border-left:4px solid var(--purple);padding-left:10px}
+  h3{font-size:15px;margin:20px 0 8px}
+  .stage{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:18px;margin:12px 0}
+  table{width:100%;border-collapse:collapse;font-size:13px}
+  th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--border);vertical-align:top}
+  th{color:var(--muted);font-weight:500;font-size:12px;white-space:nowrap}
+  td:first-child{font-weight:500}
+  .grid{display:grid;gap:12px;grid-template-columns:1fr}
+  @media(min-width:700px){.grid.c2{grid-template-columns:repeat(2,1fr)}.grid.c3{grid-template-columns:repeat(3,1fr)}}
+  .kcard{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:12px 14px}
+  .kcard h4{margin:0 0 6px;font-size:14px;color:var(--purple)}
+  .kcard .def{font-size:13px;margin:0 0 8px}
+  .kcard .ana{font-size:12px;color:var(--muted);border-top:1px dashed var(--border);padding-top:6px}
+  .quiz{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:14px 16px;margin:10px 0}
+  .quiz p{margin:0 0 10px;font-size:14px}
+  .opt{display:block;width:100%;text-align:left;margin:6px 0;padding:8px 12px;background:var(--card);color:var(--fg);border:1px solid var(--border);border-radius:8px;font-size:13px;cursor:pointer}
+  .opt.right{border-color:var(--green);color:var(--green)}
+  .opt.wrong{border-color:var(--red);color:var(--red)}
+  .verdict{display:block;margin-top:10px;font-size:13px;line-height:1.7}
+  .verdict.ok{color:var(--green)} .verdict.bad{color:var(--red)}
+  .foot{margin-top:36px;padding-top:14px;border-top:1px solid var(--border);font-size:13px;color:var(--muted)}
+  .foot ul{margin:6px 0;padding-left:18px}
+  .nav{display:flex;justify-content:space-between;margin-top:24px}
+  .note{font-size:12px;color:var(--muted)}
+  .tag{display:inline-block;font-size:11px;line-height:1.5;padding:1px 7px;border-radius:999px;white-space:nowrap;font-weight:600}
+  .tag.ok{background:rgba(5,150,105,.14);color:var(--green)}
+  .tag.new{background:rgba(124,58,237,.14);color:var(--purple)}
+  .tag.part{background:rgba(217,119,6,.14);color:var(--orange)}
+  .tag.no{background:rgba(100,116,139,.16);color:var(--muted)}
+  .stats{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));margin:14px 0}
+  .stat{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:10px 14px}
+  .stat b{display:block;font-size:22px;line-height:1.3}
+  .stat span{font-size:12px;color:var(--muted)}
+  .map td:first-child{width:64px;white-space:nowrap;color:var(--muted);font-size:12px;font-weight:500}
+  .map td:last-child{width:66px;white-space:nowrap}
+  .map td:nth-child(2){font-size:13px}
+  .map td a{font-size:12px}
+  .pill{display:inline-block;background:var(--chip);border-radius:6px;padding:1px 7px;font-size:12px;margin:2px 4px 2px 0;white-space:nowrap}
+  .ok{color:var(--green)} .new{color:var(--purple)} .warn{color:var(--orange)}
+  ul.tight{margin:6px 0;padding-left:20px}
+  ul.tight li{margin:4px 0}
+  pre{background:var(--chip);border-radius:8px;padding:10px 12px;overflow:auto;font-size:12.5px;line-height:1.6}
+  code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12.5px}
+
+  /* ---- 移动端适配 ---- */
+  @media(max-width:720px){
+    .wrap{padding:14px 12px 56px}
+    h1{font-size:22px}
+    h2{font-size:17px}
+    .stage{overflow-x:auto}
+    button{padding:7px 12px}
+    table{font-size:12px}
+    th,td{padding:6px 8px}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="crumbs"><a href="../index.html">← 返回课程目录</a> · 03 AI 集群运维 · 认证补全 · 网络主线</div>
+  <h1>加餐 · Spectrum-X 与 RoCE 调优：ECN、PFC 与自适应路由</h1>
+  <p class="subtitle">以太网要跑到 IB 的活：无损网、拥塞控制、多租户与自动化，NCP-AIN 域 2 与域 6 的落点页。</p>
+
+<div class="note">📌 认证考纲落点：<b>NCP-AIN 域 2（2.1–2.7）与域 6（6.1–6.2）</b>、域 5 的 5.1 / 5.2。对照表见 <a href="../cert/ncp-ain.html">NCP-AIN 考纲覆盖页</a>。</div>
+
+  <h2 id="roce">一、RoCE 是什么：让以太网跑出 IB 的活</h2>
+  <ul class="tight">
+    <li>RoCE = RDMA over Converged Ethernet：在以太网上做 RDMA（网卡直接读写远端内存 / 显存，不经过对方 CPU）。</li>
+    <li>以太网天生"允许丢包"，而 RDMA 的集合通信极怕丢包——<b>丢一点，吞吐掉一大截</b>。所以 AI 以太网的活核心就一句：<b>把以太网变成无损网</b>。</li>
+    <li>Spectrum-X = Spectrum-4 交换机 + BlueField-3 SuperNIC 协同：从网卡端到交换网络一起做拥塞控制与调度。</li>
+  </ul>
+
+  <h2 id="knobs">二、五个开关：QoS、ECN、PFC、自适应路由、遥测（2.2）</h2>
+  <div class="stage" style="padding:0;overflow:auto">
+    <table>
+      <thead><tr><th>机制</th><th>解决什么</th><th>配错的后果</th></tr></thead>
+      <tbody>
+        <tr><td>PFC（按优先级流控）</td><td>拥塞时按队列发"暂停"帧，保住无损</td><td>PFC 风暴 / 死锁，整网停摆</td></tr>
+        <tr><td>ECN（明确拥塞通知）</td><td>交换机在队列积压时打标记，端点（DCQCN）主动降速</td><td>阈值太低伤吞吐，太高没人在乎</td></tr>
+        <tr><td>QoS（优先级 / 队列）</td><td>把 GPU 流量放进无损队列，其他流量分开</td><td>业务流量混进无损队列，互相拖累</td></tr>
+        <tr><td>自适应路由</td><td>包级挑"最闲"的路径，不再死守静态哈希</td><td>关闭后热点链路拥塞、其他链路闲</td></tr>
+        <tr><td>遥测（WJH / NetQ）</td><td>带内采集每跳队列与延迟，出事能回放</td><td>没开遥测就只剩"看总带宽"的盲区</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="note">端点侧要配合：DSCP 标记流量 → 交换机按 DSCP 映射到队列 → 无损队列开 PFC + ECN → 网卡（SuperNIC）做 DCQCN 降速。链路两头都要配，缺一头就白搭。</p>
+
+  <h2 id="spectrumx">三、Spectrum-X（2.1 / 2.7）</h2>
+  <ul class="tight">
+    <li>硬件组合：Spectrum-4 交换机 + BlueField-3 SuperNIC（DPU 的网络加速模式）+ 配套光模块线缆。</li>
+    <li>配置路径：交换机侧用 NVUE 统一配 RoCE（PFC / ECN / 队列 / 路由），网卡侧用 DOCA 配 SuperNIC（RoCE 速率、队列、遥测）。</li>
+    <li>验证思路：看吞吐是否逼近线速（AI 场景目标 90%+），看 ECN 标记与 PFC 暂停计数是否异常增长，看每条链路是否均衡。</li>
+  </ul>
+
+  <h2 id="evpn">四、多租户 BGP-EVPN（2.3）</h2>
+  <ul class="tight">
+    <li>实现方式：EVPN 做控制面（MP-BGP 广播 MAC/IP 可达性），VXLAN 做数据面封装，每租户一个 VRF / VNI。</li>
+    <li>隔离效果：租户 A 的虚拟机 / 容器流量只能在 A 的 VNI 里转发，租户之间默认不可达。</li>
+    <li>与计算网的关系：训练网（rail）大多给单一租户或独占；多租户隔离更多出现在管理面与通用以太网。</li>
+  </ul>
+
+  <h2 id="tools">五、五件排障工具（2.4 / 2.5 / 2.6 / 5.1 / 5.2）</h2>
+  <div class="stage" style="padding:0;overflow:auto">
+    <table>
+      <thead><tr><th>工具</th><th>干什么</th><th>什么时候用</th></tr></thead>
+      <tbody>
+        <tr><td>NVIDIA Air</td><td>云端网络仿真 / 数字孪生：先模拟再上线</td><td>变更前演练、新人练手（2.4）</td></tr>
+        <tr><td>WJH（What Just Happened）</td><td>带内遥测的实时事件流：谁丢包、在哪一跳、因为什么</td><td>丢包 / 拥塞现场（2.5、5.2）</td></tr>
+        <tr><td>NetQ</td><td>网络可观测平台：实时监控、拥塞检测、延迟测量</td><td>日常巡检与趋势（2.6）</td></tr>
+        <tr><td>cl-resource-query</td><td>查交换机上的 ACL / 路由 / 队列资源占用</td><td>资源告警、配置失败（5.1）</td></tr>
+        <tr><td>NVUE</td><td>交换机的声明式 CLI 与配置模板</td><td>配置、模板复用、回滚（6.1）</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h2 id="automation">六、自动化：NVUE 模板与 Ansible（6.1 / 6.2）</h2>
+  <pre><code># NVUE：声明式看状态、改配置、确认后生效
+nv show interface
+nv set interface swp1-8 router tcp ipv4 ...
+nv config apply
+
+# Ansible：inventory + playbook，一套任务打全网交换机
+ansible-playbook -i inventory.ini roce-setup.yml --check   # 先 dry-run
+# roce-setup.yml：创建 VLAN、配网关、开 RoCE 的 PFC/ECN、写回配置</code></pre>
+  <ul class="tight">
+    <li>NVUE 的好处：命令可读、可导出模板、<code>nv config apply</code> 前能看差异（比"一条条敲 show/conf t"更安全）。</li>
+    <li>Ansible Playbook 用 <code>--check</code> 先演练再落地；变量按 rail / 机房分组，别把 IP 写死在任务里。</li>
+    <li>常见任务：VLAN、网关、RoCE 的 PFC/ECN 配置、NTP、补丁检查。</li>
+  </ul>
+
+  <h2 id="quiz">小测验</h2>
+  <div class="quiz"><p>Q1 · RoCE 要变成"无损网"，PFC 和 ECN 分别管什么？</p>
+      <button class="opt" data-ok="1" data-why="PFC 发暂停帧兜底，ECN 打标记让端侧主动降速。">PFC 冻结队列，ECN 提前降速</button>
+      <button class="opt" data-why="正好说反了，PFC 是暂停，ECN 是标记。">PFC 打标记降速，ECN 暂停队列</button>
+      <button class="opt" data-why="这两个都不是路由或加密机制。">PFC 做路由，ECN 做加解密</button>
+      <span class="verdict"></span>
+  </div>
+  <div class="quiz"><p>Q2 · WJH（What Just Happened）主要解决什么问题？</p>
+      <button class="opt" data-ok="1" data-why="WJH 基于带内遥测，回放式诊断拥塞与丢包。">带内实时告诉你哪丢包</button>
+      <button class="opt" data-why="显存由 K8s/调度器分配，与 WJH 无关。">自动为GPU分配显存</button>
+      <button class="opt" data-why="加密不是 WJH 的职责。">加密交换机之间的流量</button>
+      <span class="verdict"></span>
+  </div>
+  <div class="quiz"><p>Q3 · Spectrum-X 要配 RoCE，交换机侧与网卡侧分别用什么？</p>
+      <button class="opt" data-ok="1" data-why="NVUE 管交换机，DOCA 配 BlueField SuperNIC。">NVUE 配交换机、DOCA 配网卡</button>
+      <button class="opt" data-why="两边工具对调说反了。">NVUE 配网卡、DOCA 配交换机</button>
+      <button class="opt" data-why="ipmitool 管 BMC，不管交换机配置。">两边都用 ipmitool 来配</button>
+      <span class="verdict"></span>
+  </div>
+
+  <div class="foot">
+    <b>延伸阅读（官方文档 / 上游硬核版）</b>
+    <ul>
+      <li><a href="https://github.com/ForceInjection/AI-fundamentals/blob/main/03_ai_cluster_ops/02_infiniband/02_ethernet_ai_networks.md" target="_blank" rel="noopener">以太网 AI 网络（上游）</a></li>
+      <li><a href="https://www.nvidia.cn/networking/spectrumx/" target="_blank" rel="noopener">NVIDIA Spectrum-X 官方页</a></li>
+    </ul>
+    <div class="nav">
+      <a href="../03_ai_cluster_ops/11_ai_factory_network.html">← 上一页：AI 工厂网络</a>
+      <a href="../03_ai_cluster_ops/13_infiniband_ufm.html">下一页：InfiniBand 运维与排障 →</a>
+    </div>
+  </div>
+</div>
+
+<script src="../assets/quiz.js"></script>
+<script src="../assets/nav.js"></script>
+</body>
+</html>

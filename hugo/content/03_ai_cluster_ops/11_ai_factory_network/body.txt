@@ -1,0 +1,120 @@
+<style>
+.lesson{--bg: var(--bs-body-bg); --fg: var(--bs-body-color); --muted: var(--bs-secondary-color); --card: color-mix(in srgb, var(--bs-body-color) 4%, var(--bs-body-bg)); --border: var(--bs-border-color);
+    --blue: var(--td-accent); --green: var(--bs-success); --orange:#d97706; --red:#dc2626; --purple:#7c3aed; --chip: color-mix(in srgb, var(--bs-body-color) 9%, var(--bs-body-bg));}
+.lesson .stage{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:18px;margin:12px 0}
+.lesson td:first-child{font-weight:500}
+.lesson .grid{display:grid;gap:12px;grid-template-columns:1fr}
+@media(min-width:700px){
+.lesson .grid.c2{grid-template-columns:repeat(2,1fr)}
+.lesson .grid.c3{grid-template-columns:repeat(3,1fr)}
+}
+.lesson .kcard{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:12px 14px}
+.lesson .kcard h4{margin:0 0 6px;font-size:14px;color:var(--purple)}
+.lesson .kcard .def{font-size:13px;margin:0 0 8px}
+.lesson .kcard .ana{font-size:12px;color:var(--muted);border-top:1px dashed var(--border);padding-top:6px}
+.lesson .quiz{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:14px 16px;margin:10px 0}
+.lesson .quiz p{margin:0 0 10px;font-size:14px}
+.lesson .opt{display:block;width:100%;text-align:left;margin:6px 0;padding:8px 12px;background:var(--card);color:var(--fg);border:1px solid var(--border);border-radius:8px;font-size:13px;cursor:pointer}
+.lesson .opt.right{border-color:var(--green);color:var(--green)}
+.lesson .opt.wrong{border-color:var(--red);color:var(--red)}
+.lesson .verdict{display:block;margin-top:10px;font-size:13px;line-height:1.7}
+.lesson .verdict.ok{color:var(--green)}
+.lesson .verdict.bad{color:var(--red)}
+.lesson .foot{margin-top:36px;padding-top:14px;border-top:1px solid var(--border);font-size:13px;color:var(--muted)}
+.lesson .foot ul{margin:6px 0;padding-left:18px}
+.lesson .note{font-size:12px;color:var(--muted)}
+.lesson .tag{display:inline-block;font-size:11px;line-height:1.5;padding:1px 7px;border-radius:999px;white-space:nowrap;font-weight:600}
+.lesson .tag.ok{background:rgba(5,150,105,.14);color:var(--green)}
+.lesson .tag.new{background:rgba(124,58,237,.14);color:var(--purple)}
+.lesson .tag.part{background:rgba(217,119,6,.14);color:var(--orange)}
+.lesson .tag.no{background:rgba(100,116,139,.16);color:var(--muted)}
+.lesson .stats{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));margin:14px 0}
+.lesson .stat{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:10px 14px}
+.lesson .stat b{display:block;font-size:22px;line-height:1.3}
+.lesson .stat span{font-size:12px;color:var(--muted)}
+.lesson .map td:first-child{width:64px;white-space:nowrap;color:var(--muted);font-size:12px;font-weight:500}
+.lesson .map td:last-child{width:66px;white-space:nowrap}
+.lesson .map td:nth-child(2){font-size:13px}
+.lesson .map td a{font-size:12px}
+.lesson .pill{display:inline-block;background:var(--chip);border-radius:6px;padding:1px 7px;font-size:12px;margin:2px 4px 2px 0;white-space:nowrap}
+.lesson .ok{color:var(--green)}
+.lesson .new{color:var(--purple)}
+.lesson .warn{color:var(--orange)}
+.lesson ul.tight{margin:6px 0;padding-left:20px}
+.lesson ul.tight li{margin:4px 0}
+@media(max-width:720px){
+.lesson .stage{overflow-x:auto}
+.lesson button{padding:7px 12px}
+}
+</style>
+<div class="wrap">
+
+<div class="note">📌 认证考纲落点：<b>NCP-AIN 1.1 / 1.2 / 1.3</b> · <b>NCA-AIIO 2.2 / 2.7 / 2.9</b>。对照表见 <a href="/cert/ncp-ain/">NCP-AIN</a> 与 <a href="/cert/nca-aiio/">NCA-AIIO</a>。</div>
+
+  <h2 id="four-net">一、AI 工厂里的四张网</h2>
+  <div class="stage" style="padding:0;overflow:auto">
+    <table>
+      <thead><tr><th>网络</th><th>连接谁</th><th>带宽量级</th><th>协议 / 设备</th></tr></thead>
+      <tbody>
+        <tr><td>计算网（scale-out）</td><td>GPU 服务器 ↔ GPU 服务器</td><td>每 GPU 200–400 Gb/s 起</td><td>InfiniBand 或 Spectrum-X 以太网（RoCE）</td></tr>
+        <tr><td>存储网</td><td>计算节点 ↔ 存储集群</td><td>100–400 Gb/s</td><td>以太网 / InfiniBand + NFS、NVMe-oF</td></tr>
+        <tr><td>带内管理网</td><td>OS 层管理流量、监控</td><td>10–25 Gb/s</td><td>普通以太网</td></tr>
+        <tr><td>带外管理网（OOB）</td><td>BMC ↔ 运维终端</td><td>1 Gb/s</td><td>独立交换机，IPMI / Redfish</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="note">口诀：<b>算力网要快、存储网要稳、带内网要通、带外网要独立</b>。四张网物理分开，故障时才不会互相拖。</p>
+
+  <h2 id="gpu-comm">二、GPU 之间怎么通信（1.3）</h2>
+  <div class="grid c2">
+    <div class="kcard"><h4>机内：NVLink / NVSwitch</h4><p class="def">H100 每张 GPU 900 GB/s 双向，8 卡经 NVSwitch 全互联——像"一张大卡"。</p><p class="ana">🧠 同楼层走内部楼梯，快。</p></div>
+    <div class="kcard"><h4>跨机：InfiniBand / RoCE</h4><p class="def">每张 GPU 配一张 400G 网卡（≈ 50 GB/s），经 rail 交换机到别的节点。</p><p class="ana">🧠 跨城走高速，慢一个数量级，要走得直。</p></div>
+  </div>
+  <p>集合通信（AllReduce / AllToAll）的流量模型见 <a href="/03_ai_cluster_ops/04_nccl_intro/">NCCL 调优导读</a>；<code>nvidia-smi topo -m</code> 能看出 GPU 到网卡经过几跳 PCIe / 是否同 NUMA。</p>
+
+  <h2 id="rail">三、Clos 与轨道优化（rail-optimized，1.2）</h2>
+  <ul class="tight">
+    <li><b>Clos / spine-leaf</b>：两层（leaf + spine）交换机，任意两台服务器最多跳两跳，带宽可水平扩展。</li>
+    <li><b>轨道优化</b>：把每台服务器里第 i 张 GPU（经第 i 张网卡）统一接到第 i 个 rail 平面。同号 GPU 之间的 AllToAll 只在一层内完成，不跨 spine，延迟低、带宽不争抢。</li>
+    <li><b>rail 的落地</b>：每台 8 卡服务器配 8 张网卡，每张对应一个 rail；交换机按 rail 编号分组。布线表一定要写明 GPU 号 ↔ 网卡口 ↔ rail 交换机口。</li>
+    <li><b>规模单位 SU（Scalable Unit）</b>：DGX SuperPOD 用可扩展单元做最小交付块——一个 SU 内跑 rail-optimized，多个 SU 再经 spine / 上层交换互连。</li>
+  </ul>
+  <div class="stage"><b>为什么不能随便插？</b> 两张 GPU 如果物理上不在同一条 rail 上，AllToAll 流量就要多跳一层，带宽腰斩；这就是布线验收要逐口核对的理由。</div>
+
+  <h2 id="components">四、组件清单（1.1）</h2>
+  <ul class="tight">
+    <li><b>GPU / 计算节点</b>：8 卡服务器（DGX / HGX），机内 NVSwitch。</li>
+    <li><b>BlueField（SuperNIC）</b>：网卡侧的加速器，负责 RDMA、遥测、自适应路由。</li>
+    <li><b>交换机</b>：InfiniBand 交换机（Quantum 系列）或 Spectrum-X 以太网交换机（Spectrum-4）。</li>
+    <li><b>可扩展单元 SU</b>：固定规模的一个计算 + 网络单元，便于复制成 SuperPOD。</li>
+    <li><b>线缆与模块</b>：DAC / AOC / 光模块，选型看距离与速率。</li>
+  </ul>
+
+  <h2 id="quiz">小测验</h2>
+  <div class="quiz"><p>Q1 · rail-optimized 拓扑的核心含义是？</p>
+      <button class="opt" data-ok="1" data-why="每台机器第 i 张 GPU 接第 i 个 rail，同号之间只跳一层。">同号 GPU 走同一个网络平面</button>
+      <button class="opt" data-why="共用一条线路会争抢带宽，与 rail 的初衷相反。">全部 GPU 共用同一条链路</button>
+      <button class="opt" data-why="NVLink 只管机内，跨机还得靠 rail 网络。">每张 GPU 只走机内互联</button>
+      <span class="verdict"></span>
+  </div>
+  <div class="quiz"><p>Q2 · 下列哪一项不属于 AI 工厂的四张网？</p>
+      <button class="opt" data-why="BMC 所在的 OOB 网是四张网之一。">带外管理网</button>
+      <button class="opt" data-why="存储网连接计算节点与存储集群。">存储网</button>
+      <button class="opt" data-ok="1" data-why="没有计费网这个网络分类。">计费网</button>
+      <span class="verdict"></span>
+  </div>
+  <div class="quiz"><p>Q3 · 一台 H100 节点，单 GPU 的 NVLink 双向带宽是？</p>
+      <button class="opt" data-ok="1" data-why="H100 每 GPU NVLink 双向 900 GB/s。">900 GB/s</button>
+      <button class="opt" data-why="50 GB/s 是单张 400G 网卡的跨机带宽量级。">50 GB/s</button>
+      <button class="opt" data-why="3.3 TB/s 是 HBM 显存带宽，不是 NVLink。">3.3 TB/s</button>
+      <span class="verdict"></span>
+  </div>
+
+  <div class="foot">
+    <b>延伸阅读（官方文档 / 上游硬核版）</b>
+    <ul>
+      <li><a href="https://github.com/ForceInjection/AI-fundamentals/blob/main/03_ai_cluster_ops/02_infiniband/01_ib_network_theory.md" target="_blank" rel="noopener">InfiniBand 网络理论（上游）</a></li>
+      <li><a href="https://github.com/ForceInjection/AI-fundamentals/blob/main/03_ai_cluster_ops/02_infiniband/02_ethernet_ai_networks.md" target="_blank" rel="noopener">以太网 AI 网络（上游）</a></li>
+    </ul>
+  </div>
+</div>

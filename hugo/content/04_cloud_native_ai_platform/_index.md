@@ -8,4 +8,4 @@ pager: false
 
 对应上游章节：[04_cloud_native_ai_platform](https://github.com/ForceInjection/AI-fundamentals/blob/main/04_cloud_native_ai_platform/README.md)
 
-本章 **12 页**，建议按顺序读；每页都是可以点、可以拖的交互页，读完再回上游读原文。
+本章 **15 页**，建议按顺序读；每页都是可以点、可以拖的交互页，读完再回上游读原文。

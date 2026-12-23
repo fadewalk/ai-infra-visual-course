@@ -79,6 +79,10 @@ menus:
       url: /review/
       weight: 45
       params: { icon: fa-solid fa-rotate }
+    - name: 认证备考
+      url: /cert/
+      weight: 47
+      params: { icon: fa-solid fa-certificate }
     - name: 更新日志
       url: /changelog/
       weight: 50

@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>导读 · DPU / BlueField 一页通</title>
+<style>
+  :root{
+    --bg:#f6f7f9; --fg:#1a1d23; --muted:#5c6470; --card:#ffffff; --border:#e2e5ea;
+    --blue:#2563eb; --green:#059669; --orange:#d97706; --red:#dc2626; --purple:#7c3aed; --chip:#eef1f5;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{ --bg:#1b212b; --fg:#dce2ea; --muted:#9aa5b1; --card:#242c38; --border:#3b4654; --chip:#2b3440; }
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--fg);font-family:system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;line-height:1.7}
+  .wrap{max-width:1020px;margin:0 auto;padding:20px 16px 72px}
+  a{color:var(--blue)}
+  .crumbs{font-size:13px;color:var(--muted);margin-bottom:14px}
+  .crumbs a{color:var(--muted)}
+  h1{font-size:26px;margin:6px 0 4px}
+  .subtitle{color:var(--muted);margin:0 0 24px}
+  h2{font-size:19px;margin:36px 0 12px;border-left:4px solid var(--purple);padding-left:10px}
+  h3{font-size:15px;margin:20px 0 8px}
+  .stage{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:18px;margin:12px 0}
+  table{width:100%;border-collapse:collapse;font-size:13px}
+  th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--border);vertical-align:top}
+  th{color:var(--muted);font-weight:500;font-size:12px;white-space:nowrap}
+  td:first-child{font-weight:500}
+  .grid{display:grid;gap:12px;grid-template-columns:1fr}
+  @media(min-width:700px){.grid.c2{grid-template-columns:repeat(2,1fr)}.grid.c3{grid-template-columns:repeat(3,1fr)}}
+  .kcard{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:12px 14px}
+  .kcard h4{margin:0 0 6px;font-size:14px;color:var(--purple)}
+  .kcard .def{font-size:13px;margin:0 0 8px}
+  .kcard .ana{font-size:12px;color:var(--muted);border-top:1px dashed var(--border);padding-top:6px}
+  .quiz{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:14px 16px;margin:10px 0}
+  .quiz p{margin:0 0 10px;font-size:14px}
+  .opt{display:block;width:100%;text-align:left;margin:6px 0;padding:8px 12px;background:var(--card);color:var(--fg);border:1px solid var(--border);border-radius:8px;font-size:13px;cursor:pointer}
+  .opt.right{border-color:var(--green);color:var(--green)}
+  .opt.wrong{border-color:var(--red);color:var(--red)}
+  .verdict{display:block;margin-top:10px;font-size:13px;line-height:1.7}
+  .verdict.ok{color:var(--green)} .verdict.bad{color:var(--red)}
+  .foot{margin-top:36px;padding-top:14px;border-top:1px solid var(--border);font-size:13px;color:var(--muted)}
+  .foot ul{margin:6px 0;padding-left:18px}
+  .nav{display:flex;justify-content:space-between;margin-top:24px}
+  .note{font-size:12px;color:var(--muted)}
+  .tag{display:inline-block;font-size:11px;line-height:1.5;padding:1px 7px;border-radius:999px;white-space:nowrap;font-weight:600}
+  .tag.ok{background:rgba(5,150,105,.14);color:var(--green)}
+  .tag.new{background:rgba(124,58,237,.14);color:var(--purple)}
+  .tag.part{background:rgba(217,119,6,.14);color:var(--orange)}
+  .tag.no{background:rgba(100,116,139,.16);color:var(--muted)}
+  .stats{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));margin:14px 0}
+  .stat{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:10px 14px}
+  .stat b{display:block;font-size:22px;line-height:1.3}
+  .stat span{font-size:12px;color:var(--muted)}
+  .map td:first-child{width:64px;white-space:nowrap;color:var(--muted);font-size:12px;font-weight:500}
+  .map td:last-child{width:66px;white-space:nowrap}
+  .map td:nth-child(2){font-size:13px}
+  .map td a{font-size:12px}
+  .pill{display:inline-block;background:var(--chip);border-radius:6px;padding:1px 7px;font-size:12px;margin:2px 4px 2px 0;white-space:nowrap}
+  .ok{color:var(--green)} .new{color:var(--purple)} .warn{color:var(--orange)}
+  ul.tight{margin:6px 0;padding-left:20px}
+  ul.tight li{margin:4px 0}
+  pre{background:var(--chip);border-radius:8px;padding:10px 12px;overflow:auto;font-size:12.5px;line-height:1.6}
+  code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12.5px}
+
+  /* ---- 移动端适配 ---- */
+  @media(max-width:720px){
+    .wrap{padding:14px 12px 56px}
+    h1{font-size:22px}
+    h2{font-size:17px}
+    .stage{overflow-x:auto}
+    button{padding:7px 12px}
+    table{font-size:12px}
+    th,td{padding:6px 8px}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="crumbs"><a href="../index.html">← 返回课程目录</a> · 02 底层计算与异构编程 · DPU 导读</div>
+  <h1>导读 · DPU / BlueField 一页通</h1>
+  <p class="subtitle">一张卡管住网络、存储与安全：BlueField 的三大使命、DOCA 与它和 GPU 的分工。</p>
+
+<div class="note">📌 认证考纲落点：<b>NCA-AIIO 2.10</b> · <b>NCP-AII 2.1 / 3.4</b> · <b>NCP-AIO 1.11</b> · <b>NCP-AIN 1.1 / 2.7</b>。</div>
+
+  <h2 id="what">一、DPU 是什么：网卡里嵌了一台小电脑</h2>
+  <p>DPU（Data Processing Unit，数据处理器）是一张 PCIe 卡：上面有<b>多核 Arm CPU</b>、<b>硬件加速引擎</b>（加解密、压缩、正则、RDMA）和<b>高速网络口</b>，自带一套 Linux 与容器运行时。NVIDIA 的 DPU 产品线叫 <b>BlueField</b>（BlueField-3 做到 400 Gb/s、16 核 Arm Cortex-A78）。</p>
+  <div class="stage" style="padding:0;overflow:auto">
+    <table>
+      <thead><tr><th>角色</th><th>擅长</th><th>不擅长</th><th>SRE 类比</th></tr></thead>
+      <tbody>
+        <tr><td>CPU</td><td>通用逻辑、复杂控制流</td><td>吞吐型并行</td><td>项目经理：什么都管，但每件都慢</td></tr>
+        <tr><td>GPU</td><td>矩阵/向量并行计算</td><td>网络、存储、安全这些"基础设施活"</td><td>算力车间</td></tr>
+        <tr><td>DPU</td><td>网络虚拟化、存储卸载、安全隔离</td><td>训练与推理计算</td><td>厂区保安 + 搬运队 + 门禁</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="note">一句话：GPU 管算，DPU 管"把数据安全、高速地送到 GPU 面前"。</p>
+
+  <h2 id="three">二、三大使命：Offload / Accelerate / Isolate</h2>
+  <div class="grid c3">
+    <div class="kcard"><h4>Offload 卸载</h4><p class="def">把 OVS 虚拟交换、存储协议、防火墙这些基础设施任务从宿主 CPU 搬到 DPU 上跑。</p><p class="ana">🧠 把杂活从小老板（CPU）手里拿走。</p></div>
+    <div class="kcard"><h4>Accelerate 加速</h4><p class="def">用专用硬件引擎做加解密、压缩、正则匹配、RDMA，比通用 CPU 快一个量级。</p><p class="ana">🧠 专用闸机比人工查证快得多。</p></div>
+    <div class="kcard"><h4>Isolate 隔离</h4><p class="def">基础设施控制面与租户工作负载物理隔离，租户碰不到管理面。</p><p class="ana">🧠 保安住外院，租户住内院，互不越界。</p></div>
+  </div>
+
+  <h2 id="doca">三、DOCA：写 DPU 程序的 SDK</h2>
+  <div class="stage" style="padding:0;overflow:auto">
+    <table>
+      <thead><tr><th>组成</th><th>在哪里跑</th><th>干什么</th></tr></thead>
+      <tbody>
+        <tr><td>DOCA 驱动</td><td>宿主（Host）</td><td>让主机看到 DPU 设备（走 mlx5 驱动栈，<code>ofed_info -s</code> 可查 OFED 版本）</td></tr>
+        <tr><td>DOCA 库</td><td>DPU 的 Arm 侧</td><td>DOCA Flow（流表转发）、DOCA RDMA / GPUNetIO（网卡直通 GPU）、压缩 / 正则 / 加密加速封装</td></tr>
+        <tr><td>DOCA 服务</td><td>DPU 的 Arm 侧</td><td>打包成容器，在 DPU 的 Linux 上用容器运行时拉起（NCP-AIO 1.11 的"在 DPU ARM 上部署 DOCA 服务"）</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p><b>心智模型</b>：一台服务器上有两套系统——Host Linux 和 DPU Linux（Arm）；DOCA 就是给后者的开发套件。排障时先分清"这条命令/这个服务跑在哪一侧"。</p>
+
+  <h2 id="supernic">四、BlueField 的两副面孔：DPU 与 SuperNIC</h2>
+  <ul class="tight">
+    <li><b>作为 DPU</b>：卸载虚拟交换、存储、安全，典型用于云与多租户集群的基础设施层。</li>
+    <li><b>作为 SuperNIC</b>：在 Spectrum-X 以太网里承担"网络加速器"——把 RDMA、拥塞控制、带内遥测和自适应路由的活从 GPU 服务器 CPU 上接走，并给端侧提供网卡级遥测。</li>
+    <li><b>配置入口</b>：装好 DOCA 后用它配置 SuperNIC 功能（RoCE 队列、速率、遥测等）；详细步骤见 <a href="../03_ai_cluster_ops/12_spectrum_roce.html#spectrumx">Spectrum-X 与 RoCE 调优</a>。</li>
+  </ul>
+
+  <h2 id="aicluster">五、在 AI 集群里，DPU 到底管什么</h2>
+  <div class="grid c2">
+    <div class="kcard"><h4>管理面隔离</h4><p class="def">租户网络与 BMC / 管理网不碰面；租户只看到自己的虚拟网卡，看不到机房的控制面。</p><p class="ana">🧠 和 K8s 里用 NetworkPolicy 隔离类比，只是下沉到了硬件。</p></div>
+    <div class="kcard"><h4>存储卸载</h4><p class="def">NVMe-oF 一类远程存储协议在 DPU 上跑，主机侧只看到块设备。</p><p class="ana">🧠 把 iSCSI 那套活搬网卡里做。</p></div>
+    <div class="kcard"><h4>多租户网络</h4><p class="def">每个租户一套虚拟交换与策略，安全规则随租户走。</p><p class="ana">🧠 每个客户一台"隐形的路由器"。</p></div>
+    <div class="kcard"><h4>零信任</h4><p class="def">把加密与访问控制做进硬件路径，不占宿主 CPU 周期。</p><p class="ana">🧠 门禁焊死，不靠人多看一眼。</p></div>
+  </div>
+
+  <h2 id="quiz">小测验</h2>
+  <div class="quiz"><p>Q1 · DPU 的三大使命是哪三项？</p>
+      <button class="opt" data-ok="1" data-why="Offload / Accelerate / Isolate 是 BlueField 的三大使命。">卸载、加速、隔离</button>
+      <button class="opt" data-why="这是三类资源，不是 DPU 的使命表述。">计算、存储、网络</button>
+      <button class="opt" data-why="这是 AI 负载分类，与 DPU 无关。">训练、推理、微调</button>
+      <span class="verdict"></span>
+  </div>
+  <div class="quiz"><p>Q2 · DOCA 是什么？</p>
+      <button class="opt" data-why="GPU 驱动是 NVIDIA Driver，不是 DOCA。">GPU 的驱动适配层</button>
+      <button class="opt" data-ok="1" data-why="DOCA 是给 BlueField DPU 做卸载与加速的 SDK。">DPU 的软件开发套件</button>
+      <button class="opt" data-why="调度器是 Kueue / Volcano 这类，与 DOCA 无关。">K8s 的节点调度器</button>
+      <span class="verdict"></span>
+  </div>
+  <div class="quiz"><p>Q3 · "在 DPU ARM 上部署 DOCA 服务"，服务跑在哪？</p>
+      <button class="opt" data-why="Host 侧跑的是宿主应用，DPU 服务不是跑这。">宿主机 x86 的容器里</button>
+      <button class="opt" data-ok="1" data-why="DPU 自带 Linux 与容器运行时，DOCA 服务跑在它的 Arm 侧。">DPU 自带的 Arm 系统</button>
+      <button class="opt" data-why="GPU 显存只放张量和 KV，不放服务进程。">GPU 卡上的显存空间里</button>
+      <span class="verdict"></span>
+  </div>
+
+  <div class="foot">
+    <b>延伸阅读（官方文档 / 上游硬核版）</b>
+    <ul>
+      <li><a href="https://github.com/ForceInjection/AI-fundamentals/blob/main/02_dpu_programming/README.md" target="_blank" rel="noopener">DPU 编程（上游 02_dpu_programming 目录）</a></li>
+      <li><a href="https://github.com/ForceInjection/AI-fundamentals/blob/main/02_dpu_programming/doca/doca_programming_guide.md" target="_blank" rel="noopener">DOCA 编程指南（上游）</a></li>
+      <li><a href="https://developer.nvidia.com/networking/doca" target="_blank" rel="noopener">NVIDIA DOCA 官方页</a></li>
+    </ul>
+    <div class="nav">
+      <a href="../02_npu_programming/01_overview.html">← 上一页：NPU 与 CUDA 生态对照</a>
+      <a href="../03_ai_cluster_ops/01_gpu_ops.html">下一页：单机 GPU 运维速查 →</a>
+    </div>
+  </div>
+</div>
+
+<script src="../assets/quiz.js"></script>
+<script src="../assets/nav.js"></script>
+</body>
+</html>

@@ -38,6 +38,8 @@ SECTIONS = {
                            '第一个 CUDA Kernel、线程编号交互、PyTorch 扩展骨架。'),
     '02_npu_programming': ('NPU 编程', 21,
                            '昇腾世界一页通，与 CUDA 生态逐项对照。'),
+    '02_dpu_programming': ('DPU / BlueField', 22,
+                           'DPU 三种形态、DOCA 服务、SuperNIC，以及它在 AI 集群里管什么。'),
     '03_ai_cluster_ops': ('集群运维与通信', 30,
                           'nvidia-smi、XID、健康检查、IB/RDMA、NCCL、GPU 巡检与自愈、告警治理、eBPF/Nsight 剖析、OnCall 事故指挥。'),
     '04_cloud_native_ai_platform': ('云原生 AI 平台', 40,
@@ -62,6 +64,8 @@ SECTIONS = {
                            '把模型当成被编排的一环：LLM 编程的基本盘。'),
     '99_misc': ('杂项', 112,
                 '没归类的导读与备忘。'),
+    'cert': ('认证备考（NVIDIA 考纲对照）', 115,
+             '四门 NVIDIA 认证、115 条考纲逐条对照本站页面：NCA-AIIO、NCP-AII、NCP-AIO、NCP-AIN。'),
     'interview': ('面试冲刺', 120,
                   '28 问题库、2026 趋势、生产指标体系、JD 对照、岗位路线。'),
 }
@@ -75,7 +79,7 @@ STANDALONE = {
     'capstone': dict(title='端到端 Capstone', link='Capstone', weight=215, width='wide',
                      desc='三条可验收项目线：7B 上线、多租户 GPU 平台、生产级 RAG/Agent。'),
     'review': dict(title='间隔复习', link='间隔复习', weight=220, width='normal',
-                   desc='156 道测验按 10 分钟到 30 天抽题，跨章节混排；答错自动回到队首。'),
+                   desc='200 道测验按 10 分钟到 30 天抽题，跨章节混排；答错自动回到队首。'),
 }
 
 # 演示密度高的页面放宽版心，纯阅读页保持主题默认行宽
@@ -104,6 +108,22 @@ PAGE_WIDTH = {
     '04_cloud_native_ai_platform/09_k8s_plugin_internals.html': 'wide',
     '04_cloud_native_ai_platform/10_large_cluster_scale.html': 'wide',
     '04_cloud_native_ai_platform/11_platform_tooling_go.html': 'wide',
+    '04_cloud_native_ai_platform/12_bcm_mission_control.html': 'wide',
+    '04_cloud_native_ai_platform/13_slurm.html': 'wide',
+    '04_cloud_native_ai_platform/14_runai.html': 'wide',
+    '03_ai_cluster_ops/08_server_bringup.html': 'wide',
+    '03_ai_cluster_ops/10_gpu_host_software.html': 'wide',
+    '03_ai_cluster_ops/11_ai_factory_network.html': 'wide',
+    '03_ai_cluster_ops/12_spectrum_roce.html': 'wide',
+    '03_ai_cluster_ops/13_infiniband_ufm.html': 'wide',
+    '01_hardware_architecture/07_nvidia_stack.html': 'wide',
+    '01_hardware_architecture/08_datacenter_facility.html': 'wide',
+    '02_dpu_programming/01_overview.html': 'wide',
+    'cert/index.html': 'wide',
+    'cert/nca-aiio.html': 'wide',
+    'cert/ncp-aii.html': 'wide',
+    'cert/ncp-aio.html': 'wide',
+    'cert/ncp-ain.html': 'wide',
     'interview/04_jd_mapping.html': 'wide',
 }
 
@@ -155,7 +175,9 @@ def build_pages(nav):
     return pages, order
 
 
-def write_page(page, bundle_dir, dry_run):
+def write_page(page, bundle_dir, dry_run, section_index=False):
+    """section_index=True：该页是章节首页（如 cert/index.html），写成 <章节>/_index.md + body.txt，
+    权重沿用章节权重，避免盖掉侧栏里的章节顺序。"""
     src = ROOT / page['p']
     html = src.read_text(encoding='utf-8')
     title, subtitle, css, body = lesson_page.extract(html, page['p'])
@@ -166,7 +188,7 @@ def write_page(page, bundle_dir, dry_run):
         'title': title or page['t'],
         'linkTitle': page['t'],
         'description': subtitle or page.get('d', ''),
-        'weight': page['weight'],
+        'weight': meta[1] if (section_index and meta) else page['weight'],
         'type': 'docs',
         'page_width': PAGE_WIDTH.get(page['p'], 'normal'),
         'aliases': [url_for(page['p'])[:-1] + '.html'],
@@ -180,7 +202,7 @@ def write_page(page, bundle_dir, dry_run):
         print('  page  ', bundle_dir.relative_to(ROOT))
         return
     bundle_dir.mkdir(parents=True, exist_ok=True)
-    (bundle_dir / 'index.md').write_text(md, encoding='utf-8')
+    (bundle_dir / ('_index.md' if section_index else 'index.md')).write_text(md, encoding='utf-8')
     (bundle_dir / 'body.txt').write_text(fragment, encoding='utf-8')
 
 
@@ -217,6 +239,10 @@ def write_section(section, pages, group, dry_run):
     first = pages[0]
     parts.append('本章 **%d 页**，建议按顺序读；每页都是可以点、可以拖的交互页，'
                  '读完再回上游读原文。' % len(pages))
+    if section == 'cert':
+        parts = ['四门 NVIDIA 认证（AI 运维 / AI 基础设施 / AI 网络）的考纲逐条对照：'
+                 '**115 条**考纲保留原文转述，每条标注对应本站页面与「✅ 已有 / 🆕 新补」。'
+                 '从[认证总览](/cert/)进，按权重域从高到低读。']
     if section == 'interview':
         parts = ['五件套：题库、趋势、指标、JD 对照、岗位路线。面试前按这个顺序过一遍，'
                  '每页底部都有互相跳转。']
@@ -383,7 +409,10 @@ def main():
         for i, page in enumerate(items, 1):
             page['weight'] = i * 10
             slug = Path(page['p']).stem
-            write_page(page, CONTENT / section / slug, args.dry_run)
+            if slug == 'index':
+                write_page(page, CONTENT / section, args.dry_run, section_index=True)
+            else:
+                write_page(page, CONTENT / section / slug, args.dry_run)
 
     if not args.keep_standalone:
         for key in STANDALONE:

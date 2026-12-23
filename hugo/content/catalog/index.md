@@ -26,13 +26,15 @@ toc_hide: true
 - [加餐 · NVLink / NVSwitch](/01_hardware_architecture/05_nvlink/)　让 8 张卡变成"一张大卡"：拓扑切换图
 - [加餐 · GPUDirect](/01_hardware_architecture/04_gpudirect/)　让数据绕开 CPU 直达显存：数据包赛跑
 - [加餐 · TPU / GPGPU / NPU 三路线](/01_hardware_architecture/06_chips/)　三条芯片路线一张表
+- [加餐 · NVIDIA 软件栈与解决方案地图](/01_hardware_architecture/07_nvidia_stack/)　软件栈分层 · CUDA / DOCA / NIM 各管什么 · AI 生命周期
+- [加餐 · 数据中心供电、散热与部署形态](/01_hardware_architecture/08_datacenter_facility/)　供电账本 · 风冷 vs 液冷 · 设施要求 · On-Prem vs 云
 
 ## 02 · 底层计算与异构编程（GPU / DPU / NPU）
 
 - [加餐 · CUDA 算子开发入门](/02_gpu_programming/01_cuda_primer/)　第一个 Kernel · 线程编号交互 · PyTorch 扩展三行骨架 · 五周路线
 - [导读 · NPU 与 CUDA 生态对照](/02_npu_programming/01_overview/)　昇腾世界一页通
 - CUDA 流 / SIMT vs Tile-Based / nvbandwidth 调优 —— 进阶编程向，读原文即可（第 1 课已建 SIMT 直觉；上游自带 GPU 显存可视化）
-- DOCA / DPU 编程入门 —— 专项方向，读原文即可
+- [加餐 · DPU / BlueField 一页通](/02_dpu_programming/01_overview/)　三种形态 · DOCA 服务 · SuperNIC · 在 AI 集群里管什么
 - CUDA 学习课程体系（99_courses） —— 体系化 CUDA 课程 + 课程档案（上游新课，读原文即可）
 
 ## 03 · AI 集群运维与通信
@@ -44,6 +46,12 @@ toc_hide: true
 - [加餐 · GPU 节点巡检、自愈与告警治理](/03_ai_cluster_ops/05_gpu_health_selfheal/)　四节点故障演练 · 巡检信号 / 自愈状态机 / XID 处置 / 告警降噪
 - [加餐 · eBPF 与 Nsight 性能剖析](/03_ai_cluster_ops/06_ebpf_nsight_profiling/)　症状 → 证据链 · eBPF 挂载点 · nsys/ncu 时间线 · 排查顺序
 - [实操 · 集群级事故指挥台](/03_ai_cluster_ops/07_oncall_incident_lab/)　网络拥塞 / 调度热点 / 训练失败三场事故 · 4 步决策 · 时间线与复盘
+- [加餐 · AI 服务器上架到验收](/03_ai_cluster_ops/08_server_bringup/)　装机顺序 · BMC · 固件 · 验证 · 线缆 · 烧机 · 存储 · 换件 · BIOS
+- [加餐 · NVSwitch 服务面：Fabric Manager 与 Magnum IO](/03_ai_cluster_ops/09_nvswitch_fabric_manager/)　FM 怎么把 NVSwitch 管起来 · nvidia-smi 诊断 · Magnum IO 是个集合
+- [加餐 · GPU 主机软件安装](/03_ai_cluster_ops/10_gpu_host_software/)　顺序 · 驱动 · 容器工具包 · Docker · MIG · DOCA · NGC
+- [加餐 · AI 工厂网络](/03_ai_cluster_ops/11_ai_factory_network/)　四张网 · GPU 通信三条路 · 轨道拓扑 · 组件清单
+- [加餐 · Spectrum-X 与 RoCE 调优](/03_ai_cluster_ops/12_spectrum_roce/)　RoCE 参数 · ECN/PFC · EVPN 多租户 · WJH/NetQ/Air · NVUE/Ansible
+- [加餐 · InfiniBand 运维与排障](/03_ai_cluster_ops/13_infiniband_ufm/)　UFM · PKey 分区 · QoS 与自适应路由 · ib 命令集 · Network Operator
 - 中国数据中心模型精读（SemiAnalysis） —— 市场研究向，读原文即可
 
 ## 04 · 云原生 AI 平台
@@ -60,6 +68,9 @@ toc_hide: true
 - [加餐 · K8s 四大插件原理](/04_cloud_native_ai_platform/09_k8s_plugin_internals/)　GPU Pod 创建流水线 · Operator / Device Plugin / CNI / CSI 边界与故障现场
 - [加餐 · 1000 节点集群](/04_cloud_native_ai_platform/10_large_cluster_scale/)　规模账本计算器 · 控制面瓶颈 · 镜像 P2P/懒加载 · 指标与日志可观测性
 - [实操 · 平台工具开发](/04_cloud_native_ai_platform/11_platform_tooling_go/)　Go Operator · Python Exporter · 指标生成器 · 三阶实操项目
+- [加餐 · BCM 与 Mission Control](/04_cloud_native_ai_platform/12_bcm_mission_control/)　裸金属控制面：概念模型 · NCP-AIO 域 1 十三条落点 · HA · 排查 · Mission Control
+- [加餐 · Slurm 一页通](/04_cloud_native_ai_platform/13_slurm/)　架构四角色 · sbatch 上手 · GPU 作业 · Enroot/Pyxis · 运维 · 对比 K8s
+- [加餐 · Run:ai 一页通](/04_cloud_native_ai_platform/14_runai/)　对象模型 · 共享粒度（整卡/分片/MIG）· 训练与推理 · 对比 HAMi · 安装
 
 ## 05 · 模型训练与微调
 
@@ -131,6 +142,14 @@ toc_hide: true
 - NaviCache 精读（缓存跳步） —— 推理优化主攻方向：自校准卡尔曼滤波，Wan 2.1 上 2.23×
 - S²Q-VDiT 精读（视频 DiT 量化） —— W4A6 无损、3.9× 压缩；token 暴涨对 PTQ 的冲击
 - Flow Matching / 3D token 化 / 综述地图 —— 本章 5 篇原文的入口，建议按 README 顺序读
+
+## 认证备考（NVIDIA 考纲对照）
+
+- [认证备考总览](/cert/)　四门 NVIDIA 认证（运维 / 基础设施 / 网络）· 115 条考纲 · 本轮新补 12 页
+- [NCA-AIIO 考纲逐条对照](/cert/nca-aiio/)　AI Infrastructure and Operations Associate · 3 域 22 条 · 权重 38/40/22
+- [NCP-AII 考纲逐条对照](/cert/ncp-aii/)　AI Infrastructure Professional · 5 域 39 条 · 上架调试 / 物理层 / 控制面 / 验收 / 排障
+- [NCP-AIO 考纲逐条对照](/cert/ncp-aio/)　AI Operations Professional · 4 域 31 条 · BCM / Slurm / Run:ai / K8s
+- [NCP-AIN 考纲逐条对照](/cert/ncp-ain/)　AI Networking Professional · 6 域 23 条 · Spectrum-X / InfiniBand / 自动化
 
 ## 面试冲刺五件套
 

@@ -8,4 +8,4 @@ pager: false
 
 对应上游章节：[03_ai_cluster_ops](https://github.com/ForceInjection/AI-fundamentals/blob/main/03_ai_cluster_ops/README.md)
 
-本章 **7 页**，建议按顺序读；每页都是可以点、可以拖的交互页，读完再回上游读原文。
+本章 **13 页**，建议按顺序读；每页都是可以点、可以拖的交互页，读完再回上游读原文。

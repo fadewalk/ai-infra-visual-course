@@ -1,0 +1,155 @@
+<style>
+.lesson{--bg: var(--bs-body-bg); --fg: var(--bs-body-color); --muted: var(--bs-secondary-color); --card: color-mix(in srgb, var(--bs-body-color) 4%, var(--bs-body-bg)); --border: var(--bs-border-color);
+    --blue: var(--td-accent); --green: var(--bs-success); --orange:#d97706; --red:#dc2626; --purple:#7c3aed; --chip: color-mix(in srgb, var(--bs-body-color) 9%, var(--bs-body-bg));}
+.lesson .stage{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:18px;margin:12px 0}
+.lesson td:first-child{font-weight:500}
+.lesson .grid{display:grid;gap:12px;grid-template-columns:1fr}
+@media(min-width:700px){
+.lesson .grid.c2{grid-template-columns:repeat(2,1fr)}
+.lesson .grid.c3{grid-template-columns:repeat(3,1fr)}
+}
+.lesson .kcard{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:12px 14px}
+.lesson .kcard h4{margin:0 0 6px;font-size:14px;color:var(--purple)}
+.lesson .kcard .def{font-size:13px;margin:0 0 8px}
+.lesson .kcard .ana{font-size:12px;color:var(--muted);border-top:1px dashed var(--border);padding-top:6px}
+.lesson .quiz{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:14px 16px;margin:10px 0}
+.lesson .quiz p{margin:0 0 10px;font-size:14px}
+.lesson .opt{display:block;width:100%;text-align:left;margin:6px 0;padding:8px 12px;background:var(--card);color:var(--fg);border:1px solid var(--border);border-radius:8px;font-size:13px;cursor:pointer}
+.lesson .opt.right{border-color:var(--green);color:var(--green)}
+.lesson .opt.wrong{border-color:var(--red);color:var(--red)}
+.lesson .verdict{display:block;margin-top:10px;font-size:13px;line-height:1.7}
+.lesson .verdict.ok{color:var(--green)}
+.lesson .verdict.bad{color:var(--red)}
+.lesson .foot{margin-top:36px;padding-top:14px;border-top:1px solid var(--border);font-size:13px;color:var(--muted)}
+.lesson .foot ul{margin:6px 0;padding-left:18px}
+.lesson .note{font-size:12px;color:var(--muted)}
+.lesson .tag{display:inline-block;font-size:11px;line-height:1.5;padding:1px 7px;border-radius:999px;white-space:nowrap;font-weight:600}
+.lesson .tag.ok{background:rgba(5,150,105,.14);color:var(--green)}
+.lesson .tag.new{background:rgba(124,58,237,.14);color:var(--purple)}
+.lesson .tag.part{background:rgba(217,119,6,.14);color:var(--orange)}
+.lesson .tag.no{background:rgba(100,116,139,.16);color:var(--muted)}
+.lesson .stats{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));margin:14px 0}
+.lesson .stat{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:10px 14px}
+.lesson .stat b{display:block;font-size:22px;line-height:1.3}
+.lesson .stat span{font-size:12px;color:var(--muted)}
+.lesson .map td:first-child{width:64px;white-space:nowrap;color:var(--muted);font-size:12px;font-weight:500}
+.lesson .map td:last-child{width:66px;white-space:nowrap}
+.lesson .map td:nth-child(2){font-size:13px}
+.lesson .map td a{font-size:12px}
+.lesson .pill{display:inline-block;background:var(--chip);border-radius:6px;padding:1px 7px;font-size:12px;margin:2px 4px 2px 0;white-space:nowrap}
+.lesson .ok{color:var(--green)}
+.lesson .new{color:var(--purple)}
+.lesson .warn{color:var(--orange)}
+.lesson ul.tight{margin:6px 0;padding-left:20px}
+.lesson ul.tight li{margin:4px 0}
+@media(max-width:720px){
+.lesson .stage{overflow-x:auto}
+.lesson button{padding:7px 12px}
+}
+</style>
+<div class="wrap">
+
+<div class="note">📌 认证考纲落点：<b>NCA-AIIO 1.1 / 1.4 / 1.5 / 1.6 / 1.7</b>。逐条对照见 <a href="/cert/nca-aiio/">NCA-AIIO 考纲对照表</a>。</div>
+
+  <h2 id="stack">一、NVIDIA 软件栈：一张分层表</h2>
+  <p>考纲问"AI 环境中使用的 NVIDIA 软件栈"，按下面四层从上往下答，比背产品名词更稳。</p>
+  <div class="stage" style="padding:0;overflow:auto">
+    <table>
+      <thead><tr><th>层</th><th>代表组件</th><th>干什么</th><th>类比</th></tr></thead>
+      <tbody>
+        <tr><td>驱动层</td><td>NVIDIA Driver（nvidia.ko、CUDA Driver API）</td><td>让操作系统看见 GPU，管理显存、上下文与设备节点</td><td>服务器装完 OS 要装的第一层"内核模块"</td></tr>
+        <tr><td>编程模型</td><td>CUDA Toolkit（nvcc、Runtime、cuBLAS 等库）</td><td>用 C/C++/Python 在 GPU 上写算子、调内核</td><td>一门语言 + 标准库</td></tr>
+        <tr><td>加速库</td><td>cuDNN、cuBLAS、cuFFT、NCCL、NVSHMEM、TensorRT</td><td>把卷积、矩阵乘、集合通信、图优化做到极致</td><td>高性能中间件</td></tr>
+        <tr><td>推理与部署</td><td>TensorRT-LLM、Triton Inference Server、NIM、Dynamo</td><td>引擎优化、模型服务化、打包成可调用的微服务</td><td>把模型变成 API</td></tr>
+        <tr><td>训练框架</td><td>NeMo、Megatron-LM（配合 PyTorch）</td><td>大模型预训练、微调、对齐</td><td>流水线车间</td></tr>
+        <tr><td>平台与集群</td><td>NGC、Base Command Manager、Mission Control、Run:ai、GPU Operator</td><td>镜像仓库、裸金属装机、集群调度、K8s 集成</td><td>IDC 管理面 + K8s 管理面</td></tr>
+        <tr><td>数据科学</td><td>RAPIDS（cuDF、cuML）</td><td>把 pandas / scikit-learn 一类的数据处理搬到 GPU</td><td>ETL 加速件</td></tr>
+        <tr><td>行业应用</td><td>Omniverse、Isaac、Clara、Metropolis、DRIVE</td><td>数字孪生 / 机器人 / 医疗 / 视频分析 / 自动驾驶</td><td>解决方案套装</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="stage"><b>一句话记忆：</b>底下是「驱动 + 语言」，中间是「加速库 + 框架」，上面是「平台 + 服务 + 行业方案」。考纲里的 "software stack" 指的就是这整摞，不是单个 CUDA。</div>
+
+  <h2 id="solutions">二、NVIDIA 解决方案地图（1.6）</h2>
+  <div class="stage" style="padding:0;overflow:auto">
+    <table>
+      <thead><tr><th>场景</th><th>硬件形态</th><th>配套软件 / 服务</th></tr></thead>
+      <tbody>
+        <tr><td>数据中心训练与推理</td><td>DGX / HGX 整机（H100 / H200 / B200，8 卡），GB200 NVL72 机柜</td><td>NVIDIA AI Enterprise、NeMo、TensorRT、NIM</td></tr>
+        <tr><td>集群内互连</td><td>NVLink / NVSwitch（机内），InfiniBand、Spectrum-X 以太网，BlueField SuperNIC / DPU</td><td>UFM、NetQ、DOCA</td></tr>
+        <tr><td>云与托管</td><td>各家云的 H100 / B200 实例</td><td>AI Enterprise（云上同一套软件栈）</td></tr>
+        <tr><td>工作站与边缘</td><td>RTX 显卡、Jetson 模组</td><td>CUDA、TensorRT、Isaac</td></tr>
+        <tr><td>数据科学</td><td>任意 NVIDIA GPU</td><td>RAPIDS</td></tr>
+        <tr><td>行业方案</td><td>OEM 服务器 / 边缘盒子</td><td>Omniverse、Isaac、Clara、Metropolis、DRIVE</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="note">答题技巧：题目问"哪种 NVIDIA 方案用于 X 场景"，先判断它属于<b>数据中心、边缘、行业</b>哪一格，再选对应品牌名。</p>
+
+  <h2 id="why">三、AI 为什么这几年爆发（1.4）</h2>
+  <div class="grid c2">
+    <div class="kcard"><h4>算力</h4><p class="def">GPU 的通用并行 + Tensor Core 把矩阵乘从"能做"变成"能快"，一张 8 卡服务器顶过去一层楼 CPU。</p><p class="ana">🧠 没有 GPU，Transformer 只是论文里的公式。</p></div>
+    <div class="kcard"><h4>数据</h4><p class="def">互联网、移动与数字化攒下海量样本；自监督学习把"标注"这道门槛拿掉。</p><p class="ana">🧠 燃料够多，火才烧得起来。</p></div>
+    <div class="kcard"><h4>算法</h4><p class="def">2012 年 AlexNet 引爆深度学习；2017 年 Transformer 的注意力机制让模型可以随数据量继续变大。</p><p class="ana">🧠 换了一种能"堆得动"的结构。</p></div>
+    <div class="kcard"><h4>基础设施</h4><p class="def">云 + 集群 + 高速网络，让训练从一张卡走到千卡、万卡并行。</p><p class="ana">🧠 这是 SRE 最熟的那一半：把算力组织起来。</p></div>
+  </div>
+
+  <h2 id="usecases">四、主要应用场景（1.5）</h2>
+  <div class="stage" style="padding:0;overflow:auto">
+    <table>
+      <thead><tr><th>行业</th><th>典型用例</th><th>主要负载</th></tr></thead>
+      <tbody>
+        <tr><td>互联网</td><td>推荐、搜索、风控</td><td>推荐模型推理为主</td></tr>
+        <tr><td>生成式 AI</td><td>对话、写作、代码、文生图 / 视频</td><td>LLM 预训练、微调、推理</td></tr>
+        <tr><td>金融</td><td>反欺诈、量化分析、投研摘要</td><td>表格 / 时序推理 + LLM</td></tr>
+        <tr><td>医疗健康</td><td>影像诊断、药物发现、基因分析</td><td>视觉 + 科学计算（Clara）</td></tr>
+        <tr><td>制造与机器人</td><td>质检、数字孪生、机器人训练</td><td>视觉 + 仿真（Isaac / Omniverse）</td></tr>
+        <tr><td>汽车</td><td>自动驾驶感知、仿真、座舱</td><td>训练 + 车端推理（DRIVE）</td></tr>
+        <tr><td>科研与气象</td><td>气象预报、分子动力学、材料</td><td>HPC + AI 混合</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h2 id="lifecycle">五、AI 生命周期里的软件组成（1.7）</h2>
+  <div class="stage" style="padding:0;overflow:auto">
+    <table>
+      <thead><tr><th>阶段</th><th>在干什么</th><th>对应软件</th><th>SRE 视角</th></tr></thead>
+      <tbody>
+        <tr><td>数据准备</td><td>清洗、去重、特征、版本</td><td>RAPIDS（cuDF）</td><td>ETL 加速与数据血缘</td></tr>
+        <tr><td>训练</td><td>预训练、微调、对齐</td><td>NeMo、Megatron-LM、PyTorch + CUDA / NCCL</td><td>大作业排队、故障恢复</td></tr>
+        <tr><td>评估</td><td>指标、安全、回归</td><td>评测框架 + 推理服务</td><td>发布门禁</td></tr>
+        <tr><td>部署</td><td>量化、图优化、服务化</td><td>TensorRT-LLM、Triton、NIM</td><td>上线与扩缩容</td></tr>
+        <tr><td>运行</td><td>监控、多租户、调度</td><td>DCGM、GPU Operator、Mission Control、Run:ai</td><td>值班、告警、容量</td></tr>
+        <tr><td>治理</td><td>权限、成本、安全</td><td>AI Enterprise、RBAC</td><td>配额与审计</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h2 id="quiz">小测验</h2>
+  <div class="quiz"><p>Q1 · NVIDIA 软件栈里，哪一层直接让操作系统"看见"GPU？</p>
+      <button class="opt" data-ok="1" data-why="驱动（内核模块）加载后，系统才有 /dev/nvidia* 与 nvidia-smi。">NVIDIA 驱动</button>
+      <button class="opt" data-why="CUDA 工具链在驱动之上，没有驱动它无法工作。">CUDA 工具链</button>
+      <button class="opt" data-why="TensorRT 是推理优化库，更上层。">TensorRT 库</button>
+      <span class="verdict"></span>
+  </div>
+  <div class="quiz"><p>Q2 · 下列哪一项属于"推理部署"阶段的产品？</p>
+      <button class="opt" data-why="RAPIDS 属于数据准备阶段的数据分析加速。">RAPIDS 与 cuDF</button>
+      <button class="opt" data-ok="1" data-why="TensorRT-LLM、Triton、NIM 负责模型优化与服务化部署。">TensorRT 与 NIM</button>
+      <button class="opt" data-why="NeMo、Megatron-LM 属于训练阶段框架。">NeMo 与 Megatron</button>
+      <span class="verdict"></span>
+  </div>
+  <div class="quiz"><p>Q3 · 考纲说"AI 快速发展与应用普及的成因"，最完整的答法是？</p>
+      <button class="opt" data-why="只说算力，漏了数据、算法和基础设施。">只有 GPU 算力变强了</button>
+      <button class="opt" data-ok="1" data-why="四类因素共同作用，缺一不可。">算力、数据、算法、基建</button>
+      <button class="opt" data-why="Transformer 只是一环，不能单独解释爆发。">Transformer出现</button>
+      <span class="verdict"></span>
+  </div>
+
+  <div class="foot">
+    <b>延伸阅读（官方文档 / 上游硬核版）</b>
+    <ul>
+      <li><a href="https://github.com/ForceInjection/AI-fundamentals/blob/main/01_hardware_architecture/nvidia/README.md" target="_blank" rel="noopener">NVIDIA 软件栈与 CUDA 生态（上游 NVIDIA 目录）</a></li>
+      <li><a href="https://www.nvidia.cn/training/certification/ai-infrastructure-operations-associate/" target="_blank" rel="noopener">NVIDIA 官方认证页 · AI Infrastructure and Operations Associate</a></li>
+    </ul>
+  </div>
+</div>

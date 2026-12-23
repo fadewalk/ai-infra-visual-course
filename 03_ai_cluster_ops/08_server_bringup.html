@@ -1,0 +1,230 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>实操手册 · AI 服务器上架到验收：BMC、固件、线缆与烧机</title>
+<style>
+  :root{
+    --bg:#f6f7f9; --fg:#1a1d23; --muted:#5c6470; --card:#ffffff; --border:#e2e5ea;
+    --blue:#2563eb; --green:#059669; --orange:#d97706; --red:#dc2626; --purple:#7c3aed; --chip:#eef1f5;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{ --bg:#1b212b; --fg:#dce2ea; --muted:#9aa5b1; --card:#242c38; --border:#3b4654; --chip:#2b3440; }
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--fg);font-family:system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;line-height:1.7}
+  .wrap{max-width:1020px;margin:0 auto;padding:20px 16px 72px}
+  a{color:var(--blue)}
+  .crumbs{font-size:13px;color:var(--muted);margin-bottom:14px}
+  .crumbs a{color:var(--muted)}
+  h1{font-size:26px;margin:6px 0 4px}
+  .subtitle{color:var(--muted);margin:0 0 24px}
+  h2{font-size:19px;margin:36px 0 12px;border-left:4px solid var(--purple);padding-left:10px}
+  h3{font-size:15px;margin:20px 0 8px}
+  .stage{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:18px;margin:12px 0}
+  table{width:100%;border-collapse:collapse;font-size:13px}
+  th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--border);vertical-align:top}
+  th{color:var(--muted);font-weight:500;font-size:12px;white-space:nowrap}
+  td:first-child{font-weight:500}
+  .grid{display:grid;gap:12px;grid-template-columns:1fr}
+  @media(min-width:700px){.grid.c2{grid-template-columns:repeat(2,1fr)}.grid.c3{grid-template-columns:repeat(3,1fr)}}
+  .kcard{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:12px 14px}
+  .kcard h4{margin:0 0 6px;font-size:14px;color:var(--purple)}
+  .kcard .def{font-size:13px;margin:0 0 8px}
+  .kcard .ana{font-size:12px;color:var(--muted);border-top:1px dashed var(--border);padding-top:6px}
+  .quiz{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:14px 16px;margin:10px 0}
+  .quiz p{margin:0 0 10px;font-size:14px}
+  .opt{display:block;width:100%;text-align:left;margin:6px 0;padding:8px 12px;background:var(--card);color:var(--fg);border:1px solid var(--border);border-radius:8px;font-size:13px;cursor:pointer}
+  .opt.right{border-color:var(--green);color:var(--green)}
+  .opt.wrong{border-color:var(--red);color:var(--red)}
+  .verdict{display:block;margin-top:10px;font-size:13px;line-height:1.7}
+  .verdict.ok{color:var(--green)} .verdict.bad{color:var(--red)}
+  .foot{margin-top:36px;padding-top:14px;border-top:1px solid var(--border);font-size:13px;color:var(--muted)}
+  .foot ul{margin:6px 0;padding-left:18px}
+  .nav{display:flex;justify-content:space-between;margin-top:24px}
+  .note{font-size:12px;color:var(--muted)}
+  .tag{display:inline-block;font-size:11px;line-height:1.5;padding:1px 7px;border-radius:999px;white-space:nowrap;font-weight:600}
+  .tag.ok{background:rgba(5,150,105,.14);color:var(--green)}
+  .tag.new{background:rgba(124,58,237,.14);color:var(--purple)}
+  .tag.part{background:rgba(217,119,6,.14);color:var(--orange)}
+  .tag.no{background:rgba(100,116,139,.16);color:var(--muted)}
+  .stats{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));margin:14px 0}
+  .stat{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:10px 14px}
+  .stat b{display:block;font-size:22px;line-height:1.3}
+  .stat span{font-size:12px;color:var(--muted)}
+  .map td:first-child{width:64px;white-space:nowrap;color:var(--muted);font-size:12px;font-weight:500}
+  .map td:last-child{width:66px;white-space:nowrap}
+  .map td:nth-child(2){font-size:13px}
+  .map td a{font-size:12px}
+  .pill{display:inline-block;background:var(--chip);border-radius:6px;padding:1px 7px;font-size:12px;margin:2px 4px 2px 0;white-space:nowrap}
+  .ok{color:var(--green)} .new{color:var(--purple)} .warn{color:var(--orange)}
+  ul.tight{margin:6px 0;padding-left:20px}
+  ul.tight li{margin:4px 0}
+  pre{background:var(--chip);border-radius:8px;padding:10px 12px;overflow:auto;font-size:12.5px;line-height:1.6}
+  code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12.5px}
+
+  /* ---- 移动端适配 ---- */
+  @media(max-width:720px){
+    .wrap{padding:14px 12px 56px}
+    h1{font-size:22px}
+    h2{font-size:17px}
+    .stage{overflow-x:auto}
+    button{padding:7px 12px}
+    table{font-size:12px}
+    th,td{padding:6px 8px}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="crumbs"><a href="../index.html">← 返回课程目录</a> · 03 AI 集群运维 · 认证补全 · 实操手册</div>
+  <h1>实操手册 · AI 服务器上架到验收：BMC、固件、线缆与烧机</h1>
+  <p class="subtitle">一台 GPU 服务器从开箱到"合格入库"的完整事件顺序：NCP-AII 域 1 与域 4 的落点页。</p>
+
+<div class="note">📌 认证考纲落点：<b>NCP-AII 域 1（1.1–1.11）与域 4（4.1–4.14）</b>，并覆盖域 2 的 MIG 与域 5 的更换/优化。对照表见 <a href="../cert/ncp-aii.html">NCP-AII 考纲覆盖页</a>。</div>
+
+  <h2 id="order">一、事件顺序：一台 GPU 服务器从开箱到入库</h2>
+  <div class="stage" style="padding:0;overflow:auto">
+    <table>
+      <thead><tr><th>#</th><th>步骤</th><th>做什么</th><th>怎么算过</th></tr></thead>
+      <tbody>
+        <tr><td>1</td><td>带外准备</td><td>BMC 接管理网、改密码、配 NTP、开 TPM</td><td>Redfish / ipmitool 能读到传感器</td></tr>
+        <tr><td>2</td><td>固件基线</td><td>BMC → UEFI → HGX / GPU → 网卡 / DPU → 交换机</td><td>版本对齐厂商基线，重读无变化</td></tr>
+        <tr><td>3</td><td>硬件清点</td><td><code>lspci</code>、<code>dmidecode</code>、<code>nvidia-smi -L</code></td><td>8 张卡 + 所有 NIC 全在</td></tr>
+        <tr><td>4</td><td>布线核对</td><td>GPU 号 ↔ 网卡 ↔ rail 交换机口 ↔ 存储口</td><td>与布线表逐口一致，链路 up</td></tr>
+        <tr><td>5</td><td>OS 与驱动</td><td>装系统 → 驱动 → Fabric Manager → 容器工具包</td><td><code>nvidia-smi</code> 正常，NVLink 拓扑完整</td></tr>
+        <tr><td>6</td><td>负载验证</td><td>dcgmi diag、压测下读温度/功耗/XID</td><td>无 XID、无降频、ECC 无增长</td></tr>
+        <tr><td>7</td><td>烧机验收</td><td>NCCL、HPL、ClusterKit、NeMo、存储 fio</td><td>带宽与算力达到基线，连续跑过规定时长</td></tr>
+        <tr><td>8</td><td>入库台账</td><td>序列号、固件版本、验收记录</td><td>下次换件可追溯</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h2 id="bmc">二、BMC、OOB 与 TPM：先把"带外"这扇门修好</h2>
+  <ul class="tight">
+    <li><b>BMC（基板管理控制器）</b>：服务器上的独立小电脑，有自己的网口（OOB，带外）。OS 没起来也能开关机、看温度、装系统。</li>
+    <li><b>两个协议</b>：<code>ipmitool</code>（老牌命令行）、Redfish（<code>curl https://&lt;bmc-ip&gt;/redfish/v1/</code>，REST + JSON，现代工具都用它）。</li>
+    <li><b>初始配置</b>：改默认密码、配静态管理 IP / DHCP、NTP、邮件告警；管理网与业务网<b>物理分开</b>。</li>
+    <li><b>TPM 2.0</b>：可信平台模块，做度量启动与远程证明；配合 Secure Boot 证明"这台机没被改过"。</li>
+    <li><b>读传感器</b>：<code>ipmitool sdr</code>（温度/电压/风扇/功耗）、<code>ipmitool chassis status</code>。</li>
+  </ul>
+
+  <h2 id="firmware">三、固件升级与故障检测（1.4）</h2>
+  <div class="stage" style="padding:0;overflow:auto">
+    <table>
+      <thead><tr><th>对象</th><th>典型入口</th><th>注意点</th></tr></thead>
+      <tbody>
+        <tr><td>BMC / UEFI</td><td>厂商工具或 Redfish UpdateService</td><td>升级过程中不要断电；先读基线再刷</td></tr>
+        <tr><td>HGX / GPU 固件</td><td>NVIDIA HGX 固件包（按厂商指引）</td><td>8 张卡 + 基板是一套版本，别只刷一张</td></tr>
+        <tr><td>网卡 / DPU</td><td><code>mlxfwmanager</code> / <code>mlxup</code></td><td>固件与驱动版本配套；BlueField 还要看 DPU 侧固件</td></tr>
+        <tr><td>收发器 / 光模块</td><td><code>ethtool -m &lt;dev&gt;</code></td><td>读 EEPROM 里的厂商、型号、固件版本</td></tr>
+        <tr><td>故障检测</td><td>刷完重读版本、看 SEL 日志、<code>nvfwupd</code> 一类的校验</td><td>刷失败可回滚，别直接上业务</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="note">顺序原则：<b>先低风险再高风险，先 BMC 后主机</b>；同一批机器逐台刷，留一台对照；刷完记版本号到台账。</p>
+
+  <h2 id="verify">四、验证已装硬件（1.6 / 1.7 / 1.9）</h2>
+  <pre><code>nvidia-smi -L                  # 看到 8 张 GPU 及其 UUID
+nvidia-smi topo -m             # GPU 间 / GPU 到网卡拓扑
+nvidia-smi nvlink -s           # NVLink 每条链路速率
+lspci -vv | grep -E "LnkSta|LnkCap"   # PCIe 实际速率 vs 能力
+ibstat / ethtool &lt;dev&gt;        # 网口链路 up、速率、MTU
+dmidecode -t memory | grep -i size   # 内存插满、频率正确</code></pre>
+  <ul class="tight">
+    <li><b>物理 GPU 安装（1.9）</b>：SXM 模组整块基板是 HGX 组件，现场多半是整板/整机更换而非单卡；PCIe 卡则确认卡扣、供电线、挡板。换完必须重跑上面的检查。</li>
+    <li><b>PCIe 降速</b>：<code>LnkSta</code> 显示 Gen4 x8 而能力是 Gen5 x16 → 查线缆、转接卡、BIOS 拆分设置。</li>
+    <li><b>NVLink 缺链</b>：<code>nvidia-smi nvlink -s</code> 有 "inactive" 就先看 Fabric Manager（见 <a href="09_nvswitch_fabric_manager.html">NVSwitch 服务面</a>）。</li>
+  </ul>
+
+  <h2 id="cable">五、线缆、收发器与布线核对（1.8 / 4.4–4.8）</h2>
+  <div class="stage" style="padding:0;overflow:auto">
+    <table>
+      <thead><tr><th>名称</th><th>是什么</th><th>典型距离</th></tr></thead>
+      <tbody>
+        <tr><td>DAC（无源/有源）</td><td>铜缆直连，两端带模块外壳</td><td>机柜内 1–3 m</td></tr>
+        <tr><td>AOC</td><td>两头光模块 + 中间光纤的一体线</td><td>几米到几十米</td></tr>
+        <tr><td>光模块（QSFP28 / QSFP56 / OSFP）</td><td>可插拔收发器，配独立光纤</td><td>百米到公里级（看单模/多模）</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <ul class="tight">
+    <li><b>信号质量</b>：<code>mlxlink -d &lt;dev&gt;</code> 看眼图余量、FEC 纠错计数、CRC 错误；FEC 计数持续涨 = 链路质量差，换线换模块。</li>
+    <li><b>布线正确</b>：每张网卡的物理口 → 交换机 → rail 号，对照布线表；用 <code>iblinkinfo</code> / 交换机 LLDP 表交叉验证。</li>
+    <li><b>交换机 FW/SW（4.6）</b>：OS 版本、固件版本、配置基线一致；<code>show version</code> 写入台账。</li>
+    <li><b>BlueField-3 FW/SW（4.7）</b>：DPU 侧与 Host 侧都要看，<code>mlxfwmanager -q</code> 与 DPU 上的 <code>doca</code> 版本。</li>
+    <li><b>收发器固件（4.8）</b>：<code>ethtool -m</code> 读模块固件版本，与兼容列表核对。</li>
+  </ul>
+
+  <h2 id="burnin">六、烧机验收：从单节点压测到集群烧机（4.1–4.14）</h2>
+  <div class="stage" style="padding:0;overflow:auto">
+    <table>
+      <thead><tr><th>项</th><th>命令 / 工具</th><th>看什么</th></tr></thead>
+      <tbody>
+        <tr><td>单节点压力（4.1）</td><td><code>dcgmi diag -r 3</code>（DCGM 诊断）、<code>stress-ng</code></td><td>GPU/内存/PCIe 全项 pass</td></tr>
+        <tr><td>HPL（4.2 / 4.12）</td><td>HPL / HPL-AI 跑满 FP64 或混合精度</td><td>达到该机型基线 GFLOPs；持续跑规定时长</td></tr>
+        <tr><td>单节点 NCCL（4.3）</td><td><code>all_reduce_perf -g 8</code>（nccl-tests）</td><td>NVLink / NVSwitch 带宽接近理论上限</td></tr>
+        <tr><td>跨节点 NCCL（4.10 / 4.11）</td><td>多节点 <code>all_reduce_perf</code> / <code>alltoall_perf</code></td><td>E/W Fabric 带宽（busbw）与线速对照</td></tr>
+        <tr><td>ClusterKit（4.9）</td><td>ClusterKit 节点 / 网络 / DPU 多维体检</td><td>统一报告：慢节点、降速链路、固件不一致</td></tr>
+        <tr><td>NeMo 烧机（4.13）</td><td>NeMo 跑一段真实训练负载</td><td>比合成压测更接近生产：loss 正常、无 XID</td></tr>
+        <tr><td>存储（4.14）</td><td><code>fio</code>（顺序/随机读写）、挂载点延迟</td><td>带宽与 IOPS 达到存储基线</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="note">验收口径：<b>单节点算力 → 单节点互连 → 跨节点互连 → 真实训练 → 存储</b>，每一层都留下基线数字，之后巡检才有"正常"可对比。</p>
+
+  <h2 id="storage">七、第三方存储初始参数（1.11）</h2>
+  <ul class="tight">
+    <li>挂载点、MTU（与存储网一致，常配 9000 巨帧）、多路径（multipath / 双上联）。</li>
+    <li>先跑 <code>fio</code> 基线（<code>fio --rw=read --bs=1m --numjobs=8</code> 一类），记下带宽与延迟。</li>
+    <li>存储系统选型与排障见 <a href="../04_cloud_native_ai_platform/05_storage.html">AI 存储三篇</a>。</li>
+  </ul>
+
+  <h2 id="repair">八、故障件识别、更换与性能调优（5.1–5.5）</h2>
+  <ul class="tight">
+    <li><b>GPU 故障（5.2）</b>：<code>nvidia-smi -q</code> 看 XID、ECC（remapped rows 增长）、PCIe 错误；<code>dcgmi diag</code> 复检。</li>
+    <li><b>风扇 / 电源 / 温度</b>：<code>ipmitool sdr</code>、SEL 日志；电源模块坏会报 redundancy lost。</li>
+    <li><b>换件（5.3）</b>：断电/下电 → 记录序列号 → 换卡/换电源 → 开机重跑固件核对 + 烧机，验收记录写回台账。</li>
+    <li id="bios"><b>AMD / Intel 平台优化（5.4）</b>：BIOS 设性能模式（Performance / Max Performance）、NUMA/NPS 与 GPU 亲和、PCIe ACS 关、CPU governor 设 performance；不要"默认设置"直接跑生产。</li>
+    <li><b>存储优化（5.5）</b>：看 <code>iostat</code>/<code>fio</code> 与网络重传、挂载参数、客户端并发数。</li>
+  </ul>
+
+  <h2 id="quiz">小测验</h2>
+  <div class="quiz"><p>Q1 · 一台新 GPU 服务器到场，第一步应该做什么？</p>
+      <button class="opt" data-why="带外还没配好、固件还没对齐，先装驱动是本末倒置。">先安装驱动再上电运行</button>
+      <button class="opt" data-ok="1" data-why="带外管理先通，固件对齐基线，再谈 OS 与驱动。">先配 BMC 和固件基线</button>
+      <button class="opt" data-why="烧机是最后一步，硬件和驱动都还没确认。">先跑一轮 NCCL 烧机</button>
+      <span class="verdict"></span>
+  </div>
+  <div class="quiz"><p>Q2 · 验收时验证 NVLink 带宽最直接的工具是？</p>
+      <button class="opt" data-ok="1" data-why="单节点 all_reduce_perf -g 8 直接打 NVLink/NVSwitch 带宽。">NCCL 带宽测试</button>
+      <button class="opt" data-why="fio 测的是存储，不测 GPU 互连。">fio 磁盘读写测试</button>
+      <button class="opt" data-why="ethtool -m 读光模块 EEPROM，不看带宽。">ethtool 读模块</button>
+      <span class="verdict"></span>
+  </div>
+  <div class="quiz"><p>Q3 · mlxlink 里 FEC 纠错计数持续增长说明什么？</p>
+      <button class="opt" data-why="少量正常，持续增长一定有问题。">正常现象可忽略</button>
+      <button class="opt" data-ok="1" data-why="FEC 一直涨通常意味着线缆或光模块有问题。">链路信号质量差</button>
+      <button class="opt" data-why="FEC 是网络链路的纠错，与显存无关。">GPU 显存出错</button>
+      <span class="verdict"></span>
+  </div>
+
+  <div class="foot">
+    <b>延伸阅读（官方文档 / 上游硬核版）</b>
+    <ul>
+      <li><a href="https://github.com/ForceInjection/AI-fundamentals/blob/main/03_ai_cluster_ops/01_gpu_ops/README.md" target="_blank" rel="noopener">GPU 运维系列（上游 01_gpu_ops）</a></li>
+      <li><a href="https://www.nvidia.cn/training/certification/ai-infrastructure-professional/" target="_blank" rel="noopener">NVIDIA 官方认证页 · AI Infrastructure Professional</a></li>
+    </ul>
+    <div class="nav">
+      <a href="../03_ai_cluster_ops/07_oncall_incident_lab.html">← 上一页：集群级事故指挥台</a>
+      <a href="../03_ai_cluster_ops/09_nvswitch_fabric_manager.html">下一页：NVSwitch 服务面：Fabric Manager 与 Magnum IO →</a>
+    </div>
+  </div>
+</div>
+
+<script src="../assets/quiz.js"></script>
+<script src="../assets/nav.js"></script>
+</body>
+</html>

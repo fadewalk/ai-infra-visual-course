@@ -8,4 +8,4 @@ pager: false
 
 对应上游章节：[01_hardware_architecture](https://github.com/ForceInjection/AI-fundamentals/blob/main/01_hardware_architecture/README.md)
 
-本章 **6 页**，建议按顺序读；每页都是可以点、可以拖的交互页，读完再回上游读原文。
+本章 **8 页**，建议按顺序读；每页都是可以点、可以拖的交互页，读完再回上游读原文。

@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NCA-AIIO · AI Infrastructure and Operations Associate 考纲逐条对照</title>
+<style>
+  :root{
+    --bg:#f6f7f9; --fg:#1a1d23; --muted:#5c6470; --card:#ffffff; --border:#e2e5ea;
+    --blue:#2563eb; --green:#059669; --orange:#d97706; --red:#dc2626; --purple:#7c3aed; --chip:#eef1f5;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{ --bg:#1b212b; --fg:#dce2ea; --muted:#9aa5b1; --card:#242c38; --border:#3b4654; --chip:#2b3440; }
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--fg);font-family:system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;line-height:1.7}
+  .wrap{max-width:1020px;margin:0 auto;padding:20px 16px 72px}
+  a{color:var(--blue)}
+  .crumbs{font-size:13px;color:var(--muted);margin-bottom:14px}
+  .crumbs a{color:var(--muted)}
+  h1{font-size:26px;margin:6px 0 4px}
+  .subtitle{color:var(--muted);margin:0 0 24px}
+  h2{font-size:19px;margin:36px 0 12px;border-left:4px solid var(--purple);padding-left:10px}
+  h3{font-size:15px;margin:20px 0 8px}
+  .stage{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:18px;margin:12px 0}
+  table{width:100%;border-collapse:collapse;font-size:13px}
+  th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--border);vertical-align:top}
+  th{color:var(--muted);font-weight:500;font-size:12px;white-space:nowrap}
+  td:first-child{font-weight:500}
+  .grid{display:grid;gap:12px;grid-template-columns:1fr}
+  @media(min-width:700px){.grid.c2{grid-template-columns:repeat(2,1fr)}.grid.c3{grid-template-columns:repeat(3,1fr)}}
+  .kcard{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:12px 14px}
+  .kcard h4{margin:0 0 6px;font-size:14px;color:var(--purple)}
+  .kcard .def{font-size:13px;margin:0 0 8px}
+  .kcard .ana{font-size:12px;color:var(--muted);border-top:1px dashed var(--border);padding-top:6px}
+  .quiz{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:14px 16px;margin:10px 0}
+  .quiz p{margin:0 0 10px;font-size:14px}
+  .opt{display:block;width:100%;text-align:left;margin:6px 0;padding:8px 12px;background:var(--card);color:var(--fg);border:1px solid var(--border);border-radius:8px;font-size:13px;cursor:pointer}
+  .opt.right{border-color:var(--green);color:var(--green)}
+  .opt.wrong{border-color:var(--red);color:var(--red)}
+  .verdict{display:block;margin-top:10px;font-size:13px;line-height:1.7}
+  .verdict.ok{color:var(--green)} .verdict.bad{color:var(--red)}
+  .foot{margin-top:36px;padding-top:14px;border-top:1px solid var(--border);font-size:13px;color:var(--muted)}
+  .foot ul{margin:6px 0;padding-left:18px}
+  .nav{display:flex;justify-content:space-between;margin-top:24px}
+  .note{font-size:12px;color:var(--muted)}
+  .tag{display:inline-block;font-size:11px;line-height:1.5;padding:1px 7px;border-radius:999px;white-space:nowrap;font-weight:600}
+  .tag.ok{background:rgba(5,150,105,.14);color:var(--green)}
+  .tag.new{background:rgba(124,58,237,.14);color:var(--purple)}
+  .tag.part{background:rgba(217,119,6,.14);color:var(--orange)}
+  .tag.no{background:rgba(100,116,139,.16);color:var(--muted)}
+  .stats{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));margin:14px 0}
+  .stat{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:10px 14px}
+  .stat b{display:block;font-size:22px;line-height:1.3}
+  .stat span{font-size:12px;color:var(--muted)}
+  .map td:first-child{width:64px;white-space:nowrap;color:var(--muted);font-size:12px;font-weight:500}
+  .map td:last-child{width:66px;white-space:nowrap}
+  .map td:nth-child(2){font-size:13px}
+  .map td a{font-size:12px}
+  .pill{display:inline-block;background:var(--chip);border-radius:6px;padding:1px 7px;font-size:12px;margin:2px 4px 2px 0;white-space:nowrap}
+  .ok{color:var(--green)} .new{color:var(--purple)} .warn{color:var(--orange)}
+  ul.tight{margin:6px 0;padding-left:20px}
+  ul.tight li{margin:4px 0}
+  pre{background:var(--chip);border-radius:8px;padding:10px 12px;overflow:auto;font-size:12.5px;line-height:1.6}
+  code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12.5px}
+
+  /* ---- 移动端适配 ---- */
+  @media(max-width:720px){
+    .wrap{padding:14px 12px 56px}
+    h1{font-size:22px}
+    h2{font-size:17px}
+    .stage{overflow-x:auto}
+    button{padding:7px 12px}
+    table{font-size:12px}
+    th,td{padding:6px 8px}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="crumbs"><a href="../index.html">← 返回课程目录</a> · 认证备考 · NCA-AIIO</div>
+  <h1>NCA-AIIO · AI Infrastructure and Operations Associate 考纲逐条对照</h1>
+  <p class="subtitle">面向刚进入 AI 基础设施领域的人：AI 基础、AI 架构、AI 运营三大块，偏“知道是什么、为什么”。 —— 保留完整考纲：22 条逐条对照本站页面，权重、缺口与新补一课不落。</p>
+
+<div class="note">📌 非官方备考整理 · 考纲要点中文转述整理自 NVIDIA 官方考试页与学习指南（版权归 NVIDIA 所有），本站不提供官方 PDF 或真题。以官方最新考纲为准。</div>
+
+  <div class="stats">
+    <div class="stat"><b>22</b><span>考纲条目（逐条覆盖）</span></div>
+    <div class="stat"><b>9</b><span>✅ 原有课程已覆盖</span></div>
+    <div class="stat"><b>13</b><span>🆕 本轮按考纲补的页</span></div>
+    <div class="stat"><b>3</b><span>考试权重域</span></div>
+  </div>
+
+  <h2 id="how">怎么用这张表</h2>
+  <ul class="tight">
+    <li><b>✅ 已有</b>：改造前本站课程就讲到了；<b>🆕 新补</b>：这轮照着考纲新写的页或新加的小节。</li>
+    <li>每一行右边能直接点进对应页面（带小节锚点）；先看权重高的域。</li>
+    <li>看完 → 去 <a href="../review.html">间隔复习</a> 刷题 → 回本页做 2 道自测检查口径。</li>
+  </ul>
+
+  <h2 id="domains">NCA-AIIO 的域与权重</h2>
+  <div class="stage" style="padding:0;overflow:auto">
+    <table>
+      <thead><tr><th>域</th><th>权重</th><th>条目数</th></tr></thead>
+      <tbody>
+        <tr><td>域 1 · AI 基础知识</td><td>38%</td><td>8</td></tr>
+        <tr><td>域 2 · AI 基础架构</td><td>40%</td><td>10</td></tr>
+        <tr><td>域 3 · AI 运营</td><td>22%</td><td>4</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h2 id="map">考纲逐条对照（保留完整考纲）</h2>
+  <h3>域 1 · AI 基础知识 <span class="note">（考试权重 38% · 8 条）</span></h3>
+  <div class="stage" style="padding:0;overflow:auto">
+    <table class="map">
+      <thead><tr><th>#</th><th>考纲要点（中文转述）</th><th>本站对应页</th><th>状态</th></tr></thead>
+      <tbody>
+        <tr><td>1.1</td><td>描述 AI 环境中使用的 NVIDIA 软件栈</td><td><a href="../01_hardware_architecture/07_nvidia_stack.html#stack">NVIDIA 软件栈</a></td><td><span class="tag new">🆕 新补</span></td></tr>
+        <tr><td>1.2</td><td>比较并对比训练与推理架构的需求与注意事项</td><td><a href="../05_model_training_and_fine_tuning/01_training_loop.html">训练循环</a> · <a href="../09_inference_system/01_inference_pipeline.html">推理流水线</a></td><td><span class="tag ok">✅ 已有</span></td></tr>
+        <tr><td>1.3</td><td>区分 AI、机器学习与深度学习的概念</td><td><a href="../ml_basics/01_ml_map.html">机器学习全景</a></td><td><span class="tag ok">✅ 已有</span></td></tr>
+        <tr><td>1.4</td><td>解释 AI 快速发展与应用普及的成因</td><td><a href="../01_hardware_architecture/07_nvidia_stack.html#why">AI 为何爆发</a></td><td><span class="tag new">🆕 新补</span></td></tr>
+        <tr><td>1.5</td><td>说明 AI 的主要应用场景与相关行业用例</td><td><a href="../01_hardware_architecture/07_nvidia_stack.html#usecases">行业用例</a></td><td><span class="tag new">🆕 新补</span></td></tr>
+        <tr><td>1.6</td><td>说明各类 NVIDIA 解决方案的用途与应用场景</td><td><a href="../01_hardware_architecture/07_nvidia_stack.html#solutions">NVIDIA 解决方案</a></td><td><span class="tag new">🆕 新补</span></td></tr>
+        <tr><td>1.7</td><td>描述与 AI 开发和部署生命周期相关的软件组成部分</td><td><a href="../01_hardware_architecture/07_nvidia_stack.html#lifecycle">AI 生命周期</a> · <a href="../04_cloud_native_ai_platform/08_mlops_workflow.html">MLOps 工作流</a></td><td><span class="tag new">🆕 新补</span></td></tr>
+        <tr><td>1.8</td><td>比较并对比 GPU 与 CPU 架构</td><td><a href="../01_hardware_architecture/01_gpu_vs_cpu.html">GPU vs CPU</a></td><td><span class="tag ok">✅ 已有</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+  <h3>域 2 · AI 基础架构 <span class="note">（考试权重 40% · 10 条）</span></h3>
+  <div class="stage" style="padding:0;overflow:auto">
+    <table class="map">
+      <thead><tr><th>#</th><th>考纲要点（中文转述）</th><th>本站对应页</th><th>状态</th></tr></thead>
+      <tbody>
+        <tr><td>2.1</td><td>识别特定 AI 训练任务场景的硬件需求</td><td><a href="../05_model_training_and_fine_tuning/02_memory_calc.html">显存账</a> · <a href="../09_inference_system/02_parallelism.html">并行策略</a></td><td><span class="tag ok">✅ 已有</span></td></tr>
+        <tr><td>2.2</td><td>GPU 基础架构在不同场景下的扩展</td><td><a href="../01_hardware_architecture/05_nvlink.html">NVLink</a> · <a href="../03_ai_cluster_ops/11_ai_factory_network.html#rail">轨道拓扑</a></td><td><span class="tag new">🆕 新补</span></td></tr>
+        <tr><td>2.3</td><td>识别数据中心内供电和散热的关键概念及高层需求</td><td><a href="../01_hardware_architecture/08_datacenter_facility.html#power">供电</a></td><td><span class="tag new">🆕 新补</span></td></tr>
+        <tr><td>2.4</td><td>对比本地部署 (On-Prem) 与云架构的主要优势、挑战以及要求的差异</td><td><a href="../01_hardware_architecture/08_datacenter_facility.html#onprem">On-Prem vs 云</a></td><td><span class="tag new">🆕 新补</span></td></tr>
+        <tr><td>2.5</td><td>识别加速基础架构集群的关键组件与需求</td><td><a href="../03_ai_cluster_ops/08_server_bringup.html#order">上架验收</a> · <a href="../04_cloud_native_ai_platform/01_k8s_gpu.html">K8s 上跑 GPU</a></td><td><span class="tag new">🆕 新补</span></td></tr>
+        <tr><td>2.6</td><td>识别设施要求</td><td><a href="../01_hardware_architecture/08_datacenter_facility.html#facility">设施要求</a></td><td><span class="tag new">🆕 新补</span></td></tr>
+        <tr><td>2.7</td><td>确定 AI 工作负载的网络需求</td><td><a href="../03_ai_cluster_ops/11_ai_factory_network.html#four-net">四张网</a> · <a href="../03_ai_cluster_ops/03_ib_rdma.html">IB 与 RDMA</a></td><td><span class="tag new">🆕 新补</span></td></tr>
+        <tr><td>2.8</td><td>识别并描述数据中心网络协议及关键概念</td><td><a href="../03_ai_cluster_ops/03_ib_rdma.html">IB 与 RDMA</a> · <a href="../03_ai_cluster_ops/12_spectrum_roce.html#roce">RoCE</a></td><td><span class="tag ok">✅ 已有</span></td></tr>
+        <tr><td>2.9</td><td>识别高速数据中心网络条件及其适用场景</td><td><a href="../03_ai_cluster_ops/12_spectrum_roce.html">Spectrum-X 与 RoCE</a> · <a href="../03_ai_cluster_ops/13_infiniband_ufm.html">InfiniBand 与 UFM</a></td><td><span class="tag new">🆕 新补</span></td></tr>
+        <tr><td>2.10</td><td>解释 DPU 在数据中心中的用途与优势</td><td><a href="../02_dpu_programming/01_overview.html">DPU 一页通</a></td><td><span class="tag new">🆕 新补</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+  <h3>域 3 · AI 运营 <span class="note">（考试权重 22% · 4 条）</span></h3>
+  <div class="stage" style="padding:0;overflow:auto">
+    <table class="map">
+      <thead><tr><th>#</th><th>考纲要点（中文转述）</th><th>本站对应页</th><th>状态</th></tr></thead>
+      <tbody>
+        <tr><td>3.1</td><td>描述 AI 数据中心管理与监控的基本要素</td><td><a href="../03_ai_cluster_ops/01_gpu_ops.html">GPU 运维</a> · <a href="../03_ai_cluster_ops/05_gpu_health_selfheal.html">巡检自愈</a> · <a href="../04_cloud_native_ai_platform/12_bcm_mission_control.html">BCM</a></td><td><span class="tag ok">✅ 已有</span></td></tr>
+        <tr><td>3.2</td><td>描述 AI 集群编排与作业调度的基本要素</td><td><a href="../04_cloud_native_ai_platform/02_scheduling_demo.html">调度演示</a> · <a href="../04_cloud_native_ai_platform/03b_scheduler_choice.html">调度器选型</a> · <a href="../04_cloud_native_ai_platform/13_slurm.html">Slurm</a></td><td><span class="tag ok">✅ 已有</span></td></tr>
+        <tr><td>3.3</td><td>阐述与 GPU 监控相关的关键指标和标准</td><td><a href="../03_ai_cluster_ops/05_gpu_health_selfheal.html">健康自愈</a> · <a href="../interview/03_metrics.html">生产指标</a></td><td><span class="tag ok">✅ 已有</span></td></tr>
+        <tr><td>3.4</td><td>识别虚拟化加速基础架构的关键注意事项</td><td><a href="../04_cloud_native_ai_platform/01_k8s_gpu.html">K8s 上跑 GPU</a> · <a href="../04_cloud_native_ai_platform/03_hami_kueue.html">HAMi / Kueue</a></td><td><span class="tag ok">✅ 已有</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h2 id="plan">备考路线</h2>
+  <ul class="tight">
+    <li><b>先补这轮新页</b>：01/07 NVIDIA 软件栈 → 01/08 数据中心供电与散热 → 02 DPU 一页通 → 03/11 AI 工厂网络 <span class="note">→ 域 1 的 1.1/1.4–1.7 与域 2 的 2.2/2.3/2.4/2.6/2.7/2.10</span></li>
+    <li><b>再走原有主课</b>：01/01 GPU vs CPU → 05/01 训练循环 → 09/01 推理流水线 → ml_basics/01 机器学习全景 <span class="note">→ 域 1 的 1.2/1.3/1.8 与域 2 的 2.1</span></li>
+    <li><b>运营域（22%）</b>：03/01 GPU 运维 → 03/05 巡检自愈 → 04/01 K8s 上跑 GPU → 04/13 Slurm → 04/12 BCM <span class="note">→ 域 3 的 3.1–3.4</span></li>
+    <li><b>收尾</b>：去「间隔复习」刷题，再用本页 2 道自测检查口径 <span class="note">→ 全量</span></li>
+  </ul>
+
+  <div class="note">📎 官方入口：<a href="https://www.nvidia.cn/training/certification/ai-infrastructure-operations-associate/" target="_blank" rel="noopener">AI Infrastructure and Operations Associate · https://www.nvidia.cn/training/certification/ai-infrastructure-operations-associate/</a></div>
+
+  <div class="note">🔗 同系列：<a href="ncp-aii.html">NCP-AII</a> · <a href="ncp-aio.html">NCP-AIO</a> · <a href="ncp-ain.html">NCP-AIN</a> · <a href="index.html">返回认证总览</a></div>
+
+  <h2 id="quiz">小测验</h2>
+  <div class="quiz"><p>NCA-AIIO 里，哪一项最准确描述“AI 基础架构”这一域在考什么？</p>
+      <button class="opt" data-ok="1" data-why="域 2 权重 40%，考 GPU/网络/供电散热/DPU 等基础设施。">支撑 AI 负载的硬件与网络</button>
+      <button class="opt" data-why="算法不是这门初级认证的重点，考的是基础设施。">模型训练与微调时用的算法</button>
+      <button class="opt" data-why="MLOps 属于开发部署生命周期的一部分，不是这一域主体。">MLOps 流程与团队的分工</button>
+      <span class="verdict"></span>
+  </div>
+  <div class="quiz"><p>AI 数据中心里，DPU（BlueField）的主要用途是？</p>
+      <button class="opt" data-ok="1" data-why="DPU 把网络、存储、安全的虚拟化从 CPU 上卸载下来。">卸载网络与存储虚拟化</button>
+      <button class="opt" data-why="训练算力仍然是 GPU 的事，DPU 不做训练。">替代 GPU 做训练</button>
+      <button class="opt" data-why="供电与散热是数据中心设施的事，与 DPU 无关。">负责机柜供电散热</button>
+      <span class="verdict"></span>
+  </div>
+
+  <div class="foot">
+    <b>延伸阅读（官方文档 / 上游硬核版）</b>
+    <ul>
+      <li><a href="https://www.nvidia.cn/training/certification/ai-infrastructure-operations-associate/" target="_blank" rel="noopener">NVIDIA 官方认证页 · AI Infrastructure and Operations Associate</a></li>
+      <li><a href="https://github.com/junze-xu/NVIDIA-AI-Certification-Notes" target="_blank" rel="noopener">参考结构：NVIDIA-AI-Certification-Notes（junze-xu）</a></li>
+    </ul>
+    <div class="nav">
+      <a href="../cert/index.html">← 上一页：认证备考总览</a>
+      <a href="../cert/ncp-aii.html">下一页：NCP-AII →</a>
+    </div>
+  </div>
+</div>
+
+<script src="../assets/quiz.js"></script>
+<script src="../assets/nav.js"></script>
+</body>
+</html>

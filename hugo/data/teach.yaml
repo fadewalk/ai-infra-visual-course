@@ -219,3 +219,102 @@ ml_basics/03_rl_basics:
     - 根据场景选择 Go、Python 或 Rust，而不是只按喜好选语言
     - 写出幂等 Reconcile 与低基数 /metrics 的骨架，并说清 RBAC、status、超时与 dry-run 边界
     - 按从脚本到上线的清单规划测试、可观测性、GitOps 发布与灰度回滚
+
+01_hardware_architecture/07_nvidia_stack:
+  goals:
+    - 画出 NVIDIA 软件栈的分层：CUDA / cuDNN / TensorRT / NCCL / DOCA / NIM 各管哪一段
+    - 面对「AI 怎么做」，能按场景说出对应的 NVIDIA 解决方案与产品
+    - 说清 AI 开发部署生命周期里每个阶段用到哪些软件组件
+
+01_hardware_architecture/08_datacenter_facility:
+  goals:
+    - 算清一个机柜的供电账：单卡功耗 × 8 卡 × 节点数，并知道风冷与液冷的边界
+    - 说清数据中心设施的关键要求（供电、制冷、承重、网络接入）
+    - 对比 On-Prem 与云在成本、弹性、合规、控制权上的差异
+
+02_dpu_programming/01_overview:
+  goals:
+    - 说清 DPU 的三种形态与 BlueField 在 AI 集群里承担的四个角色
+    - 分清 DOCA 服务跑在 DPU 的 Arm 侧、与主机侧 NVIDIA 驱动的关系
+    - 解释 SuperNIC 与普通网卡、DPU 的区别，知道什么时候选谁
+
+03_ai_cluster_ops/08_server_bringup:
+  goals:
+    - 按顺序背出 GPU 服务器从开箱到验收的完整流程：上架 → BMC → 固件 → 装系统 → 验证 → 线缆 → 烧机 → 入库
+    - 说清 BMC / OOB / TPM 初始配置与固件升级（含 HGX）的要点和故障检测手段
+    - 拿到「新机器跑不稳」，能从电源、散热、线缆、光模块、GPU、存储六条线给出检查动作
+    - 知道换卡/换 GPU/换电源的标准动作与 BIOS 性能调优的几个关键开关
+
+03_ai_cluster_ops/09_nvswitch_fabric_manager:
+  goals:
+    - 说清 NVSwitch 为什么需要 Fabric Manager：谁在初始化 NVSwitch、谁在管理 NVLink 分区
+    - 会用 nvidia-smi 看 NVLink / NVSwitch 状态，区分 FM 挂了、NVLink 降级、拓扑不对三种现象
+    - 知道 Magnum IO 是一组库的集合（NCCL / NVSHMEM / GPUDirect Storage 等）而不是一个产品
+
+03_ai_cluster_ops/10_gpu_host_software:
+  goals:
+    - 背出 GPU 主机软件安装顺序：驱动 → CUDA / 容器工具包 → Docker/containerd → NGC
+    - 说清驱动、CUDA Toolkit、容器工具包、NGC CLI 各自解决什么问题，什么时候需要重装驱动
+    - 会配 MIG、会跑一个带 GPU 的容器，并能排查「docker run --gpus all 失败」的常见原因
+
+03_ai_cluster_ops/11_ai_factory_network:
+  goals:
+    - 分清 AI 工厂的四张网：计算网、存储网、管理网、带外网，各跑什么流量
+    - 说清 GPU 间通信的三条路（NVLink / PCIe / 网络）与什么时候走哪条
+    - 画出轨道优化（rail-optimized）拓扑，并解释它为什么能减少跨交换机跳数
+
+03_ai_cluster_ops/12_spectrum_roce:
+  goals:
+    - 说清 RoCE 的关键调优参数：MTU、PFC、ECN、速率与队列映射
+    - 知道 Spectrum-X 在 RoCE 之上加了什么（自适应路由、遥测、拥塞控制）
+    - 会用 WJH / NetQ / cl-resource-query / NVIDIA Air 定位拥塞与丢包，能写 NVUE 模板与 Ansible
+
+03_ai_cluster_ops/13_infiniband_ufm:
+  goals:
+    - 说清 UFM 管什么、HA 怎么部署，能看出链路状态与带宽利用率
+    - 知道 PKey 如何做多租户分区隔离，QoS 与自适应路由如何按拥塞调路径
+    - 会用 ibstat / ibdiagnet / ib_write_bw 等命令排查链路问题，知道 Network Operator 怎么接 K8s
+
+04_cloud_native_ai_platform/12_bcm_mission_control:
+  goals:
+    - 说清 BCM 作为裸金属集群控制面的 Day-1 / Day-2 职责，以及 head node 主备 HA 的形态
+    - 记住 BCM 的核心概念：node category、software image、Base View、workload manager
+    - 能按 NCP-AIO 域 1 的 13 条考纲，把每条落到 BCM 的具体功能上
+
+04_cloud_native_ai_platform/13_slurm:
+  goals:
+    - 画出 Slurm 四组件（slurmctld / slurmd / slurmdbd / munge）的职责
+    - 会写一个要 GPU 的 sbatch 作业，会用 sinfo / squeue / scontrol / sacct 排查
+    - 说清 Enroot + Pyxis 怎么让 Slurm 作业用容器镜像，以及 Slurm 与 K8s 的边界
+
+04_cloud_native_ai_platform/14_runai:
+  goals:
+    - 说清 Run:ai 在 K8s 之上补了什么：GPU 池化、Project 配额、Queue、抢占与共享
+    - 分清整卡、fractional GPU、MIG 三种共享粒度的隔离程度与适用场景
+    - 会描述一个训练/推理作业如何用 Run:ai 提交，并知道安装前提（K8s + GPU Operator）
+
+cert:
+  goals:
+    - 知道四门认证（NCA-AIIO、NCP-AII、NCP-AIO、NCP-AIN）分别考什么、怎么选
+    - 会用「考纲逐条对照」表按权重域安排复习顺序
+    - 知道哪些条目是原有课程覆盖、哪些是本轮新补的 12 页
+
+cert/nca-aiio:
+  goals:
+    - 按 3 个域（AI 基础 38%、AI 基础架构 40%、AI 运营 22%）说清 22 条考纲的覆盖情况
+    - 能把每条考纲点回本站对应页面与小节
+
+cert/ncp-aii:
+  goals:
+    - 按 5 个域说清 39 条考纲的覆盖情况，知道域 1 + 域 4 占了 64%
+    - 能把装机、验收、烧机、排障的考纲点对应到 03/08 与 03/10 的具体小节
+
+cert/ncp-aio:
+  goals:
+    - 按 4 个域说清 31 条考纲的覆盖情况，知道 BCM 是域 1 的中心
+    - 能把 BCM / Slurm / Run:ai / K8s 的考纲条目点回对应页面
+
+cert/ncp-ain:
+  goals:
+    - 按 6 个域说清 23 条考纲的覆盖情况，知道 Spectrum 与 InfiniBand 各占 30%
+    - 能把 RoCE 调优、UFM、ib 命令、NVUE / Ansible 的考纲条目点回对应小节

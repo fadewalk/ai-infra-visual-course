@@ -1,0 +1,134 @@
+<style>
+.lesson{--bg: var(--bs-body-bg); --fg: var(--bs-body-color); --muted: var(--bs-secondary-color); --card: color-mix(in srgb, var(--bs-body-color) 4%, var(--bs-body-bg)); --border: var(--bs-border-color);
+    --blue: var(--td-accent); --green: var(--bs-success); --orange:#d97706; --red:#dc2626; --purple:#7c3aed; --chip: color-mix(in srgb, var(--bs-body-color) 9%, var(--bs-body-bg));}
+.lesson .stage{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:18px;margin:12px 0}
+.lesson td:first-child{font-weight:500}
+.lesson .grid{display:grid;gap:12px;grid-template-columns:1fr}
+@media(min-width:700px){
+.lesson .grid.c2{grid-template-columns:repeat(2,1fr)}
+.lesson .grid.c3{grid-template-columns:repeat(3,1fr)}
+}
+.lesson .kcard{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:12px 14px}
+.lesson .kcard h4{margin:0 0 6px;font-size:14px;color:var(--purple)}
+.lesson .kcard .def{font-size:13px;margin:0 0 8px}
+.lesson .kcard .ana{font-size:12px;color:var(--muted);border-top:1px dashed var(--border);padding-top:6px}
+.lesson .quiz{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:14px 16px;margin:10px 0}
+.lesson .quiz p{margin:0 0 10px;font-size:14px}
+.lesson .opt{display:block;width:100%;text-align:left;margin:6px 0;padding:8px 12px;background:var(--card);color:var(--fg);border:1px solid var(--border);border-radius:8px;font-size:13px;cursor:pointer}
+.lesson .opt.right{border-color:var(--green);color:var(--green)}
+.lesson .opt.wrong{border-color:var(--red);color:var(--red)}
+.lesson .verdict{display:block;margin-top:10px;font-size:13px;line-height:1.7}
+.lesson .verdict.ok{color:var(--green)}
+.lesson .verdict.bad{color:var(--red)}
+.lesson .foot{margin-top:36px;padding-top:14px;border-top:1px solid var(--border);font-size:13px;color:var(--muted)}
+.lesson .foot ul{margin:6px 0;padding-left:18px}
+.lesson .note{font-size:12px;color:var(--muted)}
+.lesson .tag{display:inline-block;font-size:11px;line-height:1.5;padding:1px 7px;border-radius:999px;white-space:nowrap;font-weight:600}
+.lesson .tag.ok{background:rgba(5,150,105,.14);color:var(--green)}
+.lesson .tag.new{background:rgba(124,58,237,.14);color:var(--purple)}
+.lesson .tag.part{background:rgba(217,119,6,.14);color:var(--orange)}
+.lesson .tag.no{background:rgba(100,116,139,.16);color:var(--muted)}
+.lesson .stats{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));margin:14px 0}
+.lesson .stat{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:10px 14px}
+.lesson .stat b{display:block;font-size:22px;line-height:1.3}
+.lesson .stat span{font-size:12px;color:var(--muted)}
+.lesson .map td:first-child{width:64px;white-space:nowrap;color:var(--muted);font-size:12px;font-weight:500}
+.lesson .map td:last-child{width:66px;white-space:nowrap}
+.lesson .map td:nth-child(2){font-size:13px}
+.lesson .map td a{font-size:12px}
+.lesson .pill{display:inline-block;background:var(--chip);border-radius:6px;padding:1px 7px;font-size:12px;margin:2px 4px 2px 0;white-space:nowrap}
+.lesson .ok{color:var(--green)}
+.lesson .new{color:var(--purple)}
+.lesson .warn{color:var(--orange)}
+.lesson ul.tight{margin:6px 0;padding-left:20px}
+.lesson ul.tight li{margin:4px 0}
+@media(max-width:720px){
+.lesson .stage{overflow-x:auto}
+.lesson button{padding:7px 12px}
+}
+</style>
+<div class="wrap">
+
+<div class="note">📌 认证考纲落点：<b>NCA-AIIO 2.3 / 2.4 / 2.6</b> · <b>NCP-AII 1.5</b>。逐条对照见 <a href="/cert/nca-aiio/">NCA-AIIO</a> 与 <a href="/cert/ncp-aii/">NCP-AII</a> 考纲表。</div>
+
+  <h2 id="power">一、功率账本：机柜里最先撞墙的是电</h2>
+  <div class="stage" style="padding:0;overflow:auto">
+    <table>
+      <thead><tr><th>对象</th><th>量级</th><th>怎么用这个数</th></tr></thead>
+      <tbody>
+        <tr><td>单张 GPU</td><td>H100 SXM ≈ 700W，B200 更高</td><td>整机功耗 ≈ GPU × 8 + 双路 CPU + 网卡 + 风扇</td></tr>
+        <tr><td>一台 8 卡 GPU 服务器</td><td>典型 6–12 kW（DGX H100 额定 ≈ 10.2 kW）</td><td>机柜 PDU 容量按它乘台数再留冗余</td></tr>
+        <tr><td>一个风冷机柜</td><td>常见 20–40 kW，风冷上限约 40–60 kW</td><td>超过就得换液冷，不然热排不出去</td></tr>
+        <tr><td>液冷机柜（GB200 NVL72）</td><td>≈ 120 kW / 机柜</td><td>整柜交付，必须提前做冷板与 CDU 设计</td></tr>
+        <tr><td>PUE</td><td>总能耗 ÷ IT 能耗，优秀 ≈ 1.1–1.3</td><td>PUE 1.2 意味着每 100 kW IT 还要 20 kW 制冷配电</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <ul class="tight">
+    <li><b>供电冗余</b>：A/B 双路（2N）—— 每路 PDU 都能独扛 100% 负载；N+1 是"最低需求之外再多一个单元"。</li>
+    <li><b>UPS 与切换</b>：UPS 顶住市电到柴油发电机的切换窗口；服务器是双电源，别把两根线插同一路 PDU。</li>
+    <li><b>读表命令</b>：带内看 <code>nvidia-smi</code>（当前功耗/上限）、<code>ipmitool sdr</code>（整机电压/功耗/风扇）、<code>sensors</code>；带外看 BMC 的传感器页。</li>
+    <li><b>GPU 功耗墙</b>：<code>nvidia-smi -pl &lt;瓦&gt;</code> 可以限功耗换稳定，代价是频率和吞吐下降。</li>
+  </ul>
+
+  <h2 id="cooling">二、散热：从风冷到冷板液冷</h2>
+  <div class="grid c3">
+    <div class="kcard"><h4>风冷</h4><p class="def">冷通道进风 18–27°C（ASHRAE 允许范围），热量靠风扇排到热通道。</p><p class="ana">🧠 机柜风扇墙。功率密度一高就吹不动。</p></div>
+    <div class="kcard"><h4>冷板液冷（DLC）</h4><p class="def">冷却液走 GPU / CPU 上的冷板，CDU 做二次循环换热；单相为主。</p><p class="ana">🧠 给芯片贴水冷头，比吹风效率高一个量级。</p></div>
+    <div class="kcard"><h4>浸没式</h4><p class="def">整机浸在非导电冷却液里；散热强、维护方式与风冷完全不同。</p><p class="ana">🧠 整块泡澡，部署少见但功率密度最高。</p></div>
+  </div>
+  <p><b>温度异常怎么查</b>：<code>nvidia-smi -q -d TEMPERATURE,POWER</code> 看 GPU 温度与降频原因（SW/HW thermal slowdown）；<code>ipmitool sdr | grep -i temp</code> 看 CPU 进/出风温度；GPU 到 90°C 附近会降频甚至关机。</p>
+
+  <h2 id="facility">三、设施要求：机房不是只有电和空调</h2>
+  <ul class="tight">
+    <li><b>承重</b>：满载 GPU 机柜可达 1 吨以上，机房地板的 kN/m² 承重与搬运通道要提前核。</li>
+    <li><b>制冷管路</b>：液冷要留分水器（Manifold）与 CDU 位置、管路接口和漏水检测。</li>
+    <li><b>网络距离</b>：光模块有距离上限（几米到 100 m / 更远单模），跨机房走 IB 的线缆长度要算进布线。</li>
+    <li><b>电与消防</b>：三相配电、PDU 规格、气体消防；噪声（GPU 服务器 80 dB 级）要放独立机房。</li>
+    <li><b>冗余</b>：2N 供电、N+1 空调、双路网络（每台服务器至少 2 个上联口）。</li>
+  </ul>
+
+  <h2 id="onprem">四、On-Prem vs 云：三种买法（2.4）</h2>
+  <div class="stage" style="padding:0;overflow:auto">
+    <table>
+      <thead><tr><th>维度</th><th>本地自建（On-Prem）</th><th>公有云</th><th>托管 / Colo</th></tr></thead>
+      <tbody>
+        <tr><td>钱怎么花</td><td>CapEx 一次性买卡 + 机房改造</td><td>OpEx 按小时 / 包月</td><td>CapEx 买设备 + 租金</td></tr>
+        <tr><td>弹性</td><td>低，扩卡要采购与上架周期</td><td>高，几分钟拿到实例</td><td>中，看机柜余量</td></tr>
+        <tr><td>长期成本</td><td>利用率高时单卡成本最低</td><td>持续跑满时通常最贵</td><td>介于两者之间</td></tr>
+        <tr><td>数据合规</td><td>数据不出门，最可控</td><td>看云区域与合规条款</td><td>自有设备托管，合规较可控</td></tr>
+        <tr><td>运维责任</td><td>全包：硬件、网络、机房</td><td>云厂商管基础设施</td><td>机房管设施，设备自己管</td></tr>
+        <tr><td>适合谁</td><td>长期稳定大规模训练</td><td>试验、波动大、快速上线</td><td>要控制成本又不想自建机房</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="note">答题口径：考纲问"差异"就从<b>成本结构、弹性、数据合规、运维责任</b>四点答；问"优势"就正反各说一条。</p>
+
+  <h2 id="quiz">小测验</h2>
+  <div class="quiz"><p>Q1 · 一台 DGX H100 的额定最大功耗大约是？</p>
+      <button class="opt" data-why="这个量级更像一台普通双路 CPU 服务器。">约 1.2 kW</button>
+      <button class="opt" data-ok="1" data-why="8 卡 H100/H200 整机约 10.2 kW，机柜功率预算按它算。">约 10.2 kW</button>
+      <button class="opt" data-why="40 kW 已接近一整个风冷机柜的上限。">约 40 kW</button>
+      <span class="verdict"></span>
+  </div>
+  <div class="quiz"><p>Q2 · PUE = 1.2 表示什么？</p>
+      <button class="opt" data-ok="1" data-why="PUE = 总能耗 ÷ IT 能耗，多出来的 0.2 用于制冷配电。">总能耗是 IT 能耗 1.2 倍</button>
+      <button class="opt" data-why="说反了，总能耗不可能小于 IT 能耗。">IT 能耗是总能耗 1.2 倍</button>
+      <button class="opt" data-why="PUE 与设备利用率无关。">机房 20% 设备在空转耗电</button>
+      <span class="verdict"></span>
+  </div>
+  <div class="quiz"><p>Q3 · 哪种情况最适合选自建 On-Prem，而不是公有云？</p>
+      <button class="opt" data-why="波动大的场景云更省钱。">短期试验、需求波动大</button>
+      <button class="opt" data-ok="1" data-why="长期跑满、数据合规要求高时自建单卡成本最低。">长期稳定、大规模训练</button>
+      <button class="opt" data-why="偶尔跑用云按小时计费更划算。">只需要偶尔跑一次推理</button>
+      <span class="verdict"></span>
+  </div>
+
+  <div class="foot">
+    <b>延伸阅读（官方文档 / 上游硬核版）</b>
+    <ul>
+      <li><a href="https://github.com/ForceInjection/AI-fundamentals/blob/main/03_ai_cluster_ops/05_datacenter/README.md" target="_blank" rel="noopener">AI 数据中心（上游 05_datacenter 目录）</a></li>
+      <li><a href="https://www.nvidia.cn/training/certification/ai-infrastructure-professional/" target="_blank" rel="noopener">NVIDIA 官方认证页 · AI Infrastructure Professional</a></li>
+    </ul>
+  </div>
+</div>

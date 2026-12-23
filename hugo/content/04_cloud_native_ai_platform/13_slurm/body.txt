@@ -1,0 +1,151 @@
+<style>
+.lesson{--bg: var(--bs-body-bg); --fg: var(--bs-body-color); --muted: var(--bs-secondary-color); --card: color-mix(in srgb, var(--bs-body-color) 4%, var(--bs-body-bg)); --border: var(--bs-border-color);
+    --blue: var(--td-accent); --green: var(--bs-success); --orange:#d97706; --red:#dc2626; --purple:#7c3aed; --chip: color-mix(in srgb, var(--bs-body-color) 9%, var(--bs-body-bg));}
+.lesson .stage{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:18px;margin:12px 0}
+.lesson td:first-child{font-weight:500}
+.lesson .grid{display:grid;gap:12px;grid-template-columns:1fr}
+@media(min-width:700px){
+.lesson .grid.c2{grid-template-columns:repeat(2,1fr)}
+.lesson .grid.c3{grid-template-columns:repeat(3,1fr)}
+}
+.lesson .kcard{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:12px 14px}
+.lesson .kcard h4{margin:0 0 6px;font-size:14px;color:var(--purple)}
+.lesson .kcard .def{font-size:13px;margin:0 0 8px}
+.lesson .kcard .ana{font-size:12px;color:var(--muted);border-top:1px dashed var(--border);padding-top:6px}
+.lesson .quiz{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:14px 16px;margin:10px 0}
+.lesson .quiz p{margin:0 0 10px;font-size:14px}
+.lesson .opt{display:block;width:100%;text-align:left;margin:6px 0;padding:8px 12px;background:var(--card);color:var(--fg);border:1px solid var(--border);border-radius:8px;font-size:13px;cursor:pointer}
+.lesson .opt.right{border-color:var(--green);color:var(--green)}
+.lesson .opt.wrong{border-color:var(--red);color:var(--red)}
+.lesson .verdict{display:block;margin-top:10px;font-size:13px;line-height:1.7}
+.lesson .verdict.ok{color:var(--green)}
+.lesson .verdict.bad{color:var(--red)}
+.lesson .foot{margin-top:36px;padding-top:14px;border-top:1px solid var(--border);font-size:13px;color:var(--muted)}
+.lesson .foot ul{margin:6px 0;padding-left:18px}
+.lesson .note{font-size:12px;color:var(--muted)}
+.lesson .tag{display:inline-block;font-size:11px;line-height:1.5;padding:1px 7px;border-radius:999px;white-space:nowrap;font-weight:600}
+.lesson .tag.ok{background:rgba(5,150,105,.14);color:var(--green)}
+.lesson .tag.new{background:rgba(124,58,237,.14);color:var(--purple)}
+.lesson .tag.part{background:rgba(217,119,6,.14);color:var(--orange)}
+.lesson .tag.no{background:rgba(100,116,139,.16);color:var(--muted)}
+.lesson .stats{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));margin:14px 0}
+.lesson .stat{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:10px 14px}
+.lesson .stat b{display:block;font-size:22px;line-height:1.3}
+.lesson .stat span{font-size:12px;color:var(--muted)}
+.lesson .map td:first-child{width:64px;white-space:nowrap;color:var(--muted);font-size:12px;font-weight:500}
+.lesson .map td:last-child{width:66px;white-space:nowrap}
+.lesson .map td:nth-child(2){font-size:13px}
+.lesson .map td a{font-size:12px}
+.lesson .pill{display:inline-block;background:var(--chip);border-radius:6px;padding:1px 7px;font-size:12px;margin:2px 4px 2px 0;white-space:nowrap}
+.lesson .ok{color:var(--green)}
+.lesson .new{color:var(--purple)}
+.lesson .warn{color:var(--orange)}
+.lesson ul.tight{margin:6px 0;padding-left:20px}
+.lesson ul.tight li{margin:4px 0}
+@media(max-width:720px){
+.lesson .stage{overflow-x:auto}
+.lesson button{padding:7px 12px}
+}
+</style>
+<div class="wrap">
+
+<div class="note">📌 认证考纲落点：<b>NCP-AII 3.3</b> · <b>NCP-AIO 1.13 / 2.1 / 3.3</b>。对照表见 <a href="/cert/ncp-aio/">NCP-AIO</a> 与 <a href="/cert/ncp-aii/">NCP-AII</a>。</div>
+
+  <h2 id="arch">一、Slurm 架构：四个角色</h2>
+  <div class="stage" style="padding:0;overflow:auto">
+    <table>
+      <thead><tr><th>组件</th><th>角色</th></tr></thead>
+      <tbody>
+        <tr><td><code>slurmctld</code></td><td>中央管理守护进程：管节点状态、队列、作业调度</td></tr>
+        <tr><td><code>slurmd</code></td><td>每个计算节点上的守护进程：执行任务、上报状态</td></tr>
+        <tr><td><code>slurmdbd</code></td><td>记账数据库：作业历史、账户、QOS（<code>sacct</code> 靠它）</td></tr>
+        <tr><td><code>munge</code></td><td>节点间认证：没有它，节点之间互不信任</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>四个概念：<b>node</b>（节点）、<b>partition</b>（队列 / 分区）、<b>job</b>（作业）、<b>GRES</b>（通用资源，GPU 就是 GRES）。</p>
+
+  <h2 id="quickstart">二、五分钟上手：从提交到看账</h2>
+  <pre><code># 提交一个 2 节点 × 8 卡的作业
+cat &gt; train.sbatch &lt;&lt;'EOF'
+#!/bin/bash
+#SBATCH --job-name=llm-train
+#SBATCH --nodes=2
+#SBATCH --ntasks-per-node=8
+#SBATCH --gres=gpu:8
+#SBATCH --time=02:00:00
+#SBATCH --output=%x-%j.log
+srun python train.py
+EOF
+sbatch train.sbatch
+
+squeue -u $USER                 # 我的作业排到哪了
+sinfo -N -o "%N %G %T"          # 每个节点的 GPU 与状态
+scontrol show node dgx-01       # 看单个节点详情
+scancel 12345                   # 取消作业
+sacct -j 12345 --format=JobID,Elapsed,State   # 作业账本</code></pre>
+
+  <h2 id="gpu">三、GPU 作业的三种写法</h2>
+  <ul class="tight">
+    <li><code>--gres=gpu:8</code>：要 8 个 GPU（不看型号）；<code>--gres=gpu:h100:4</code> 指定型号。</li>
+    <li><code>--gpus-per-node=8</code> / <code>--gpus-per-task=1</code>：按节点或按任务算。</li>
+    <li><code>--constraint="nvlink&amp;ib"</code>：按节点特性挑机器；<code>--exclusive</code>：独占整台节点。</li>
+    <li>排不上队先看原因：<code>squeue -o "%i %r"</code> 的 reason 列（Resources / Priority / QOSMax）。</li>
+  </ul>
+
+  <h2 id="container">四、容器化作业：Enroot + Pyxis（3.3）</h2>
+  <ul class="tight">
+    <li><b>Enroot</b>：把容器镜像转成普通用户可用的沙盒（不需要 Docker daemon）。<code>enroot import docker://nvcr.io#nvidia/pytorch:24.07-py3</code>。</li>
+    <li><b>Pyxis</b>：Slurm 插件，让 <code>srun</code> / <code>sbatch</code> 直接支持 <code>--container-image</code>。</li>
+    <li>用法：<code>srun --container-image=nvcr.io#nvidia/pytorch:24.07-py3 --container-mounts=/data:/data nvidia-smi</code>。</li>
+  </ul>
+
+  <h2 id="ops">五、Slurm 集群运维（2.1 / 3.6）</h2>
+  <ul class="tight">
+    <li>排空节点：<code>scontrol update node dgx-01 state=drain reason="GPU XID 79"</code>；恢复：<code>state=resume</code>。</li>
+    <li>看排空清单：<code>sinfo -R</code>；改完配置：<code>scontrol reconfigure</code>。</li>
+    <li>团队间分配资源：<code>sacctmgr</code> 建 account / user，分区给不同 account 配额（TRES / GrpTRES）。</li>
+    <li>诊断 pending：<code>scontrol show job &lt;id&gt;</code> 看为什么等；<code>squeue --start</code> 看预计开跑时间。</li>
+  </ul>
+
+  <h2 id="compare">六、Slurm vs K8s：怎么选</h2>
+  <div class="stage" style="padding:0;overflow:auto">
+    <table>
+      <thead><tr><th>维度</th><th>Slurm</th><th>Kubernetes</th></tr></thead>
+      <tbody>
+        <tr><td>典型负载</td><td>MPI / 大规模训练作业</td><td>在线服务、微服务、训练 Operator</td></tr>
+        <tr><td>资源分配</td><td>作业级（gang、GRES、拓扑感知）</td><td>Pod 级（requests/limits + 设备插件）</td></tr>
+        <tr><td>谁在管</td><td>BCM 一类的集群管理面</td><td>自管控制面 + GPU Operator</td></tr>
+        <tr><td>强项</td><td>大作业排队、可预测性</td><td>弹性、声明式、生态</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h2 id="quiz">小测验</h2>
+  <div class="quiz"><p>Q1 · Slurm 里 slurmctld 的作用是什么？</p>
+      <button class="opt" data-ok="1" data-why="slurmctld 管节点状态、队列与作业调度。">中央管理并调度作业</button>
+      <button class="opt" data-why="节点上的执行器是 slurmd，不是 slurmctld。">每个节点上的执行器</button>
+      <button class="opt" data-why="记账是 slurmdbd，与调度守护进程不同。">记账数据库进程</button>
+      <span class="verdict"></span>
+  </div>
+  <div class="quiz"><p>Q2 · 想给一个作业要 8 张 GPU，下面哪种写法对？</p>
+      <button class="opt" data-ok="1" data-why="--gres=gpu:8 表示申请 8 个 GPU 资源。">加 --gres=gpu:8</button>
+      <button class="opt" data-why="--cpus 申请的是 CPU 核数，不是 GPU。">加 --cpus=8 参数</button>
+      <button class="opt" data-why="--mem 申请的是内存大小，不是 GPU。">加 --mem=8G 参数</button>
+      <span class="verdict"></span>
+  </div>
+  <div class="quiz"><p>Q3 · 要在 Slurm 作业里直接用容器镜像，靠哪个组合？</p>
+      <button class="opt" data-ok="1" data-why="Enroot 转镜像，Pyxis 插件让 srun 支持容器参数。">Enroot 加 Pyxis</button>
+      <button class="opt" data-why="Docker Compose 用于单机多容器编排，不接 Slurm。">Docker Compose</button>
+      <button class="opt" data-why="Helm/Argo CD 是 K8s 的包管理与 GitOps 工具。">Helm 加 Argo CD</button>
+      <span class="verdict"></span>
+  </div>
+
+  <div class="foot">
+    <b>延伸阅读（官方文档 / 上游硬核版）</b>
+    <ul>
+      <li><a href="https://github.com/ForceInjection/AI-fundamentals/blob/main/04_cloud_native_ai_platform/k8s/09_training_orchestration.md" target="_blank" rel="noopener">训练编排层（上游 k8s 09_training_orchestration）</a></li>
+      <li><a href="https://www.nvidia.cn/training/certification/ai-operations-professional/" target="_blank" rel="noopener">NVIDIA 官方认证页 · AI Operations Professional</a></li>
+    </ul>
+  </div>
+</div>

@@ -22,13 +22,15 @@
       P('01_hardware_architecture/03_pcie_cxl.html', '加餐 · PCIe 与 CXL', '加餐', 'GPU 和 CPU 之间那条"普通公路"：带宽对比 + 数据路径', 'PCIe 大全 / P2PDMA / CXL 系列'),
       P('01_hardware_architecture/05_nvlink.html', '加餐 · NVLink / NVSwitch', '加餐', '让 8 张卡变成"一张大卡"：拓扑切换图', 'NVLink / NVLink-C2C / GB300 NVL72'),
       P('01_hardware_architecture/04_gpudirect.html', '加餐 · GPUDirect', '加餐', '让数据绕开 CPU 直达显存：数据包赛跑', 'GPUDirect P2P / RDMA / Storage'),
-      P('01_hardware_architecture/06_chips.html', '加餐 · TPU / GPGPU / NPU 三路线', '加餐', '三条芯片路线一张表', 'TPU 101 / GPGPU vs NPU / Ascend950')
+      P('01_hardware_architecture/06_chips.html', '加餐 · TPU / GPGPU / NPU 三路线', '加餐', '三条芯片路线一张表', 'TPU 101 / GPGPU vs NPU / Ascend950'),
+      P('01_hardware_architecture/07_nvidia_stack.html', '加餐 · NVIDIA 软件栈与解决方案地图', '加餐', '软件栈分层 · CUDA / DOCA / NIM 各管什么 · AI 生命周期', 'NVIDIA 软件栈 / 解决方案 / NCA-AIIO 1.1'),
+      P('01_hardware_architecture/08_datacenter_facility.html', '加餐 · 数据中心供电、散热与部署形态', '加餐', '供电账本 · 风冷 vs 液冷 · 设施要求 · On-Prem vs 云', '数据中心供电散热 / 设施 / NCA-AIIO 2.3')
     ]},
     { no: '02', name: '底层计算与异构编程（GPU / DPU / NPU）', up: UP + '02_gpu_programming/README.md', pages: [
       P('02_gpu_programming/01_cuda_primer.html', '加餐 · CUDA 算子开发入门', '加餐', '第一个 Kernel · 线程编号交互 · PyTorch 扩展三行骨架 · 五周路线', 'GPU 编程入门 / CUDA 核心'),
       P('02_npu_programming/01_overview.html', '导读 · NPU 与 CUDA 生态对照', '导读', '昇腾世界一页通', 'NPU 14 个子模块'),
       R('CUDA 流 / SIMT vs Tile-Based / nvbandwidth 调优', UP + '02_gpu_programming/README.md', '进阶编程向，读原文即可（第 1 课已建 SIMT 直觉；上游自带 GPU 显存可视化）'),
-      R('DOCA / DPU 编程入门', UP + '02_dpu_programming/README.md', '专项方向，读原文即可'),
+      P('02_dpu_programming/01_overview.html', '加餐 · DPU / BlueField 一页通', '加餐', '三种形态 · DOCA 服务 · SuperNIC · 在 AI 集群里管什么', 'DPU / BlueField-3 / DOCA / SuperNIC'),
       R('CUDA 学习课程体系（99_courses）', UP + '02_gpu_programming/99_courses/README.md', '体系化 CUDA 课程 + 课程档案（上游新课，读原文即可）')
     ]},
     { no: '03', name: 'AI 集群运维与通信', up: UP + '03_ai_cluster_ops/README.md', pages: [
@@ -39,6 +41,12 @@
       P('03_ai_cluster_ops/05_gpu_health_selfheal.html', '加餐 · GPU 节点巡检、自愈与告警治理', '加餐', '四节点故障演练 · 巡检信号 / 自愈状态机 / XID 处置 / 告警降噪', 'GPU 健康巡检 / Node Problem Detector / Alertmanager'),
       P('03_ai_cluster_ops/06_ebpf_nsight_profiling.html', '加餐 · eBPF 与 Nsight 性能剖析', '加餐', '症状 → 证据链 · eBPF 挂载点 · nsys/ncu 时间线 · 排查顺序', 'eBPF / Nsight Systems / Nsight Compute'),
       P('03_ai_cluster_ops/07_oncall_incident_lab.html', '实操 · 集群级事故指挥台', '实验', '网络拥塞 / 调度热点 / 训练失败三场事故 · 4 步决策 · 时间线与复盘', 'OnCall / Incident Command / Postmortem'),
+      P('03_ai_cluster_ops/08_server_bringup.html', '加餐 · AI 服务器上架到验收', '加餐', '装机顺序 · BMC · 固件 · 验证 · 线缆 · 烧机 · 存储 · 换件 · BIOS', 'NCP-AII 域 1 / 域 4 / 域 5 全覆盖'),
+      P('03_ai_cluster_ops/09_nvswitch_fabric_manager.html', '加餐 · NVSwitch 服务面：Fabric Manager 与 Magnum IO', '加餐', 'FM 怎么把 NVSwitch 管起来 · nvidia-smi 诊断 · Magnum IO 是个集合', 'NCP-AIO 4.2 / 4.4 · NCP-AII 4.3'),
+      P('03_ai_cluster_ops/10_gpu_host_software.html', '加餐 · GPU 主机软件安装', '加餐', '顺序 · 驱动 · 容器工具包 · Docker · MIG · DOCA · NGC', 'NCP-AII 3.2 / 3.4–3.7 / 2.2 · NCP-AIO 4.1 / 4.6 / 2.5'),
+      P('03_ai_cluster_ops/11_ai_factory_network.html', '加餐 · AI 工厂网络', '加餐', '四张网 · GPU 通信三条路 · 轨道拓扑 · 组件清单', 'NCP-AIN 1.1–1.3 · NCA-AIIO 2.2 / 2.7 / 2.9'),
+      P('03_ai_cluster_ops/12_spectrum_roce.html', '加餐 · Spectrum-X 与 RoCE 调优', '加餐', 'RoCE 参数 · ECN/PFC · EVPN 多租户 · WJH/NetQ/Air · NVUE/Ansible', 'NCP-AIN 域 2 / 域 6 / 5.1–5.2'),
+      P('03_ai_cluster_ops/13_infiniband_ufm.html', '加餐 · InfiniBand 运维与排障', '加餐', 'UFM · PKey 分区 · QoS 与自适应路由 · ib 命令集 · Network Operator', 'NCP-AIN 域 3 / 域 4 / 域 5'),
       R('中国数据中心模型精读（SemiAnalysis）', UP + '03_ai_cluster_ops/04_datacenter/china-dc-boom-semianalysis.md', '市场研究向，读原文即可')
     ]},
     { no: '04', name: '云原生 AI 平台', up: UP + '04_cloud_native_ai_platform/README.md', pages: [
@@ -53,7 +61,10 @@
       P('04_cloud_native_ai_platform/08_mlops_workflow.html', '加餐 · MLOps 工作流', '加餐', 'DAG 五节点点击讲解 · JupyterHub/MLflow/Kubeflow/Argo/Ray 组件地图 · 最小闭环', 'MLOps / Kubeflow / MLflow / Argo Workflows'),
       P('04_cloud_native_ai_platform/09_k8s_plugin_internals.html', '加餐 · K8s 四大插件原理', '加餐', 'GPU Pod 创建流水线 · Operator / Device Plugin / CNI / CSI 边界与故障现场', 'Operator / Device Plugin / CNI / CSI'),
       P('04_cloud_native_ai_platform/10_large_cluster_scale.html', '加餐 · 1000 节点集群', '加餐', '规模账本计算器 · 控制面瓶颈 · 镜像 P2P/懒加载 · 指标与日志可观测性', 'K8s 大规模运维 / 镜像分发 / Prometheus / Loki'),
-      P('04_cloud_native_ai_platform/11_platform_tooling_go.html', '实操 · 平台工具开发', '实验', 'Go Operator · Python Exporter · 指标生成器 · 三阶实操项目', 'controller-runtime / client-go / Prometheus Exporter')
+      P('04_cloud_native_ai_platform/11_platform_tooling_go.html', '实操 · 平台工具开发', '实验', 'Go Operator · Python Exporter · 指标生成器 · 三阶实操项目', 'controller-runtime / client-go / Prometheus Exporter'),
+      P('04_cloud_native_ai_platform/12_bcm_mission_control.html', '加餐 · BCM 与 Mission Control', '加餐', '裸金属控制面：概念模型 · NCP-AIO 域 1 十三条落点 · HA · 排查 · Mission Control', 'NCP-AII 3.1 / 3.3 · NCP-AIO 域 1'),
+      P('04_cloud_native_ai_platform/13_slurm.html', '加餐 · Slurm 一页通', '加餐', '架构四角色 · sbatch 上手 · GPU 作业 · Enroot/Pyxis · 运维 · 对比 K8s', 'NCP-AII 3.3 · NCP-AIO 1.13 / 2.1 / 3.3'),
+      P('04_cloud_native_ai_platform/14_runai.html', '加餐 · Run:ai 一页通', '加餐', '对象模型 · 共享粒度（整卡/分片/MIG）· 训练与推理 · 对比 HAMi · 安装', 'NCP-AIO 1.12 / 2.3 / 3.2 / 3.4 / 3.6')
     ]},
     { no: '05', name: '模型训练与微调', up: UP + '05_model_training_and_fine_tuning/README.md', pages: [
       P('05_model_training_and_fine_tuning/01_training_loop.html', '第 2 课 · 训练是怎么回事', '课', '训练循环五步动画 · 学习率交互（会发散）· 8 卡 AllReduce · 显存账', '训练循环 / 梯度下降 / AllReduce'),
@@ -117,6 +128,13 @@
       R('NaviCache 精读（缓存跳步）', UP + '12_video_generation/04-navicache-inference.md', '推理优化主攻方向：自校准卡尔曼滤波，Wan 2.1 上 2.23×'),
       R('S²Q-VDiT 精读（视频 DiT 量化）', UP + '12_video_generation/05-s2qvdit-quantization.md', 'W4A6 无损、3.9× 压缩；token 暴涨对 PTQ 的冲击'),
       R('Flow Matching / 3D token 化 / 综述地图', UP + '12_video_generation/README.md', '本章 5 篇原文的入口，建议按 README 顺序读')
+    ]},
+    { no: '认证', name: '认证备考（NVIDIA 考纲对照）', up: '', pages: [
+      P('cert/index.html', '认证备考总览', '认证', '四门 NVIDIA 认证（运维 / 基础设施 / 网络）· 115 条考纲 · 本轮新补 12 页', ''),
+      P('cert/nca-aiio.html', 'NCA-AIIO 考纲逐条对照', '认证', 'AI Infrastructure and Operations Associate · 3 域 22 条 · 权重 38/40/22', 'NVIDIA 官方认证 · AI 运维入门'),
+      P('cert/ncp-aii.html', 'NCP-AII 考纲逐条对照', '认证', 'AI Infrastructure Professional · 5 域 39 条 · 上架调试 / 物理层 / 控制面 / 验收 / 排障', 'NVIDIA 官方认证 · AI 基础设施'),
+      P('cert/ncp-aio.html', 'NCP-AIO 考纲逐条对照', '认证', 'AI Operations Professional · 4 域 31 条 · BCM / Slurm / Run:ai / K8s', 'NVIDIA 官方认证 · AI 运维'),
+      P('cert/ncp-ain.html', 'NCP-AIN 考纲逐条对照', '认证', 'AI Networking Professional · 6 域 23 条 · Spectrum-X / InfiniBand / 自动化', 'NVIDIA 官方认证 · AI 网络')
     ]},
     { no: '面试', name: '面试冲刺五件套', up: '', pages: [
       P('interview/01_question_bank.html', '面试自测题库', '面试', '28 问 + 3 道系统设计 · 答题要点 + 进度追踪 · 链回对应课程'),

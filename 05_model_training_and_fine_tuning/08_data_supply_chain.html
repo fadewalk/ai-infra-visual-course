@@ -105,7 +105,13 @@
   <p class="subtitle">GPU 的时间只有四种去处：算、等数据、等通信、空转。很多时候卡不是算得慢，而是上游数据没喂上。这一页把「语料 → 训练 batch」拆成五道工位，顺便把 Token 预算算清楚。</p>
 
   <div class="stage">
-    <h3 style="margin:0 0 8px">从原始语料到 GPU batch 的五道工位</h3>
+    <h3 style="margin:0 0 8px">从原始语料到 GPU batch 的五道工位（Google AI 模式）</h3>
+    <img class="principle" src="/assets/principles/g_08_data_supply_chain.jpg" alt="Google AI 模式绘制：数据供给链信息图：原始语料 → 清洗去重 → 分词 Tokenize → 打包 Packing/Shuffle → DataLoader 取 batch → GPU；异步预取多级缓冲；GPU 时间四种去处 算/等数据/等通信/空转，高亮等数据扇区" width="1344" height="756" loading="lazy">
+    <p class="note">GPU 有时不是算得慢而是饿着：上游语料要经过五道工位才变成 batch；GPU 等数据时查 DataLoader 吞吐、存储带宽、CPU 解析。</p>
+  </div>
+
+<div class="stage">
+    <h3 style="margin:0 0 8px">从原始语料到 GPU batch 的五道工位（豆包 Seedream 版本）</h3>
     <img class="principle" src="/assets/principles/08_data_supply_chain.jpg" alt="数据供给链信息图：原始语料 → 清洗去重 → 分词 Tokenize → 打包 Packing/Shuffle → DataLoader 取 batch → GPU；异步预取多级缓冲；GPU 时间四种去处 算/等数据/等通信/空转，高亮等数据扇区" width="1344" height="756" loading="lazy">
     <p class="note">GPU 有时不是算得慢而是饿着：上游语料要经过五道工位才变成 batch；GPU 等数据时查 DataLoader 吞吐、存储带宽、CPU 解析。</p>
   </div>

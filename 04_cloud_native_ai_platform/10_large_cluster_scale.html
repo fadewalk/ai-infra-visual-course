@@ -94,7 +94,13 @@
   <p class="subtitle">1000 个节点不是“1000 台机器各跑各的”，而是一场控制面 QPS、镜像带宽和指标基数的规模账。会算数量级，才能知道瓶颈会先出现在哪。</p>
 
   <div class="stage">
-    <h3 style="margin:0 0 8px">千节点 AI 集群的规模账本</h3>
+    <h3 style="margin:0 0 8px">千节点 AI 集群的规模账本（Google AI 模式）</h3>
+    <img class="principle" src="/assets/principles/g_10_large_cluster_scale.jpg" alt="Google AI 模式绘制：千节点集群规模账本信息图：1000 节点×8 卡=8000 GPU，每天坏几张卡是常态；瓶颈三连 镜像分发 20GB×1000 节点用 P2P/预拉取、调度与心跳 etcd/API Server 压力、可观测性 Metrics/Logs/Traces/Profiling；升级与容灾 分批→灰度→回滚→演练" width="1344" height="756" loading="lazy">
+    <p class="note">规模上千节点，瓶颈先出现在镜像分发、调度心跳与可观测性；升级与容灾靠流程：分批、灰度、回滚、演练。</p>
+  </div>
+
+  <div class="stage">
+    <h3 style="margin:0 0 8px">千节点 AI 集群的规模账本（豆包 Seedream 版本）</h3>
     <img class="principle" src="/assets/principles/10_large_cluster_scale.jpg" alt="千节点集群规模账本信息图：1000 节点×8 卡=8000 GPU，每天坏几张卡是常态；瓶颈三连 镜像分发 20GB×1000 节点用 P2P/预拉取、调度与心跳 etcd/API Server 压力、可观测性 Metrics/Logs/Traces/Profiling；升级与容灾 分批→灰度→回滚→演练" width="1344" height="756" loading="lazy">
     <p class="note">规模上千节点，瓶颈先出现在镜像分发、调度心跳与可观测性；升级与容灾靠流程：分批、灰度、回滚、演练。</p>
   </div>

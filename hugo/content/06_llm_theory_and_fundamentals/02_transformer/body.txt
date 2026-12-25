@@ -54,7 +54,13 @@
 <div class="wrap">
 
   <div class="stage">
-    <h3 style="margin:0 0 8px">一个 Token 走完 Transformer 一层</h3>
+    <h3 style="margin:0 0 8px">一个 Token 走完 Transformer 一层（Google AI 模式）</h3>
+    <img class="principle" src="/assets/principles/g_02_transformer.jpg" alt="Google AI 模式绘制：Transformer 层信息图：Token + RoPE 位置编码 → Self-Attention（Q、K、V，softmax(QKᵀ/√d)·V）→ Add & Norm → FFN/SwiGLU → Add & Norm → 进入下一层共 N 层；右侧放大 Q 与每个 K 点积加权求 V" width="1344" height="756" loading="lazy">
+    <p class="note">一层里只有两种积木：注意力让词互看，前馈网络各自加工；残差与 Norm 夹住两块，堆 N 层就是 Transformer。</p>
+  </div>
+
+<div class="stage">
+    <h3 style="margin:0 0 8px">一个 Token 走完 Transformer 一层（豆包 Seedream 版本）</h3>
     <img class="principle" src="/assets/principles/02_transformer.jpg" alt="Transformer 层信息图：Token + RoPE 位置编码 → Self-Attention（Q、K、V，softmax(QKᵀ/√d)·V）→ Add & Norm → FFN/SwiGLU → Add & Norm → 进入下一层共 N 层；右侧放大 Q 与每个 K 点积加权求 V" width="1344" height="756" loading="lazy">
     <p class="note">一层里只有两种积木：注意力让词互看，前馈网络各自加工；残差与 Norm 夹住两块，堆 N 层就是 Transformer。</p>
   </div>

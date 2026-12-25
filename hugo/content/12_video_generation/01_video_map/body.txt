@@ -66,7 +66,13 @@
 <div class="wrap">
 
   <div class="stage">
-    <h3 style="margin:0 0 8px">视频是怎么生成的：两步流程与三块成本</h3>
+    <h3 style="margin:0 0 8px">视频是怎么生成的：两步流程与三块成本（Google AI 模式）</h3>
+    <img class="principle" src="/assets/principles/g_01_video_map.jpg" alt="Google AI 模式绘制：视频生成信息图：文本提示词+噪声 → 3D VAE 编码 T×H×W 切成 3D Token → 文本编码器 → DiT 去噪 Flow Matching 多步迭代 → VAE 解码 → 连续视频帧；三块成本 Token 数、去噪步数、显存与输出 I/O 及对应解法" width="1344" height="756" loading="lazy">
+    <p class="note">先把画面压成 3D Token，再用流匹配把噪声一步步推成视频；成本账就三块：Token 数、去噪步数、显存与输出 I/O。</p>
+  </div>
+
+  <div class="stage">
+    <h3 style="margin:0 0 8px">视频是怎么生成的：两步流程与三块成本（豆包 Seedream 版本）</h3>
     <img class="principle" src="/assets/principles/01_video_map.jpg" alt="视频生成信息图：文本提示词+噪声 → 3D VAE 编码 T×H×W 切成 3D Token → 文本编码器 → DiT 去噪 Flow Matching 多步迭代 → VAE 解码 → 连续视频帧；三块成本 Token 数、去噪步数、显存与输出 I/O 及对应解法" width="1344" height="756" loading="lazy">
     <p class="note">先把画面压成 3D Token，再用流匹配把噪声一步步推成视频；成本账就三块：Token 数、去噪步数、显存与输出 I/O。</p>
   </div>

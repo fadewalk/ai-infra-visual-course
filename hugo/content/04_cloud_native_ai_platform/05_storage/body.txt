@@ -24,7 +24,13 @@
 <div class="wrap">
 
   <div class="stage">
-    <h3 style="margin:0 0 8px">AI 训练与推理的存储路径</h3>
+    <h3 style="margin:0 0 8px">AI 训练与推理的存储路径（Google AI 模式）</h3>
+    <img class="principle" src="/assets/principles/g_05_storage.jpg" alt="Google AI 模式绘制：AI 存储路径信息图：GPU 显存↔Host 内存↔NVMe SSD（GPUDirect Storage 直达）↔分布式文件系统 Lustre/GPFS/WEKA ↔对象存储，每段标带宽与延迟；三个场景 数据集流式读取、Checkpoint 写回恢复、推理 KV/权重加载；瓶颈分带宽与 IOPS" width="1344" height="756" loading="lazy">
+    <p class="note">存储瓶颈有两种：吞吐不够看带宽，延迟太高看 IOPS；先定位是 DataLoader、Checkpoint 还是推理加载哪一段。</p>
+  </div>
+
+  <div class="stage">
+    <h3 style="margin:0 0 8px">AI 训练与推理的存储路径（豆包 Seedream 版本）</h3>
     <img class="principle" src="/assets/principles/05_storage.jpg" alt="AI 存储路径信息图：GPU 显存↔Host 内存↔NVMe SSD（GPUDirect Storage 直达）↔分布式文件系统 Lustre/GPFS/WEKA ↔对象存储，每段标带宽与延迟；三个场景 数据集流式读取、Checkpoint 写回恢复、推理 KV/权重加载；瓶颈分带宽与 IOPS" width="1344" height="756" loading="lazy">
     <p class="note">存储瓶颈有两种：吞吐不够看带宽，延迟太高看 IOPS；先定位是 DataLoader、Checkpoint 还是推理加载哪一段。</p>
   </div>

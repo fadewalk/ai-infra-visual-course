@@ -94,7 +94,13 @@
   <p class="subtitle">监控告诉你“哪里红了”，eBPF 和 Nsight 回答“为什么红”。一个看内核与网络，一个看 GPU 时间线；组合起来才是从现象到证据链的排查。</p>
 
   <div class="stage">
-    <h3 style="margin:0 0 8px">eBPF 与 NVIDIA Nsight：两条证据链</h3>
+    <h3 style="margin:0 0 8px">eBPF 与 NVIDIA Nsight：两条证据链（Google AI 模式）</h3>
+    <img class="principle" src="/assets/principles/g_06_ebpf_nsight.jpg" alt="Google AI 模式绘制：eBPF 与 Nsight 性能剖析信息图：GPU 利用率低时，左侧 eBPF 用 kprobe/uprobe/tracepoint 挂 CUDA driver 调用看阻塞与等待，右侧 nsys 看 CPU/CUDA API/Kernel/传输时间线、ncu 看 Occupancy 与吞吐；排查顺序 症状 → nsys → ncu → eBPF" width="1344" height="756" loading="lazy">
+    <p class="note">两条证据链各看一半：eBPF 看内核与驱动里谁在等，Nsight 看 GPU 时间线上哪段空——先用 nsys 定位时间线，再用 ncu 下钻单个 kernel。</p>
+  </div>
+
+<div class="stage">
+    <h3 style="margin:0 0 8px">eBPF 与 NVIDIA Nsight：两条证据链（豆包 Seedream 版本）</h3>
     <img class="principle" src="/assets/principles/06_ebpf_nsight.jpg" alt="eBPF 与 Nsight 性能剖析信息图：GPU 利用率低时，左侧 eBPF 用 kprobe/uprobe/tracepoint 挂 CUDA driver 调用看阻塞与等待，右侧 nsys 看 CPU/CUDA API/Kernel/传输时间线、ncu 看 Occupancy 与吞吐；排查顺序 症状 → nsys → ncu → eBPF" width="1344" height="756" loading="lazy">
     <p class="note">两条证据链各看一半：eBPF 看内核与驱动里谁在等，Nsight 看 GPU 时间线上哪段空——先用 nsys 定位时间线，再用 ncu 下钻单个 kernel。</p>
   </div>

@@ -83,7 +83,13 @@
   <p class="subtitle">第 3 课讲过 Prefill 吃算力、Decode 吃带宽——这两种"脾气完全不同"的负载挤在同一张卡上会互相拖累。PD 分离就是让它们<b>各开各的机器</b>，代价是要搬运 KV Cache。</p>
 
   <div class="stage">
-    <h3 style="margin:0 0 8px">Prefill-Decode 分离：两种负载各回各池</h3>
+    <h3 style="margin:0 0 8px">Prefill-Decode 分离：两种负载各回各池（Google AI 模式）</h3>
+    <img class="principle" src="/assets/principles/g_09_pd_disaggregation.jpg" alt="Google AI 模式绘制：PD 分离信息图：Prefill 池吃算力、一次性处理整段 prompt；Decode 池吃显存带宽、逐 token 串行生成；中间 KV Cache 搬家走 NVLink/RDMA；流程 请求→路由器→Prefill 实例→KV Cache 传输→Decode 实例→流式返回；按比例配池" width="1344" height="756" loading="lazy">
+    <p class="note">Prefill 吃算力、Decode 吃带宽，挤在一张卡上互相拖累；分离后各配各的池，代价是 KV Cache 搬运与调度复杂度。</p>
+  </div>
+
+<div class="stage">
+    <h3 style="margin:0 0 8px">Prefill-Decode 分离：两种负载各回各池（豆包 Seedream 版本）</h3>
     <img class="principle" src="/assets/principles/09_pd_disaggregation.jpg" alt="PD 分离信息图：Prefill 池吃算力、一次性处理整段 prompt；Decode 池吃显存带宽、逐 token 串行生成；中间 KV Cache 搬家走 NVLink/RDMA；流程 请求→路由器→Prefill 实例→KV Cache 传输→Decode 实例→流式返回；按比例配池" width="1344" height="756" loading="lazy">
     <p class="note">Prefill 吃算力、Decode 吃带宽，挤在一张卡上互相拖累；分离后各配各的池，代价是 KV Cache 搬运与调度复杂度。</p>
   </div>

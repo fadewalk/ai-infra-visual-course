@@ -155,6 +155,13 @@
   <h2>二、KV Cache 的问题空间：一个乘法，五个方向</h2>
   <p class="note" style="margin-bottom:8px">KV 的总占用 = <b>单 token 大小 × 保留 token 数</b>。模型侧改写第一个乘数，数据侧压缩/淘汰，搬运、分配、路由只改变这张表「放在哪、怎么流动」。</p>
   <div class="stage">
+    <h3 style="margin:0 0 8px">OSDI 2026 推理侧 AI Infra 论文地图：介质错配（Google AI 模式）</h3>
+        <img class="principle" src="/assets/principles/g_14_osdi2026.jpg" alt="Google AI 模式绘制：OSDI 2026 推理侧 AI Infra 论文地图信息图：HBM→DRAM→SSD→网络存储金字塔与介质错配闪电；四条线 KV 缓存管理、KV 传输与共享、前缀复用、调度与控制面共 12 篇论文；五个答案 = 三家数据面 + 两家控制面" width="1344" height="756" loading="lazy">
+    <p class="note">先看完这张图再看论文：五篇 KV 论文全部落在搬运、分配、路由三个方向上；模型侧与数据侧「更便宜」的两个方向反而是拼图之外的正交板块。</p>
+  </div>
+
+  <div class="stage">
+    <h3 style="margin:0 0 8px">OSDI 2026 推理侧 AI Infra 论文地图：介质错配（豆包 Seedream 版本）</h3>
         <img class="principle" src="/assets/principles/14_osdi2026.jpg" alt="OSDI 2026 推理侧 AI Infra 论文地图信息图：HBM→DRAM→SSD→网络存储金字塔与介质错配闪电；四条线 KV 缓存管理、KV 传输与共享、前缀复用、调度与控制面共 12 篇论文；五个答案 = 三家数据面 + 两家控制面" width="1344" height="756" loading="lazy">
     <p class="note">先看完这张图再看论文：五篇 KV 论文全部落在搬运、分配、路由三个方向上；模型侧与数据侧「更便宜」的两个方向反而是拼图之外的正交板块。</p>
   </div>

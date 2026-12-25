@@ -85,7 +85,13 @@
   <p class="subtitle">在 K8s 之前，几百台 GPU 节点怎么装系统、分队列、打补丁、看健康。</p>
 
   <div class="stage">
-    <h3 style="margin:0 0 8px">BCM 与 Mission Control 管理裸金属 GPU 集群</h3>
+    <h3 style="margin:0 0 8px">BCM 与 Mission Control 管理裸金属 GPU 集群（Google AI 模式）</h3>
+    <img class="principle" src="/assets/principles/g_12_bcm_mission_control.jpg" alt="Google AI 模式绘制：BCM 与 Mission Control 信息图：Mission Control 仪表盘（监控、告警、容量）→ BCM Head Node（cmsh、镜像仓库、配置管理）→ GPU 节点 1..N，PXE/BMC 装机、固件下发、状态上报；Day-1 装机与配置，Day-2 监控与运维；概念 Node、Category、Image、Provisioning" width="1344" height="756" loading="lazy">
+    <p class="note">裸金属 GPU 集群分 Day-1 装机配置与 Day-2 监控运维：BCM 负责镜像、配置与装机，Mission Control 把监控、告警与容量放到一个仪表盘。</p>
+  </div>
+
+  <div class="stage">
+    <h3 style="margin:0 0 8px">BCM 与 Mission Control 管理裸金属 GPU 集群（豆包 Seedream 版本）</h3>
     <img class="principle" src="/assets/principles/12_bcm_mission_control.jpg" alt="BCM 与 Mission Control 信息图：Mission Control 仪表盘（监控、告警、容量）→ BCM Head Node（cmsh、镜像仓库、配置管理）→ GPU 节点 1..N，PXE/BMC 装机、固件下发、状态上报；Day-1 装机与配置，Day-2 监控与运维；概念 Node、Category、Image、Provisioning" width="1344" height="756" loading="lazy">
     <p class="note">裸金属 GPU 集群分 Day-1 装机配置与 Day-2 监控运维：BCM 负责镜像、配置与装机，Mission Control 把监控、告警与容量放到一个仪表盘。</p>
   </div>

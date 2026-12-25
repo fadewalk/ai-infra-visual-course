@@ -85,7 +85,13 @@
   <p class="subtitle">把 K8s 上的 GPU 变成可分配的池：Project、Queue、quota、fractional GPU 与抢占。</p>
 
   <div class="stage">
-    <h3 style="margin:0 0 8px">Run:ai GPU 编排层：Cluster / Project / Workload</h3>
+    <h3 style="margin:0 0 8px">Run:ai GPU 编排层：Cluster / Project / Workload（Google AI 模式）</h3>
+    <img class="principle" src="/assets/principles/g_14_runai.jpg" alt="Google AI 模式绘制：Run:ai 信息图：控制面（项目、队列、配额）→K8s 集群→GPU 节点池，K8s 之上的 GPU 编排层；核心对象 Cluster→Project→Workload 与 GPU 配额条；共享粒度 整卡、分片（分数 GPU 显存/算力）、MIG 硬件切分" width="1344" height="756" loading="lazy">
+    <p class="note">Run:ai 是 K8s 之上的 GPU 编排层：在集群之上用 Project 做配额与调度策略，共享粒度有整卡、分数分片与 MIG 硬件切分。</p>
+  </div>
+
+  <div class="stage">
+    <h3 style="margin:0 0 8px">Run:ai GPU 编排层：Cluster / Project / Workload（豆包 Seedream 版本）</h3>
     <img class="principle" src="/assets/principles/14_runai.jpg" alt="Run:ai 信息图：控制面（项目、队列、配额）→K8s 集群→GPU 节点池，K8s 之上的 GPU 编排层；核心对象 Cluster→Project→Workload 与 GPU 配额条；共享粒度 整卡、分片（分数 GPU 显存/算力）、MIG 硬件切分" width="1344" height="756" loading="lazy">
     <p class="note">Run:ai 是 K8s 之上的 GPU 编排层：在集群之上用 Project 做配额与调度策略，共享粒度有整卡、分数分片与 MIG 硬件切分。</p>
   </div>

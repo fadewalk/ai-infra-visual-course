@@ -36,6 +36,13 @@
 
   <h2>一、一张图：四层方法栈</h2>
   <div class="stage">
+    <h3 style="margin:0 0 8px">消费级 GPU 跑 753B MoE：四层方法栈（Google AI 模式）</h3>
+        <img class="principle" src="/assets/principles/g_15_moe_consumer.jpg" alt="Google AI 模式绘制：消费级 GPU 跑 753B MoE 四层方法栈信息图：从下到上 硬件层显存与卡间带宽、权重层量化压缩 INT4/GGUF 与专家卸载、KV Cache 层分页与换出、调度层专家路由与批处理；左侧三个缺口 显存装不下权重、KV Cache 爆掉、卡间带宽不够" width="1344" height="756" loading="lazy">
+    <p class="note">同题对打：OSDI '26 的 <a href="/09_inference_system/14_osdi2026/">Local MoE</a>（CPU DRAM 当权重仓库、CPU 承担 decode 常态计算） vs vLLM-Moet（压比特留 GPU，CPU 只是溢出路径）。</p>
+  </div>
+
+  <div class="stage">
+    <h3 style="margin:0 0 8px">消费级 GPU 跑 753B MoE：四层方法栈（豆包 Seedream 版本）</h3>
         <img class="principle" src="/assets/principles/15_moe_consumer.jpg" alt="消费级 GPU 跑 753B MoE 四层方法栈信息图：从下到上 硬件层显存与卡间带宽、权重层量化压缩 INT4/GGUF 与专家卸载、KV Cache 层分页与换出、调度层专家路由与批处理；左侧三个缺口 显存装不下权重、KV Cache 爆掉、卡间带宽不够" width="1344" height="756" loading="lazy">
     <p class="note">同题对打：OSDI '26 的 <a href="/09_inference_system/14_osdi2026/">Local MoE</a>（CPU DRAM 当权重仓库、CPU 承担 decode 常态计算） vs vLLM-Moet（压比特留 GPU，CPU 只是溢出路径）。</p>
   </div>

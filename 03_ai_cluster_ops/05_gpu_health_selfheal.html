@@ -111,7 +111,13 @@
   <p class="subtitle">1000 张卡里每天坏几张是常态。稳定性不是“修得快”，而是让故障自动被发现、被隔离、被验证，并且只给值班的人发一条真正值得看的告警。</p>
 
   <div class="stage">
-    <h3 style="margin:0 0 8px">GPU 节点巡检、自愈闭环与告警治理</h3>
+    <h3 style="margin:0 0 8px">GPU 节点巡检、自愈闭环与告警治理（Google AI 模式）</h3>
+    <img class="principle" src="/assets/principles/g_05_gpu_health_selfheal.jpg" alt="Google AI 模式绘制：GPU 节点自愈信息图：巡检 DCGM/Xid/ECC/NVLink → 发现故障 → 隔离 cordon → 排空 drain → 修复 reset/reboot/换卡 → 验证 Diag → 回池；告警经去重合并抑制，只给值班发一条 P0 告警" width="1344" height="756" loading="lazy">
+    <p class="note">稳定性不是修得快，而是让故障自动被发现、隔离、验证并回池；告警治理的目标是少告警而不是多告警。</p>
+  </div>
+
+<div class="stage">
+    <h3 style="margin:0 0 8px">GPU 节点巡检、自愈闭环与告警治理（豆包 Seedream 版本）</h3>
     <img class="principle" src="/assets/principles/05_gpu_health_selfheal.jpg" alt="GPU 节点自愈信息图：巡检 DCGM/Xid/ECC/NVLink → 发现故障 → 隔离 cordon → 排空 drain → 修复 reset/reboot/换卡 → 验证 Diag → 回池；告警经去重合并抑制，只给值班发一条 P0 告警" width="1344" height="756" loading="lazy">
     <p class="note">稳定性不是修得快，而是让故障自动被发现、隔离、验证并回池；告警治理的目标是少告警而不是多告警。</p>
   </div>

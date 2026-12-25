@@ -24,7 +24,13 @@
 <div class="wrap">
 
   <div class="stage">
-    <h3 style="margin:0 0 8px">vLLM 分层架构：从 API Server 到 GPU 显存</h3>
+    <h3 style="margin:0 0 8px">vLLM 分层架构：从 API Server 到 GPU 显存（Google AI 模式）</h3>
+    <img class="principle" src="/assets/principles/g_06_vllm_overview.jpg" alt="Google AI 模式绘制：vLLM 分层架构信息图：API Server OpenAI 兼容接口 → EngineCore 调度器 Scheduler/BlockSpaceManager → Worker/ModelExecutor → Attention 后端 PagedAttention/FlashAttention → KV Cache 物理块池 → GPU 显存；底部 Continuous Batching、Prefix Caching、Chunked Prefill" width="1344" height="756" loading="lazy">
+    <p class="note">从 API 到 GPU 一条纵切：上面是调度与接口，中间是 Worker 与 Attention 后端，下面是 KV Cache 物理块池——每层都对应课程里学过的概念。</p>
+  </div>
+
+  <div class="stage">
+    <h3 style="margin:0 0 8px">vLLM 分层架构：从 API Server 到 GPU 显存（豆包 Seedream 版本）</h3>
     <img class="principle" src="/assets/principles/06_vllm_overview.jpg" alt="vLLM 分层架构信息图：API Server OpenAI 兼容接口 → EngineCore 调度器 Scheduler/BlockSpaceManager → Worker/ModelExecutor → Attention 后端 PagedAttention/FlashAttention → KV Cache 物理块池 → GPU 显存；底部 Continuous Batching、Prefix Caching、Chunked Prefill" width="1344" height="756" loading="lazy">
     <p class="note">从 API 到 GPU 一条纵切：上面是调度与接口，中间是 Worker 与 Attention 后端，下面是 KV Cache 物理块池——每层都对应课程里学过的概念。</p>
   </div>

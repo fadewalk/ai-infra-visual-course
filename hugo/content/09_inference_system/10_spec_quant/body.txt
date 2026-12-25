@@ -59,7 +59,13 @@
 <div class="wrap">
 
   <div class="stage">
-    <h3 style="margin:0 0 8px">投机解码与量化：少算一点，快一点</h3>
+    <h3 style="margin:0 0 8px">投机解码与量化：少算一点，快一点（Google AI 模式）</h3>
+    <img class="principle" src="/assets/principles/g_10_spec_quant.jpg" alt="Google AI 模式绘制：投机解码与量化信息图：小模型 Draft 一次写 k 个候选 token，大模型 Target 一次前向并行批改，接受最长匹配前缀；量化从 FP16/BF16 压到 FP8/INT8/INT4，权重+激活分组缩放，天平一端显存一端带宽" width="1344" height="756" loading="lazy">
+    <p class="note">投机解码用小模型打草稿、大模型批改来打断串行依赖；量化把数字压瘦换显存与带宽，精度看校准。</p>
+  </div>
+
+<div class="stage">
+    <h3 style="margin:0 0 8px">投机解码与量化：少算一点，快一点（豆包 Seedream 版本）</h3>
     <img class="principle" src="/assets/principles/10_spec_quant.jpg" alt="投机解码与量化信息图：小模型 Draft 一次写 k 个候选 token，大模型 Target 一次前向并行批改，接受最长匹配前缀；量化从 FP16/BF16 压到 FP8/INT8/INT4，权重+激活分组缩放，天平一端显存一端带宽" width="1344" height="756" loading="lazy">
     <p class="note">投机解码用小模型打草稿、大模型批改来打断串行依赖；量化把数字压瘦换显存与带宽，精度看校准。</p>
   </div>

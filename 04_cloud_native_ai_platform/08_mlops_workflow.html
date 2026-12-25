@@ -105,7 +105,13 @@
   <p class="subtitle">MLOps 不是“再把一套平台全装上”，而是让每次数据、代码、模型、Prompt 变更都能被重复地处理、训练、评测、发布和回滚。先串最小闭环，再补 Notebook、流水线和超参搜索。</p>
 
   <div class="stage">
-    <h3 style="margin:0 0 8px">MLOps 最小闭环与组件地图</h3>
+    <h3 style="margin:0 0 8px">MLOps 最小闭环与组件地图（Google AI 模式）</h3>
+    <img class="principle" src="/assets/principles/g_08_mlops_workflow.jpg" alt="Google AI 模式绘制：MLOps 信息图：流水线 DAG 数据版本→训练任务→评测→模型 Registry→部署推理→线上监控回到数据/训练；组件地图 实验追踪 MLflow/W&B、流水线编排 Kubeflow/Argo、分布式计算 Ray、模型仓库 Model Registry" width="1344" height="756" loading="lazy">
+    <p class="note">先串四件事：数据可追溯、训练可复现、评测有门禁、上线可回滚；MLOps 不是单点工具而是流水线闭环。</p>
+  </div>
+
+  <div class="stage">
+    <h3 style="margin:0 0 8px">MLOps 最小闭环与组件地图（豆包 Seedream 版本）</h3>
     <img class="principle" src="/assets/principles/08_mlops_workflow.jpg" alt="MLOps 信息图：流水线 DAG 数据版本→训练任务→评测→模型 Registry→部署推理→线上监控回到数据/训练；组件地图 实验追踪 MLflow/W&B、流水线编排 Kubeflow/Argo、分布式计算 Ray、模型仓库 Model Registry" width="1344" height="756" loading="lazy">
     <p class="note">先串四件事：数据可追溯、训练可复现、评测有门禁、上线可回滚；MLOps 不是单点工具而是流水线闭环。</p>
   </div>

@@ -85,7 +85,13 @@
   <p class="subtitle">一台 GPU 服务器从开箱到"合格入库"的完整事件顺序：NCP-AII 域 1 与域 4 的落点页。</p>
 
   <div class="stage">
-    <h3 style="margin:0 0 8px">GPU 服务器从开箱到验收的七站时间线</h3>
+    <h3 style="margin:0 0 8px">GPU 服务器从开箱到验收的七站时间线（Google AI 模式）</h3>
+    <img class="principle" src="/assets/principles/g_08_server_bringup.jpg" alt="Google AI 模式绘制：GPU 服务器上架验收信息图：开箱上架 → BMC/OOB 带外 → 固件升级 → 硬件核验 → 线缆与收发器核对 → 烧机验收（DCGM 压测、NCCL allreduce）→ 存储初始化合格入库；上方 NCP-AII 域 1 初始化与配置，下方域 4 故障排查与验收" width="1344" height="756" loading="lazy">
+    <p class="note">一台 GPU 服务器从开箱到合格入库有固定事件顺序：先把带外与固件弄对，再核硬件与线缆，最后烧机压测通过才入库。</p>
+  </div>
+
+<div class="stage">
+    <h3 style="margin:0 0 8px">GPU 服务器从开箱到验收的七站时间线（豆包 Seedream 版本）</h3>
     <img class="principle" src="/assets/principles/08_server_bringup.jpg" alt="GPU 服务器上架验收信息图：开箱上架 → BMC/OOB 带外 → 固件升级 → 硬件核验 → 线缆与收发器核对 → 烧机验收（DCGM 压测、NCCL allreduce）→ 存储初始化合格入库；上方 NCP-AII 域 1 初始化与配置，下方域 4 故障排查与验收" width="1344" height="756" loading="lazy">
     <p class="note">一台 GPU 服务器从开箱到合格入库有固定事件顺序：先把带外与固件弄对，再核硬件与线缆，最后烧机压测通过才入库。</p>
   </div>

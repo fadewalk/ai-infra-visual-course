@@ -79,7 +79,13 @@
 <div class="wrap">
 
   <div class="stage">
-    <h3 style="margin:0 0 8px">评测、可观测与发布闭环</h3>
+    <h3 style="margin:0 0 8px">评测、可观测与发布闭环（Google AI 模式）</h3>
+    <img class="principle" src="/assets/principles/g_13_eval_release_loop.jpg" alt="Google AI 模式绘制：评测与发布闭环信息图：离线评测（黄金集+LLM-as-judge）→质量门禁→模型 Registry→灰度发布 5%→50%→100%→线上监控→反馈回离线评测；四个指标面 质量、延迟、成本、安全" width="1344" height="756" loading="lazy">
+    <p class="note">训练指标涨了不等于线上变好，上线没报错也不等于答对了；用离线评测、质量门禁、Registry、灰度与线上监控串成闭环。</p>
+  </div>
+
+  <div class="stage">
+    <h3 style="margin:0 0 8px">评测、可观测与发布闭环（豆包 Seedream 版本）</h3>
     <img class="principle" src="/assets/principles/13_eval_release_loop.jpg" alt="评测与发布闭环信息图：离线评测（黄金集+LLM-as-judge）→质量门禁→模型 Registry→灰度发布 5%→50%→100%→线上监控→反馈回离线评测；四个指标面 质量、延迟、成本、安全" width="1344" height="756" loading="lazy">
     <p class="note">训练指标涨了不等于线上变好，上线没报错也不等于答对了；用离线评测、质量门禁、Registry、灰度与线上监控串成闭环。</p>
   </div>

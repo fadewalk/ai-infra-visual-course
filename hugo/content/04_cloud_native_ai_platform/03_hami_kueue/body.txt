@@ -54,7 +54,13 @@
 <div class="wrap">
 
   <div class="stage">
-    <h3 style="margin:0 0 8px">Kueue 队列配额与 HAMi 共享 GPU</h3>
+    <h3 style="margin:0 0 8px">Kueue 队列配额与 HAMi 共享 GPU（Google AI 模式）</h3>
+    <img class="principle" src="/assets/principles/g_03_hami_kueue.jpg" alt="Google AI 模式绘制：Kueue 与 HAMi 信息图：Kueue 两个 LocalQueue 指向 ClusterQueue，GPU=8 配额条与 Admission 门，没配额就排队；HAMi vGPU 把一张物理 GPU 切成 显存 8GB/算力 30%、显存 16GB/算力 50%、整卡三份；对比 没有配额一家占满 vs 有配额公平排队共享切分" width="1344" height="756" loading="lazy">
+    <p class="note">Kueue 管排队与配额，HAMi 管一张卡怎么分：没配额就排队，有配额才能公平共享；一个管准入，一个管切分。</p>
+  </div>
+
+  <div class="stage">
+    <h3 style="margin:0 0 8px">Kueue 队列配额与 HAMi 共享 GPU（豆包 Seedream 版本）</h3>
     <img class="principle" src="/assets/principles/03_hami_kueue.jpg" alt="Kueue 与 HAMi 信息图：Kueue 两个 LocalQueue 指向 ClusterQueue，GPU=8 配额条与 Admission 门，没配额就排队；HAMi vGPU 把一张物理 GPU 切成 显存 8GB/算力 30%、显存 16GB/算力 50%、整卡三份；对比 没有配额一家占满 vs 有配额公平排队共享切分" width="1344" height="756" loading="lazy">
     <p class="note">Kueue 管排队与配额，HAMi 管一张卡怎么分：没配额就排队，有配额才能公平共享；一个管准入，一个管切分。</p>
   </div>

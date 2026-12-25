@@ -105,7 +105,13 @@
   <p class="subtitle">LLM 推理主要受显存带宽与 KV Cache 约束；视频扩散模型则被 token 数、去噪步数、显存和输出 I/O 同时拉扯。多模态基础设施要按模态拆瓶颈，而不是只复用一个 vLLM。</p>
 
   <div class="stage">
-    <h3 style="margin:0 0 8px">多模态推理链路与按模态拆瓶颈</h3>
+    <h3 style="margin:0 0 8px">多模态推理链路与按模态拆瓶颈（Google AI 模式）</h3>
+    <img class="principle" src="/assets/principles/g_02_multimodal_infra.jpg" alt="Google AI 模式绘制：多模态推理链路信息图：图片/视频/音频 → 编码器 ViT/Whisper → Projector 对齐 → 拼进 LLM Token 序列 → LLM 推理 → 输出；四列瓶颈 VLM 视觉 Token 拉长 Prefill、视频生成 Token×步数×显存 I/O、语音流式低延迟、存储大文件带宽；分辨率×帧数成本指数上涨" width="1344" height="756" loading="lazy">
+    <p class="note">多模态推理不只一次模型调用：编码器、Projector、LLM 串成链路；瓶颈按模态拆：VLM 看 Prefill，视频看 Token 与去噪步数，语音看延迟，存储看带宽。</p>
+  </div>
+
+  <div class="stage">
+    <h3 style="margin:0 0 8px">多模态推理链路与按模态拆瓶颈（豆包 Seedream 版本）</h3>
     <img class="principle" src="/assets/principles/02_multimodal_infra.jpg" alt="多模态推理链路信息图：图片/视频/音频 → 编码器 ViT/Whisper → Projector 对齐 → 拼进 LLM Token 序列 → LLM 推理 → 输出；四列瓶颈 VLM 视觉 Token 拉长 Prefill、视频生成 Token×步数×显存 I/O、语音流式低延迟、存储大文件带宽；分辨率×帧数成本指数上涨" width="1344" height="756" loading="lazy">
     <p class="note">多模态推理不只一次模型调用：编码器、Projector、LLM 串成链路；瓶颈按模态拆：VLM 看 Prefill，视频看 Token 与去噪步数，语音看延迟，存储看带宽。</p>
   </div>

@@ -50,7 +50,13 @@
 <div class="wrap">
 
   <div class="stage">
-    <h3 style="margin:0 0 8px">训练框架地图与 ZeRO 三档显存账本</h3>
+    <h3 style="margin:0 0 8px">训练框架地图与 ZeRO 三档显存账本（Google AI 模式）</h3>
+    <img class="principle" src="/assets/principles/g_06_framework_map.jpg" alt="Google AI 模式绘制：训练框架地图信息图：PyTorch 地基 + DeepSpeed/Megatron-LM/FSDP + 编排层 Ray/Kubeflow/Slurm；ZeRO-1 切优化器状态、ZeRO-2 再切梯度、ZeRO-3 再切参数，显存条逐级变短，从每卡 16 份到 1/卡" width="1344" height="756" loading="lazy">
+    <p class="note">显存不够就切：ZeRO-1/2/3 分别切优化器状态、梯度、参数；单机小模型用 FSDP，超大规模用 Megatron + DeepSpeed，调度交给编排层。</p>
+  </div>
+
+<div class="stage">
+    <h3 style="margin:0 0 8px">训练框架地图与 ZeRO 三档显存账本（豆包 Seedream 版本）</h3>
     <img class="principle" src="/assets/principles/06_framework_map.jpg" alt="训练框架地图信息图：PyTorch 地基 + DeepSpeed/Megatron-LM/FSDP + 编排层 Ray/Kubeflow/Slurm；ZeRO-1 切优化器状态、ZeRO-2 再切梯度、ZeRO-3 再切参数，显存条逐级变短，从每卡 16 份到 1/卡" width="1344" height="756" loading="lazy">
     <p class="note">显存不够就切：ZeRO-1/2/3 分别切优化器状态、梯度、参数；单机小模型用 FSDP，超大规模用 Megatron + DeepSpeed，调度交给编排层。</p>
   </div>

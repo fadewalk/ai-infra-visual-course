@@ -52,7 +52,13 @@
 <div class="wrap">
 
   <div class="stage">
-    <h3 style="margin:0 0 8px">Slurm 架构与 GPU 作业流程</h3>
+    <h3 style="margin:0 0 8px">Slurm 架构与 GPU 作业流程（Google AI 模式）</h3>
+    <img class="principle" src="/assets/principles/g_13_slurm.jpg" alt="Google AI 模式绘制：Slurm 架构信息图：slurmctld 控制器连 slurmdbd 记账与 slurmd 计算节点（GPU 节点），用户命令 sbatch/srun/squeue/sinfo/scontrol；作业流程 提交 sbatch→排队 Pending→分配 Running→完成 Completed；GPU 作业三写法 --gpus-per-node=8、--gres=gpu:8、Enroot+Pyxis 容器化" width="1344" height="756" loading="lazy">
+    <p class="note">Slurm 四角色：控制器、记账、计算节点与用户命令；GPU 作业用 --gpus-per-node 或 --gres 申请，容器用 Enroot + Pyxis。</p>
+  </div>
+
+  <div class="stage">
+    <h3 style="margin:0 0 8px">Slurm 架构与 GPU 作业流程（豆包 Seedream 版本）</h3>
     <img class="principle" src="/assets/principles/13_slurm.jpg" alt="Slurm 架构信息图：slurmctld 控制器连 slurmdbd 记账与 slurmd 计算节点（GPU 节点），用户命令 sbatch/srun/squeue/sinfo/scontrol；作业流程 提交 sbatch→排队 Pending→分配 Running→完成 Completed；GPU 作业三写法 --gpus-per-node=8、--gres=gpu:8、Enroot+Pyxis 容器化" width="1344" height="756" loading="lazy">
     <p class="note">Slurm 四角色：控制器、记账、计算节点与用户命令；GPU 作业用 --gpus-per-node 或 --gres 申请，容器用 Enroot + Pyxis。</p>
   </div>

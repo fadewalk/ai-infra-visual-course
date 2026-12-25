@@ -87,7 +87,13 @@
   <p class="subtitle">第 3 课埋的两个伏笔在这里揭晓：一个治"排队浪费"，一个治"显存碎片"——vLLM 吞吐优势的两根支柱。</p>
 
   <div class="stage">
-    <h3 style="margin:0 0 8px">Continuous Batching 与 PagedAttention 两根支柱</h3>
+    <h3 style="margin:0 0 8px">Continuous Batching 与 PagedAttention 两根支柱（Google AI 模式）</h3>
+    <img class="principle" src="/assets/principles/g_04_batching_attention.jpg" alt="Google AI 模式绘制：连续批与分页信息图：静态批等最长请求、短请求被 padding 浪费；连续批每生成一步重新排座，短请求结束立刻塞入新请求；PagedAttention 把逻辑 KV 页经 block table 映射到不连续物理块，显存按块分配、碎片趋近于零" width="1344" height="756" loading="lazy">
+    <p class="note">一个治排队浪费：连续批在迭代级别换座位；一个治显存碎片：PagedAttention 把 KV 按页分配、用 block table 映射——vLLM 吞吐优势的两根支柱。</p>
+  </div>
+
+<div class="stage">
+    <h3 style="margin:0 0 8px">Continuous Batching 与 PagedAttention 两根支柱（豆包 Seedream 版本）</h3>
     <img class="principle" src="/assets/principles/04_batching_attention.jpg" alt="连续批与分页信息图：静态批等最长请求、短请求被 padding 浪费；连续批每生成一步重新排座，短请求结束立刻塞入新请求；PagedAttention 把逻辑 KV 页经 block table 映射到不连续物理块，显存按块分配、碎片趋近于零" width="1344" height="756" loading="lazy">
     <p class="note">一个治排队浪费：连续批在迭代级别换座位；一个治显存碎片：PagedAttention 把 KV 按页分配、用 block table 映射——vLLM 吞吐优势的两根支柱。</p>
   </div>

@@ -60,7 +60,13 @@
   <p class="subtitle">与 vLLM 同级的开源推理引擎，招牌是 <b>RadixAttention</b>（前缀自动复用）与 aggressive 的调度策略。上游有一个非常完整的源码系列——本页给它配把钥匙。</p>
 
   <div class="stage">
-    <h3 style="margin:0 0 8px">SGLang 与 RadixAttention：共享前缀只存一份 KV</h3>
+    <h3 style="margin:0 0 8px">SGLang 与 RadixAttention：共享前缀只存一份 KV（Google AI 模式）</h3>
+    <img class="principle" src="/assets/principles/g_07_sglang_overview.jpg" alt="Google AI 模式绘制：SGLang 信息图：Radix Tree 前缀树共享公共前缀 KV，高亮共享前缀只存一份，叶子是各请求差异后缀；缓存层级 GPU KV 池→Host 内存→远端存储；cache-aware 调度优先复用已有前缀请求；与 vLLM 差异 前缀复用、激进调度、前端 DSL" width="1344" height="756" loading="lazy">
+    <p class="note">SGLang 的招牌是 RadixAttention：把公共前缀组织成树，共享前缀只存一份 KV；配合 cache-aware 调度优先复用已有前缀的请求。</p>
+  </div>
+
+  <div class="stage">
+    <h3 style="margin:0 0 8px">SGLang 与 RadixAttention：共享前缀只存一份 KV（豆包 Seedream 版本）</h3>
     <img class="principle" src="/assets/principles/07_sglang_overview.jpg" alt="SGLang 信息图：Radix Tree 前缀树共享公共前缀 KV，高亮共享前缀只存一份，叶子是各请求差异后缀；缓存层级 GPU KV 池→Host 内存→远端存储；cache-aware 调度优先复用已有前缀请求；与 vLLM 差异 前缀复用、激进调度、前端 DSL" width="1344" height="756" loading="lazy">
     <p class="note">SGLang 的招牌是 RadixAttention：把公共前缀组织成树，共享前缀只存一份 KV；配合 cache-aware 调度优先复用已有前缀的请求。</p>
   </div>

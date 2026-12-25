@@ -29,7 +29,13 @@
 <div class="wrap">
 
   <div class="stage">
-    <h3 style="margin:0 0 8px">LMCache / Mooncake / Tair：KV 存储层级</h3>
+    <h3 style="margin:0 0 8px">LMCache / Mooncake / Tair：KV 存储层级（Google AI 模式）</h3>
+    <img class="principle" src="/assets/principles/g_08_kv_systems.jpg" alt="Google AI 模式绘制：KV 存储层级信息图：四级金字塔 GPU HBM→CPU DRAM→NVMe SSD→远端共享存储 RDMA，带宽递减容量递增；LMCache 把 KV 缓存到 CPU/SSD 跨实例复用，Mooncake 以 KV Cache 为中心的数据面与传输引擎，Tair 基于 Redis 的分布式 KV 缓存服务" width="1344" height="756" loading="lazy">
+    <p class="note">单机装不下、跨实例想复用，KV Cache 就从引擎内组件升级为分布式系统：往下卸载、按需预取、跨实例复用。</p>
+  </div>
+
+  <div class="stage">
+    <h3 style="margin:0 0 8px">LMCache / Mooncake / Tair：KV 存储层级（豆包 Seedream 版本）</h3>
     <img class="principle" src="/assets/principles/08_kv_systems.jpg" alt="KV 存储层级信息图：四级金字塔 GPU HBM→CPU DRAM→NVMe SSD→远端共享存储 RDMA，带宽递减容量递增；LMCache 把 KV 缓存到 CPU/SSD 跨实例复用，Mooncake 以 KV Cache 为中心的数据面与传输引擎，Tair 基于 Redis 的分布式 KV 缓存服务" width="1344" height="756" loading="lazy">
     <p class="note">单机装不下、跨实例想复用，KV Cache 就从引擎内组件升级为分布式系统：往下卸载、按需预取、跨实例复用。</p>
   </div>

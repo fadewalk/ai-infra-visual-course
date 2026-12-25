@@ -34,7 +34,13 @@
 <div class="wrap">
 
   <div class="stage">
-    <h3 style="margin:0 0 8px">NCCL 环形 AllReduce 与拓扑探测</h3>
+    <h3 style="margin:0 0 8px">NCCL 环形 AllReduce 与拓扑探测（Google AI 模式）</h3>
+    <img class="principle" src="/assets/principles/g_04_nccl_intro.jpg" alt="Google AI 模式绘制：NCCL 与环形 AllReduce 信息图：四张 GPU 排成 Ring，Reduce-Scatter 每卡留四分之一部分和，AllGather 把完整结果传遍环；自动选路 NVLink/PCIe/IB 与 NVLS、SHARP、GDR；工具 nccl-tests all_reduce_perf 与调优旋钮 NCCL_ALGO、NCCL_IB_HCA、NCCL_DEBUG、NCCL_NET_GDR_LEVEL" width="1344" height="756" loading="lazy">
+    <p class="note">机内走 NVLink、跨机走 IB：NCCL 自动探测拓扑并选算法，环形 AllReduce 分两步把每张卡的部分和凑成完整结果；先跑 nccl-tests 再谈调优。</p>
+  </div>
+
+<div class="stage">
+    <h3 style="margin:0 0 8px">NCCL 环形 AllReduce 与拓扑探测（豆包 Seedream 版本）</h3>
     <img class="principle" src="/assets/principles/04_nccl_intro.jpg" alt="NCCL 与环形 AllReduce 信息图：四张 GPU 排成 Ring，Reduce-Scatter 每卡留四分之一部分和，AllGather 把完整结果传遍环；自动选路 NVLink/PCIe/IB 与 NVLS、SHARP、GDR；工具 nccl-tests all_reduce_perf 与调优旋钮 NCCL_ALGO、NCCL_IB_HCA、NCCL_DEBUG、NCCL_NET_GDR_LEVEL" width="1344" height="756" loading="lazy">
     <p class="note">机内走 NVLink、跨机走 IB：NCCL 自动探测拓扑并选算法，环形 AllReduce 分两步把每张卡的部分和凑成完整结果；先跑 nccl-tests 再谈调优。</p>
   </div>

@@ -58,7 +58,13 @@
   <p class="subtitle">多机多卡推理在 K8s 上的两块拼图：<b>LWS</b> 管"一组 Pod 怎么成组部署"，<b>llm-d</b> 管"推理服务栈怎么分层"。各用一段 + 阅读入口。</p>
 
   <div class="stage">
-    <h3 style="margin:0 0 8px">LWS 与 llm-d 推理服务栈</h3>
+    <h3 style="margin:0 0 8px">LWS 与 llm-d 推理服务栈（Google AI 模式）</h3>
+    <img class="principle" src="/assets/principles/g_04_lws_llmd.jpg" alt="Google AI 模式绘制：LWS 与 llm-d 信息图：Leader Pod + Worker Pod 1..N 组成复制组，Leader 对外 Worker 承载模型分片；llm-d 分层 推理网关→调度器 prefix-aware/load-aware→引擎池 vLLM/SGLang→KV Cache 层；副本按组扩缩" width="1344" height="756" loading="lazy">
+    <p class="note">LWS 给多机推理的复制组一个原生抽象：Leader 对外、Worker 协同；llm-d 在引擎之上给出推理服务的分层参考架构。</p>
+  </div>
+
+  <div class="stage">
+    <h3 style="margin:0 0 8px">LWS 与 llm-d 推理服务栈（豆包 Seedream 版本）</h3>
     <img class="principle" src="/assets/principles/04_lws_llmd.jpg" alt="LWS 与 llm-d 信息图：Leader Pod + Worker Pod 1..N 组成复制组，Leader 对外 Worker 承载模型分片；llm-d 分层 推理网关→调度器 prefix-aware/load-aware→引擎池 vLLM/SGLang→KV Cache 层；副本按组扩缩" width="1344" height="756" loading="lazy">
     <p class="note">LWS 给多机推理的复制组一个原生抽象：Leader 对外、Worker 协同；llm-d 在引擎之上给出推理服务的分层参考架构。</p>
   </div>

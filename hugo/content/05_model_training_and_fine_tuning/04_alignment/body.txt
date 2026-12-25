@@ -68,7 +68,13 @@
 <div class="wrap">
 
   <div class="stage">
-    <h3 style="margin:0 0 8px">RLHF / PPO、DPO、GRPO 三条对齐路线</h3>
+    <h3 style="margin:0 0 8px">RLHF / PPO、DPO、GRPO 三条对齐路线（Google AI 模式）</h3>
+    <img class="principle" src="/assets/principles/g_04_alignment.jpg" alt="Google AI 模式绘制：三条对齐路线信息图：偏好数据 chosen 与 rejected 对比；RLHF/PPO 需要 Actor、Critic、Reward、Reference 四个模型最重；DPO 用 Policy + Reference 两个模型，β 控制贴参考模型的距离；GRPO 一组回答组内打分、去掉 Critic" width="1344" height="756" loading="lazy">
+    <p class="note">同一目标三种做法：RLHF 用奖励模型与 PPO，DPO 直接用偏好对省掉奖励模型和 Critic，GRPO 组内相对优势——差别在工程复杂度与显存。</p>
+  </div>
+
+<div class="stage">
+    <h3 style="margin:0 0 8px">RLHF / PPO、DPO、GRPO 三条对齐路线（豆包 Seedream 版本）</h3>
     <img class="principle" src="/assets/principles/04_alignment.jpg" alt="三条对齐路线信息图：偏好数据 chosen 与 rejected 对比；RLHF/PPO 需要 Actor、Critic、Reward、Reference 四个模型最重；DPO 用 Policy + Reference 两个模型，β 控制贴参考模型的距离；GRPO 一组回答组内打分、去掉 Critic" width="1344" height="756" loading="lazy">
     <p class="note">同一目标三种做法：RLHF 用奖励模型与 PPO，DPO 直接用偏好对省掉奖励模型和 Critic，GRPO 组内相对优势——差别在工程复杂度与显存。</p>
   </div>

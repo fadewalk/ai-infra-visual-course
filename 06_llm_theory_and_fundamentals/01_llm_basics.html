@@ -87,7 +87,13 @@
   <p class="subtitle">拆掉神秘感：大语言模型只做一件事——看前文，猜下一个词的概率。前面学的 GPU、训练、推理，全都是为这一件事服务的。</p>
 
   <div class="stage">
-    <h3 style="margin:0 0 8px">LLM 如何看前文猜下一个词</h3>
+    <h3 style="margin:0 0 8px">LLM 如何看前文猜下一个词（Google AI 模式）</h3>
+    <img class="principle" src="/assets/principles/g_01_llm_basics.jpg" alt="Google AI 模式绘制：LLM 预测流程信息图：一句话 → 分词 Token（BPE 子词）→ Embedding 向量 → Transformer × N 层（Attention 每个词看别的词）→ Logits → Softmax + 温度 → 采样下一个 Token；回环把新词接回去继续预测；Token 与 Embedding 两张小卡片" width="1344" height="756" loading="lazy">
+    <p class="note">大语言模型只做一件事：看前文猜下一个词的概率；分词、Embedding、Attention、Softmax 采样，然后接回输入循环。</p>
+  </div>
+
+<div class="stage">
+    <h3 style="margin:0 0 8px">LLM 如何看前文猜下一个词（豆包 Seedream 版本）</h3>
     <img class="principle" src="/assets/principles/01_llm_basics.jpg" alt="LLM 预测流程信息图：一句话 → 分词 Token（BPE 子词）→ Embedding 向量 → Transformer × N 层（Attention 每个词看别的词）→ Logits → Softmax + 温度 → 采样下一个 Token；回环把新词接回去继续预测；Token 与 Embedding 两张小卡片" width="1344" height="756" loading="lazy">
     <p class="note">大语言模型只做一件事：看前文猜下一个词的概率；分词、Embedding、Attention、Softmax 采样，然后接回输入循环。</p>
   </div>

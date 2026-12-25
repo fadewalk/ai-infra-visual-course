@@ -79,7 +79,13 @@
 <div class="wrap">
 
   <div class="stage">
-    <h3 style="margin:0 0 8px">五个切分维度与大模型后训练链路</h3>
+    <h3 style="margin:0 0 8px">五个切分维度与大模型后训练链路（Google AI 模式）</h3>
+    <img class="principle" src="/assets/principles/g_09_distributed_post_training.jpg" alt="Google AI 模式绘制：分布式后训练信息图：DP 切数据、TP 切矩阵、PP 切层、EP 切专家、CP 切序列五个维度；显存账本 权重+梯度+优化器状态+激活值 对比 70B 模型放进 8×80GB；后训练闭环 训练器 Actor → Rollout 引擎 vLLM/SGLang → 奖励评测 → 更新训练器" width="1344" height="756" loading="lazy">
+    <p class="note">一张卡放不下之后，先算显存账再选五个切分维度；后训练里训练器与 Rollout 引擎各司其职，形成生成—评测—更新闭环。</p>
+  </div>
+
+<div class="stage">
+    <h3 style="margin:0 0 8px">五个切分维度与大模型后训练链路（豆包 Seedream 版本）</h3>
     <img class="principle" src="/assets/principles/09_distributed_post_training.jpg" alt="分布式后训练信息图：DP 切数据、TP 切矩阵、PP 切层、EP 切专家、CP 切序列五个维度；显存账本 权重+梯度+优化器状态+激活值 对比 70B 模型放进 8×80GB；后训练闭环 训练器 Actor → Rollout 引擎 vLLM/SGLang → 奖励评测 → 更新训练器" width="1344" height="756" loading="lazy">
     <p class="note">一张卡放不下之后，先算显存账再选五个切分维度；后训练里训练器与 Rollout 引擎各司其职，形成生成—评测—更新闭环。</p>
   </div>
